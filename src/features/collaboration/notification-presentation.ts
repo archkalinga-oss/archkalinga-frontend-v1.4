@@ -1,0 +1,61 @@
+import type { components } from "@/shared/api/schema";
+export type InboxNotification =
+  components["schemas"]["NotificationsController_list"]["items"][number];
+export function notificationTarget(item: InboxNotification) {
+  const target = item.destination;
+  if (target.kind === "ACCOUNT_SECURITY")
+    return { href: "/account?section=security", label: "View account" };
+  if (target.kind === "PROJECT" && "id" in target && target.id)
+    return { href: `/projects/${target.id}`, label: "View project" };
+  if (target.kind === "INVITATION")
+    return { href: "/invitations", label: "View invitation" };
+  const projectId = "projectId" in target ? target.projectId : item.projectId;
+  const id = "id" in target ? target.id : null;
+  if (target.kind === "CHANGE_REQUEST" && projectId && id)
+    return {
+      href: `/projects/${projectId}/change-requests/${id}`,
+      label: "View change request",
+    };
+  if (target.kind === "TASK" && projectId && id)
+    return { href: `/projects/${projectId}/tasks/${id}`, label: "View task" };
+  if (item.projectId && item.taskId)
+    return {
+      href: `/projects/${item.projectId}/tasks/${item.taskId}`,
+      label: "View task",
+    };
+  if (item.projectId)
+    return { href: `/projects/${item.projectId}`, label: "View project" };
+  return null;
+}
+export function notificationCategory(kind: string) {
+  if (/INVIT/.test(kind)) return "Invitation";
+  if (/SUBMIT|REVIEW/.test(kind)) return "Ready for review";
+  if (/REJECT|CORRECTION/.test(kind)) return "Changes requested";
+  if (/ACCEPT/.test(kind)) return "Work accepted";
+  if (/COMMENT/.test(kind)) return "Comment";
+  if (/ASSIGN/.test(kind)) return "Assignment";
+  return "Project update";
+}
+
+export function notificationTitle(item: InboxNotification) {
+  if (item.title.toLowerCase() !== item.kind.toLowerCase().replaceAll("_", " "))
+    return item.title;
+  const titles: Record<string, string> = {
+    CHECKLIST_SUBMIT: "Checklist submitted for review",
+    CHECKLIST_ACCEPT: "Checklist accepted",
+    CHECKLIST_REJECT: "Checklist needs changes",
+    CHECKLIST_WITHDRAW: "Submission withdrawn",
+    CHECKLIST_REOPENED: "Checklist reopened",
+    TASK_ASSIGNED: "Task assignment updated",
+    TASK_REPORTEE_CHANGED: "Task reportee changed",
+    COMMENT_CREATED: "New comment",
+    PROJECT_INVITED: "You’re invited to a project",
+    WORKSPACE_INVITED: "You’re invited to a workspace",
+    CHANGE_REQUEST_REVIEW: "Change request ready for review",
+    CHANGE_REQUEST_RESOLVE: "Change request resolved",
+  };
+  return (
+    titles[item.kind] ??
+    item.title.charAt(0).toUpperCase() + item.title.slice(1)
+  );
+}

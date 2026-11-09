@@ -1,0 +1,1 @@
+ArchKalinga frontend end-to-end verification drawing notes. Synthetic test content only.
