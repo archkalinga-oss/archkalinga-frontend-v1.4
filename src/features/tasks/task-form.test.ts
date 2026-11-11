@@ -18,7 +18,7 @@ const snapshot: TaskFormSnapshot = {
     description: { type: "doc", content: [] },
     parentTaskId: "parent",
     rank: 0,
-    assigneeMembershipIds: ["membership"],
+    assigneeUserIds: ["selected-user"],
     reporteeMembershipId: "owner",
     taskTypeId: null,
     priorityId: null,
@@ -304,4 +304,19 @@ test("temporary session restoration failure preserves credentials and offers ret
   await store.dispatch(restoreSession());
   assert.equal(store.getState().status, "unavailable");
   assert.equal(clears, 0);
+});
+
+test("assignment edits use user identities, preserve omitted selections, and serialize explicit removal", () => {
+  const draft = hydrateTaskForm(snapshot);
+  assert.deepEqual(draft.task.assigneeUserIds, ["selected-user"]);
+  assert.equal("assigneeMembershipIds" in draft.task, false);
+  assert.equal(serializeTaskEdit(snapshot, draft).task, undefined);
+  draft.task.assigneeUserIds = [];
+  assert.deepEqual(serializeTaskEdit(snapshot, draft).task, {
+    assigneeUserIds: [],
+  });
+  draft.task.assigneeUserIds = ["new-user"];
+  assert.deepEqual(serializeTaskEdit(snapshot, draft).task, {
+    assigneeUserIds: ["new-user"],
+  });
 });

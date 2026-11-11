@@ -3,6 +3,15 @@ export type InboxNotification =
   components["schemas"]["NotificationsController_list"]["items"][number];
 export function notificationTarget(item: InboxNotification) {
   const target = item.destination;
+  if (
+    (target.kind === "ASSIGNMENT_REQUEST" ||
+      item.kind === "TASK_ASSIGNMENT_REQUESTED") &&
+    item.projectId
+  )
+    return {
+      href: "/notifications",
+      label: "Review assignment request",
+    };
   if (target.kind === "ACCOUNT_SECURITY")
     return { href: "/account?section=security", label: "View account" };
   if (target.kind === "PROJECT" && "id" in target && target.id)
@@ -46,6 +55,7 @@ export function notificationTitle(item: InboxNotification) {
     CHECKLIST_REJECT: "Checklist needs changes",
     CHECKLIST_WITHDRAW: "Submission withdrawn",
     CHECKLIST_REOPENED: "Checklist reopened",
+    TASK_ASSIGNMENT_REQUESTED: "Task awaiting your acceptance",
     TASK_ASSIGNED: "Task assignment updated",
     TASK_REPORTEE_CHANGED: "Task reportee changed",
     COMMENT_CREATED: "New comment",

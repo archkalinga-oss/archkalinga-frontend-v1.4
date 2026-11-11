@@ -1080,6 +1080,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/projects/{projectId}/assignment-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List */
+    get: operations["TaskAssignmentConsentController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/projects/{projectId}/tasks/{taskId}/assignment-decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Decide */
+    post: operations["TaskAssignmentConsentController_decide"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/projects/{projectId}/tasks": {
     parameters: {
       query?: never;
@@ -3919,7 +3953,6 @@ export interface components {
             };
         parentTaskId: string | null;
         rank: number;
-        assigneeMembershipIds: string[];
         /** Format: uuid */
         reporteeMembershipId: string;
         taskTypeId: string | null;
@@ -3930,6 +3963,7 @@ export interface components {
         earliestStartDate: string | null;
         manualStartDate: string | null;
         manualFinishDate: string | null;
+        assigneeUserIds: string[];
       };
       checklists: {
         /** Format: uuid */
@@ -3973,6 +4007,34 @@ export interface components {
         type: "FS" | "SS" | "FF" | "SF";
         lagDays: number;
       }[];
+    };
+    TaskAssignmentConsentController_list: {
+      items: {
+        /** Format: uuid */
+        id: string;
+        /** Format: uuid */
+        userId: string;
+        /** Format: uuid */
+        taskId: string;
+        title: string;
+        revision: number;
+        /** @enum {string} */
+        status: "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED";
+        decidedAt: string | null;
+        displayName: string;
+      }[];
+      nextOffset: number | null;
+    };
+    TaskAssignmentConsentController_decide: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      taskId: string;
+      /** @enum {string} */
+      status: "ACCEPTED" | "DECLINED";
+      revision: number;
+      /** Format: date-time */
+      decidedAt: string;
     };
     RequestUploadRequestFileDto: {
       expectedRevision: number;
@@ -4229,6 +4291,7 @@ export interface components {
             };
           };
       parentTaskId?: string | null;
+      assigneeUserIds?: string[];
       /** @default [] */
       assigneeMembershipIds: string[];
       taskTypeId?: string | null;
@@ -4327,6 +4390,7 @@ export interface components {
             };
           };
       parentTaskId?: string | null;
+      assigneeUserIds?: string[];
       assigneeMembershipIds?: string[];
       taskTypeId?: string | null;
       priorityId?: string | null;
@@ -4458,6 +4522,12 @@ export interface components {
       idempotencyKey: string;
       items: components["schemas"]["RequestReopenEntryDto"][];
     };
+    RequestTaskAssignmentDecisionDto: {
+      /** @enum {unknown} */
+      decision: "ACCEPT" | "DECLINE";
+      expectedRevision: number;
+      idempotencyKey: string;
+    };
     RequestUpdateTaskDto: {
       expectedRevision: number;
       idempotencyKey: string;
@@ -4478,7 +4548,8 @@ export interface components {
     RequestAssignTaskDto: {
       expectedRevision: number;
       idempotencyKey: string;
-      assigneeMembershipIds: string[];
+      assigneeUserIds?: string[];
+      assigneeMembershipIds?: string[];
     };
     RequestChangeTaskReporteeDto: {
       expectedRevision: number;
@@ -13288,6 +13359,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  TaskAssignmentConsentController_list: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+        taskId?: string;
+      };
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Task assignment acknowledgement */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskAssignmentConsentController_list"];
+        };
+      };
+    };
+  };
+  TaskAssignmentConsentController_decide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        taskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestTaskAssignmentDecisionDto"];
+      };
+    };
+    responses: {
+      /** @description Task assignment acknowledgement */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskAssignmentConsentController_decide"];
         };
       };
     };

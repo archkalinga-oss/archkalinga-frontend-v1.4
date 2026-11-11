@@ -3,8 +3,12 @@ type CreationInput = components["schemas"]["TaskSubmissionInput"];
 type Identity = { id?: string; expectedRevision?: number };
 export type TaskBundleInput = Omit<
   CreationInput,
-  "checklists" | "starterDocuments"
+  "checklists" | "starterDocuments" | "task"
 > & {
+  task: Omit<
+    CreationInput["task"],
+    "assigneeMembershipIds" | "assigneeUserIds"
+  > & { assigneeUserIds: string[] };
   checklists: (Omit<CreationInput["checklists"][number], "deliverables"> &
     Identity & {
       deliverables: (CreationInput["checklists"][number]["deliverables"][number] &

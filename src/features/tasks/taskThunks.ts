@@ -17,7 +17,11 @@ function submissionData<T>(result: {
     if (error instanceof ApiError) {
       if (error.status >= 500) error.code = "UNCERTAIN";
       else if (error.status === 409) error.code = `CONFLICT:${error.code}`;
-      else if ([401, 403].includes(error.status)) error.code = "ACCESS_LOST";
+      else if (
+        [401, 403].includes(error.status) &&
+        error.code !== "ASSIGNEE_MEMBERSHIP_REQUIRED"
+      )
+        error.code = "ACCESS_LOST";
     }
     throw error;
   }
@@ -154,7 +158,7 @@ export const createTaskPackage = createAppThunk(
       files,
     }: {
       projectId: string;
-      body: import("@/shared/api/schema").components["schemas"]["TaskSubmissionInput"];
+      body: import("./api/task-bundle-api").TaskBundleInput;
       files: Record<string, File>;
     },
     { extra },
@@ -167,7 +171,9 @@ export const createTaskPackage = createAppThunk(
     const result = submissionData(
       await extra.client.POST("/projects/{projectId}/task-submissions", {
         params: { path: { projectId } },
-        body,
+        // OpenAPI marks the compatibility selector required because it has a default.
+        // The server accepts user IDs alone; never add the other selector to the wire body.
+        body: body as import("@/shared/api/schema").components["schemas"]["TaskSubmissionInput"],
         bodySerializer: () => {
           if (!Object.keys(files).length) return JSON.stringify(body);
           const data = new FormData();

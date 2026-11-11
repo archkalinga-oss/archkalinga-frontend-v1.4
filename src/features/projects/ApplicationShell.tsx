@@ -19,6 +19,7 @@ import {
   ChevronRight,
   X,
   Bell,
+  Settings,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { restoreSession, signOut } from "@/features/identity/identityThunks";
@@ -176,7 +177,7 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
   if (pathname === "/reauth") return <>{children}</>;
   const invitationPage =
     pathname === "/invitations" || pathname.startsWith("/invite/");
-  if (!projects.workspaceId && !invitationPage)
+  if (!projects.workspaceId && !invitationPage && pathname !== "/notifications")
     return (
       <WorkspaceGate
         openingProject={openingProject}
@@ -310,6 +311,7 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
             {[
               ["/", "Projects", FolderKanban],
               ["/notifications", "Inbox", Bell],
+              ["/settings/access", "Workspace settings", Settings],
             ].map(([href, label, Icon]) => {
               const Component = Icon as typeof FolderKanban;
               return (

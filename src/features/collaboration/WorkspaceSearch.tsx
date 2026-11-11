@@ -1,6 +1,8 @@
 "use client";
+import { isPeopleQueryValid } from "@/shared/lib/people-search";
 
 import Link from "next/link";
+import { userMessage } from "@/shared/lib/user-message";
 import { CheckSquare, FolderOpen, Search, UserRound } from "lucide-react";
 import { useEffect, useState, type RefObject } from "react";
 import { useAppDispatch } from "@/store/hooks";
@@ -38,6 +40,7 @@ export function WorkspaceSearch({
   const [response, setResponse] = useState<{
     key: string;
     rows: SearchResult[] | null;
+    error?: string;
   }>();
   const query = draft.trim();
   const projectId = project?.id ?? "";
@@ -45,7 +48,7 @@ export function WorkspaceSearch({
     workspaceId &&
     query &&
     (mode !== "Tasks" || projectId) &&
-    (mode !== "People" || query.length >= 2),
+    (mode !== "People" || isPeopleQueryValid(query)),
   );
   const requestKey = JSON.stringify([
     workspaceId,
@@ -71,8 +74,13 @@ export function WorkspaceSearch({
         (rows) => {
           if (!cancelled) setResponse({ key: requestKey, rows });
         },
-        () => {
-          if (!cancelled) setResponse({ key: requestKey, rows: null });
+        (failure) => {
+          if (!cancelled)
+            setResponse({
+              key: requestKey,
+              rows: null,
+              error: failure?.message ?? "",
+            });
         },
       );
     }, 250);
@@ -170,7 +178,14 @@ export function WorkspaceSearch({
           </p>
         ) : active.rows === null ? (
           <div className="grid justify-items-start gap-2 p-2">
-            <p role="alert">Could not load search results.</p>
+            <p role="alert">
+              {userMessage(active.error, "Could not load search results.")}
+            </p>
+            {mode === "People" && (
+              <Link href="/settings/access" onClick={onNavigate}>
+                Workspace discovery settings
+              </Link>
+            )}
             <Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>
               Retry search
             </Button>

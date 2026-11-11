@@ -1,4 +1,5 @@
 "use client";
+import { TaskAssignmentStatus } from "./assignments/AssignmentRequests";
 import { richEditorValue } from "@/shared/components/rich-value";
 import { Progress } from "@/shared/ui/progress";
 import { CreateTaskForm } from "./create-task/forms/create-task-form";
@@ -453,6 +454,9 @@ export function TaskDetailPage({
                 reportee reviews submissions and manages the work definition.
               </p>
               {task && <TaskPeople task={task} projectId={projectId} />}
+              {task?.capabilities?.canManage && (
+                <TaskAssignmentStatus projectId={projectId} taskId={taskId} />
+              )}
             </section>
 
             <section className="border-t border-slate-100 pt-5">

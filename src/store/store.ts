@@ -1,3 +1,4 @@
+import assignments from "@/features/tasks/assignments/assignmentSlice";
 import detailFacts from "@/features/tasks/task-detail/detailFacts";
 import health from "@/features/health/healthSlice";
 import { scopeGuard } from "./scopeGuard";
@@ -20,6 +21,7 @@ export function makeStore() {
   );
   const store = configureStore({
     reducer: {
+      assignments,
       detailFacts,
       health,
       identity,

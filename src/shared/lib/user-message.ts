@@ -18,6 +18,10 @@ export function userMessage(
     /UNAUTHORIZED|HTTP 401|SESSION EXPIRED|AUTHENTICATION REQUIRED/.test(code)
   )
     return "Please sign in again to continue.";
+  if (/ASSIGNEE MEMBERSHIP REQUIRED/.test(code))
+    return "A selected person must first accept the required workspace and project invitations. Ask a member manager to invite them, then retry saving after they join. Your draft is retained.";
+  if (/DISCOVERY UNAVAILABLE/.test(code))
+    return "People discovery is disabled for this workspace. Ask a workspace owner to enable it.";
   if (/WORKSPACE MEMBERSHIP REQUIRED/.test(code))
     return "Join the workspace first, then accept this project invitation. Ask the inviter for a workspace invitation.";
   if (/EMAIL VERIFICATION REQUIRED/.test(code))

@@ -16,7 +16,7 @@ export function useTaskCreationDraft(
     title: "",
     description: "",
     ...(branchFrom ? {} : { parentTaskId: parentTaskId ?? null }),
-    assigneeMembershipIds: [],
+    assigneeUserIds: [],
   });
   const [initialTask] = useState(task);
   const [checklists, setChecklists] = useState<TaskBundleInput["checklists"]>(
