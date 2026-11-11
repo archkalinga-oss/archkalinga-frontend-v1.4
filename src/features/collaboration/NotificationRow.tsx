@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { NotificationAssignment } from "@/features/tasks/assignments/AssignmentRequests";
 import {
   Archive,
   Check,
@@ -31,7 +32,8 @@ export function NotificationRow({
   const busy = useAppSelector(
     (s) => !!s.collaboration.notificationMutations?.[item.id],
   );
-  const target = notificationTarget(item);
+  const assignmentRequest = item.kind === "TASK_ASSIGNMENT_REQUESTED";
+  const target = assignmentRequest ? null : notificationTarget(item);
   const title = notificationTitle(item);
   const Icon = /INVIT/.test(item.kind)
     ? Mail
@@ -81,6 +83,12 @@ export function NotificationRow({
           )}
         </h2>
         {item.body && <p>{item.body}</p>}
+        {assignmentRequest && item.projectId && item.taskId && (
+          <NotificationAssignment
+            projectId={item.projectId}
+            taskId={item.taskId}
+          />
+        )}
         {!compact && (
           <div className="inbox-row-footer">
             {target && (

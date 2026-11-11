@@ -323,6 +323,18 @@ export function contractOperations(client: Transport["client"]) {
     StructureController_branch: (
       options: FetchOptions<operations["StructureController_branch"]>,
     ) => client.POST("/projects/{projectId}/checklist/{id}/branch", options),
+    TaskAssignmentConsentController_list: (
+      options: FetchOptions<operations["TaskAssignmentConsentController_list"]>,
+    ) => client.GET("/projects/{projectId}/assignment-requests", options),
+    TaskAssignmentConsentController_decide: (
+      options: FetchOptions<
+        operations["TaskAssignmentConsentController_decide"]
+      >,
+    ) =>
+      client.POST(
+        "/projects/{projectId}/tasks/{taskId}/assignment-decision",
+        options,
+      ),
     WorkController_list: (
       options: FetchOptions<operations["WorkController_list"]>,
     ) => client.GET("/projects/{projectId}/tasks", options),

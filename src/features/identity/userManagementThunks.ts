@@ -1,3 +1,4 @@
+import { peopleSearchQuery } from "@/shared/lib/people-search";
 import { createAppThunk } from "@/store/createAppThunk";
 import { apiData } from "@/shared/api/client";
 export const discoverPeople = createAppThunk(
@@ -14,7 +15,7 @@ export const discoverPeople = createAppThunk(
       await extra.client.GET("/identity/discovery/{workspaceId}", {
         params: {
           path: { workspaceId },
-          query: { q: search, offset, limit: 50 },
+          query: { q: peopleSearchQuery(search), offset, limit: 50 },
         },
         signal,
       }),

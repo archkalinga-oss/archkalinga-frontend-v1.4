@@ -5,7 +5,10 @@ import {
   CollapsibleTrigger,
 } from "@/shared/ui/collapsible";
 import { FileText, ListChecks } from "lucide-react";
-import { useAssignmentMembers } from "../../assignments/assignment-members";
+import {
+  useAssignmentMembers,
+  useAssignmentRequests,
+} from "../../assignments/assignment-members";
 
 import { useAppSelector } from "@/store/hooks";
 import { RichContent } from "@/shared/components/rich-content";
@@ -17,6 +20,7 @@ import type {
 
 export function TaskCreationReview({
   projectId,
+  taskId,
   task,
   checklists,
   starters,
@@ -27,6 +31,7 @@ export function TaskCreationReview({
   onEdit,
 }: {
   projectId: string;
+  taskId?: string;
   task: TaskBundleInput["task"];
   checklists: TaskBundleInput["checklists"];
   starters: TaskBundleInput["starterDocuments"];
@@ -37,6 +42,8 @@ export function TaskCreationReview({
   onEdit: (step: number) => void;
 }) {
   const members = useAssignmentMembers(projectId);
+  const requests = useAssignmentRequests(projectId, taskId, !!taskId);
+  const names = useAppSelector((s) => s.assignments.names);
   const catalog = useAppSelector((s) => s.projects.classificationEntities);
   const checklistName = (id: string) =>
     checklists.find((item) => item.localId === id)?.title ??
@@ -50,8 +57,8 @@ export function TaskCreationReview({
         <h3>{task.title}</h3>
         <div className="package-summary-stats flex flex-wrap gap-y-2 gap-x-5 text-[#52647c] text-[13px]">
           <span>
-            {task.assigneeMembershipIds.length}{" "}
-            {task.assigneeMembershipIds.length === 1 ? "member" : "members"}
+            {task.assigneeUserIds.length}{" "}
+            {task.assigneeUserIds.length === 1 ? "member" : "members"}
           </span>
           <span>
             {task.durationDays === undefined
@@ -102,7 +109,7 @@ export function TaskCreationReview({
       </section>
       <section className="panel stack bg-white bg-none border border-solid border-(--border) rounded-(--radius) p-5.5 grid gap-4 min-w-0 [@media(max-width:600px)]:p-4 *:min-w-0">
         <div className="page-heading flex justify-between gap-6 items-center mb-0 [&_.muted]:mt-1.75 [@media(max-width:600px)]:items-start [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:gap-4 [&_>_.actions:has(.task-view-switcher)]:ml-auto [&_>_.actions:has(.task-view-switcher)]:max-w-full">
-          <h3>Assignees ({task.assigneeMembershipIds.length})</h3>
+          <h3>Selected people ({task.assigneeUserIds.length})</h3>
           <Button
             type="button"
             variant="ghost"
@@ -121,7 +128,7 @@ export function TaskCreationReview({
               )?.displayName ?? "Current reportee")
             : "Default reportee"}
         </p>
-        {!task.assigneeMembershipIds.length && (
+        {!task.assigneeUserIds.length && (
           <p className="muted text-[var(--muted)]">No assignees selected.</p>
         )}
         {members.isError && (
@@ -129,11 +136,12 @@ export function TaskCreationReview({
             Member names could not refresh. Your selections are retained.
           </p>
         )}
-        {task.assigneeMembershipIds.map((id) => (
+        {task.assigneeUserIds.map((id) => (
           <p key={id}>
-            {members.data?.find((member) => member.membershipId === id)
-              ?.displayName ??
-              (members.isPending ? "Loading member…" : "Unavailable member")}
+            {names[id] ?? "Selected person"} ·{" "}
+            {requests?.items.find((r) => r.userId === id)?.status === "ACCEPTED"
+              ? "Accepted"
+              : "Pending acceptance"}
           </p>
         ))}
       </section>

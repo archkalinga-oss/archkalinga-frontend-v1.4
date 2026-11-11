@@ -220,7 +220,7 @@ export function CreateTaskForm({
                     <p>{latest.task.title}</p>
                     <RichContent value={latest.task.description} />
                     <p>
-                      {latest.task.assigneeMembershipIds.length} assignees ·{" "}
+                      {latest.task.assigneeUserIds.length} assignees ·{" "}
                       {latest.checklists.length} checklist items ·{" "}
                       {latest.starterDocuments.length} input documents
                     </p>
@@ -310,11 +310,10 @@ export function CreateTaskForm({
             className="stack wizard-step-panel grid gap-4 min-w-0 *:min-w-0 border border-solid border-[#e4e7ec] rounded-xl p-6 bg-[#fff] bg-none [[hidden]]:hidden [@media(max-width:600px)]:p-4"
           >
             <AssignmentFields
+              taskId={taskId}
               projectId={projectId}
-              value={task.assigneeMembershipIds}
-              onChange={(ids) =>
-                setTask({ ...task, assigneeMembershipIds: ids })
-              }
+              value={task.assigneeUserIds}
+              onChange={(ids) => setTask({ ...task, assigneeUserIds: ids })}
             />
             <ReporteeField
               projectId={projectId}
@@ -322,7 +321,7 @@ export function CreateTaskForm({
               onChange={(id) => setTask({ ...task, reporteeMembershipId: id })}
             />
             <p className="muted text-[var(--muted)]">
-              Selected assignees carry out this task’s checklists. Leave
+              Accepted assignees carry out this task’s checklists. Leave
               assignments empty if they are not yet known.
             </p>
           </fieldset>
@@ -407,6 +406,7 @@ export function CreateTaskForm({
 
           {step === 5 && (
             <TaskCreationReview
+              taskId={taskId}
               projectId={projectId}
               task={{ ...task, ...form.getValues() }}
               checklists={checklists}

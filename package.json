@@ -8,7 +8,7 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --import tsx --test src/features/tasks/taskStore.test.tsx src/shared/api/client.test.ts src/features/tasks/integrationForms.test.tsx src/features/tasks/task-form.test.ts",
+    "test": "node --import tsx --test src/features/tasks/taskStore.test.tsx src/shared/api/client.test.ts src/features/tasks/integrationForms.test.tsx src/features/tasks/task-form.test.ts src/features/tasks/assignments/assignments.test.tsx",
     "api:generate": "node scripts/generate-api.mjs && node scripts/generate-operations.mjs",
     "format": "prettier --write src scripts docs README.md package.json tsconfig.json eslint.config.mjs",
     "format:check": "prettier --check src scripts docs README.md package.json tsconfig.json eslint.config.mjs",

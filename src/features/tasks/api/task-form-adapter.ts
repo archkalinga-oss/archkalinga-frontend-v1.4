@@ -25,7 +25,7 @@ const same = (a: unknown, b: unknown) =>
 const taskFields = [
   "title",
   "description",
-  "assigneeMembershipIds",
+  "assigneeUserIds",
   "reporteeMembershipId",
   "taskTypeId",
   "priorityId",

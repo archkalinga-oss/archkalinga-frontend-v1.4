@@ -75,6 +75,13 @@ export function WorkspaceGate({
             </Button>
           )}
         <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button
+            nativeButton={false}
+            variant="secondary"
+            render={<Link href="/notifications" />}
+          >
+            View notifications
+          </Button>
           <Button variant="ghost" onClick={() => void dispatch(signOut())}>
             Sign out
           </Button>

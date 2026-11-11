@@ -127,7 +127,7 @@ test("submission adapters preserve JSON, multipart boundaries and DELETE bodies"
       title: "Draft",
       description: "",
       parentTaskId: null,
-      assigneeMembershipIds: [],
+      assigneeUserIds: [],
     },
     checklists: [],
     dependencies: [],

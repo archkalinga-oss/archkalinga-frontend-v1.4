@@ -15,7 +15,7 @@ export function LiveEvents() {
   const runId = params.get("runId") ?? undefined;
   const view = params.get("view") ?? undefined;
   useEffect(() => {
-    if (profileId && workspaceId) {
+    if (profileId) {
       const pending = dispatch(
         listenForLiveEvents({
           workspaceId,
