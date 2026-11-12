@@ -1,0 +1,322 @@
+"use client";
+import {
+  TaskFormStep,
+  taskFormStepLabels,
+} from "@/features/tasks/enums/task-form-step";
+import { userMessage } from "@/shared/lib/user-message";
+import { TaskBranchContext } from "./task-branch-context";
+
+import { Button } from "@/shared/ui/button";
+import { Modal } from "@/shared/ui/dialog";
+import { useEffect, useRef } from "react";
+import {
+  defaultTaskBundleLimits,
+  type TaskBundleInput,
+  type TaskBundleLimits,
+} from "../../api/task-bundle-api";
+import { useTaskForm } from "../../hooks/task-form/use-task-form";
+import { ChecklistCreateWizard } from "./checklist-create-wizard";
+import { DependencyForm } from "./dependency-form";
+
+import type { TaskFormSnapshot } from "../../api/task-form-adapter";
+import { useTaskFormSnapshot } from "../../hooks/task-form/use-task-form-snapshot";
+import { taskFormSessionKey } from "../../utils/task-form-session";
+export type TaskFormDialogProps = {
+  projectId: string;
+  taskId?: string;
+  parentTaskId?: string;
+  branchFrom?: TaskBundleInput["branchFrom"];
+  initialTitle?: string;
+  onClose: () => void;
+  onCreated?: (id: string) => void;
+  limits?: TaskBundleLimits;
+};
+
+import { TaskFormConflict } from "./task-form-conflict";
+import { TaskFormSteps } from "./task-form-steps";
+export function TaskFormDialog(props: TaskFormDialogProps) {
+  return <TaskFormLoader key={taskFormSessionKey(props)} {...props} />;
+}
+function TaskFormLoader(props: TaskFormDialogProps) {
+  const state = useTaskFormSnapshot(props.projectId, props.taskId);
+  if (state.status === "ready")
+    return <TaskFormSession {...props} initialSnapshot={state.snapshot} />;
+  return (
+    <Modal
+      open
+      wide
+      title="Edit task"
+      onOpenChange={(open) => {
+        if (!open) props.onClose();
+      }}
+    >
+      {state.status === "loading" ? (
+        <p role="status">Loading task details…</p>
+      ) : (
+        <p role="alert">
+          {userMessage(
+            state.message,
+            "The complete task form could not load. Close and reopen to retry.",
+          )}
+        </p>
+      )}
+      <Button variant="secondary" onClick={props.onClose}>
+        Close
+      </Button>
+    </Modal>
+  );
+}
+function TaskFormSession({
+  projectId,
+  taskId,
+  parentTaskId,
+  branchFrom,
+  initialTitle = "",
+  onClose,
+  onCreated,
+  limits = defaultTaskBundleLimits,
+  initialSnapshot,
+}: TaskFormDialogProps & { initialSnapshot?: TaskFormSnapshot }) {
+  const {
+    snapshot,
+    conflicted,
+    latest,
+    reloadLatest,
+    form,
+    draft,
+    command,
+    step,
+    setStep,
+    error,
+    setError,
+    confirmClose,
+    setConfirmClose,
+    close,
+    submit,
+  } = useTaskForm({
+    projectId,
+    taskId,
+    parentTaskId,
+    branchFrom,
+    initialTitle,
+    onClose,
+    onCreated,
+    limits,
+    initialSnapshot,
+  });
+  const {
+    checklists,
+    checklistDraft,
+    setChecklistDraft,
+    dependencyDraft,
+    setDependencyDraft,
+    saveChecklistDraft,
+    saveDependencyDraft,
+  } = draft;
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    stepHeading.current?.focus();
+  }, [step, checklistDraft, dependencyDraft]);
+  const steps = taskFormStepLabels;
+  return (
+    <Modal
+      open
+      wide
+      onOpenChange={(open) => {
+        if (!open) {
+          if (dependencyDraft) setDependencyDraft(null);
+          else if (checklistDraft) setChecklistDraft(null);
+          else close();
+        }
+      }}
+      title={
+        dependencyDraft
+          ? dependencyDraft.index === undefined
+            ? "Add dependency"
+            : "Edit dependency"
+          : checklistDraft
+            ? checklists.some((item) => item.localId === checklistDraft.localId)
+              ? "Edit checklist"
+              : "Add checklist"
+            : taskId
+              ? "Edit task"
+              : branchFrom
+                ? "Create child task"
+                : "Create task"
+      }
+    >
+      {dependencyDraft ? (
+        <DependencyForm
+          initial={dependencyDraft}
+          items={checklists}
+          projectId={projectId}
+          onCancel={() => setDependencyDraft(null)}
+          onSave={saveDependencyDraft}
+        />
+      ) : checklistDraft ? (
+        <ChecklistCreateWizard
+          key={checklistDraft.localId}
+          initial={checklistDraft}
+          existing={checklists.some(
+            (item) => item.localId === checklistDraft.localId,
+          )}
+          onCancel={() => setChecklistDraft(null)}
+          onSave={saveChecklistDraft}
+        />
+      ) : (
+        <form
+          className="stack task-package-wizard grid gap-4 min-w-0 *:min-w-0 max-w-190 mt-0 mr-auto mb-0 ml-auto"
+          onSubmit={submit}
+        >
+          <header className="wizard-intro text-left pt-4 pr-0 pb-2 pl-0 [&_h2]:text-[26px] [&_h2]:mt-2 [&_h2]:mr-0 [&_h2]:mb-2 [&_h2]:ml-0 [@media(max-width:600px)]:[&_h2]:text-[22px]">
+            <p
+              className="eyebrow text-[12px] tracking-[1.3px] uppercase text-[#858b96] mb-2.5"
+              aria-live="polite"
+            >
+              Step {step + 1} of {steps.length}
+            </p>
+            <h2 ref={stepHeading} tabIndex={-1}>
+              {steps[step]}
+            </h2>
+            <p className="muted text-[var(--muted)]">
+              {
+                [
+                  "Name your task and add a description.",
+                  "Choose the project members who will carry out this task.",
+                  "Set an optional duration and start date for this task.",
+                  "Add the files and references your team needs to get started.",
+                  "Break the task into clear checklist items and deliverables.",
+                  "Check your details before creating the task.",
+                ][step]
+              }
+            </p>
+          </header>
+          <ol
+            className="wizard-steps flex p-0 mt-2 mr-0 mb-5 ml-0 list-none [&_li]:flex-1 [&_li]:flex [&_li]:flex-col [&_li]:items-center [&_li]:gap-2 [&_li]:relative [&_li]:text-[#687386] [&_li]:text-[12px] [&_li]:text-center [&_li::before]:[content:''] [&_li::before]:h-px [&_li::before]:bg-[#dce2ea] [&_li::before]:bg-none [&_li::before]:absolute [&_li::before]:top-4 [&_li::before]:left-[-50%] [&_li::before]:w-full [&_li:first-child::before]:hidden [&_li_>_span:first-child]:z-1 [&_li_>_span:first-child]:grid [&_li_>_span:first-child]:place-items-center [&_li_>_span:first-child]:w-8 [&_li_>_span:first-child]:h-8 [&_li_>_span:first-child]:border [&_li_>_span:first-child]:border-solid [&_li_>_span:first-child]:border-[#dce2ea] [&_li_>_span:first-child]:rounded-full [&_li_>_span:first-child]:bg-[#fff] [&_li_>_span:first-child]:bg-none [&_li.is-reached_>_span:first-child]:bg-[#3469b3] [&_li.is-reached_>_span:first-child]:bg-none [&_li.is-reached_>_span:first-child]:border-[#3469b3] [&_li.is-reached_>_span:first-child]:text-white [&_li[aria-current]]:text-[#182232] [&_li[aria-current]]:font-semibold [@media(max-width:600px)]:[&_li_>_span:last-child]:hidden"
+            aria-label="Task creation progress"
+          >
+            {steps.map((label, index) => (
+              <li
+                key={label}
+                aria-current={step === index ? "step" : undefined}
+                className={index <= step ? "is-reached" : ""}
+              >
+                <span>{index + 1}</span>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ol>
+          <TaskFormConflict
+            conflicted={conflicted}
+            latest={latest}
+            reloadLatest={reloadLatest}
+          />
+          {(branchFrom || snapshot?.branchFrom) && (
+            <TaskBranchContext
+              projectId={projectId}
+              checklistId={
+                (branchFrom || snapshot?.branchFrom)!.checklistItemId
+              }
+              parentId={snapshot?.task.parentTaskId}
+            />
+          )}
+          <TaskFormSteps
+            projectId={projectId}
+            taskId={taskId}
+            step={step}
+            command={command}
+            form={form}
+            draft={draft}
+            limits={limits}
+            snapshot={snapshot}
+            setStep={setStep}
+          />
+          {error && <p role="alert">{error}</p>}
+          {command.message && (
+            <p role="alert">
+              {userMessage(
+                command.message,
+                "Check your details and try again.",
+              )}
+            </p>
+          )}
+          {command.state === "uncertain" && (
+            <Button type="button" onClick={command.retryOriginal}>
+              Retry save
+            </Button>
+          )}
+          {step === TaskFormStep.Details && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={command.isSubmissionBlocked}
+              onClick={async () => {
+                if (await form.trigger()) setStep(TaskFormStep.Review);
+              }}
+            >
+              Review task
+            </Button>
+          )}
+          <div className="form-actions wizard-footer flex justify-end gap-2 mt-5 border-t border-t-[#e4e7ec] pt-4 sticky bottom-0 bg-[#fff] bg-none z-2 pb-3">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={command.state === "pending"}
+              onClick={close}
+            >
+              Close
+            </Button>
+            {step > 0 && (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={command.isSubmissionBlocked}
+                onClick={() => {
+                  setError("");
+                  setStep(step - 1);
+                }}
+              >
+                Back
+              </Button>
+            )}
+            <Button type="submit" disabled={command.isSubmissionBlocked}>
+              {step === TaskFormStep.Review
+                ? taskId
+                  ? "Save changes"
+                  : "Create task"
+                : "Continue"}
+            </Button>
+          </div>
+          {confirmClose && (
+            <div
+              role="alert"
+              className="panel stack bg-white bg-none border border-solid border-(--border) rounded-(--radius) p-5.5 grid gap-4 min-w-0 [@media(max-width:600px)]:p-4 *:min-w-0"
+            >
+              <p>
+                {command.state === "uncertain"
+                  ? "We could not confirm this save. Retry the original save to resolve its outcome before leaving or changing the request."
+                  : "Discard this task draft and its selected files?"}
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setConfirmClose(false)}
+              >
+                Keep editing
+              </Button>
+              {command.state === "uncertain" ? (
+                <Button type="button" onClick={command.retryOriginal}>
+                  Retry original save
+                </Button>
+              ) : (
+                <Button type="button" onClick={onClose}>
+                  Discard and close
+                </Button>
+              )}
+            </div>
+          )}
+        </form>
+      )}
+    </Modal>
+  );
+}

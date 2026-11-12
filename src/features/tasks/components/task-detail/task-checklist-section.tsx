@@ -1,0 +1,123 @@
+"use client";
+import { StageBadge } from "@/features/tasks/components/task-detail/detail-ui";
+import { Button } from "@/shared/ui/button";
+import { ChevronRight, ListChecks } from "lucide-react";
+import Link from "next/link";
+import type { ChecklistItem, TaskSummary } from "../../interfaces/task-types";
+
+export function TaskChecklistSection({
+  items,
+  completed,
+  showCompleted,
+  setShowCompleted,
+  task,
+  projectId,
+  taskId,
+}: {
+  items: ChecklistItem[];
+  completed: number;
+  showCompleted: boolean;
+  setShowCompleted: (value: boolean) => void;
+  task: TaskSummary;
+  projectId: string;
+  taskId: string;
+}) {
+  return (
+    <section className="work-section">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="m-0 text-sm font-semibold">
+          Checklist{" "}
+          <span className="ml-2 text-xs font-normal text-slate-500">
+            {completed} of {items.length} completed
+          </span>
+        </h2>
+        {completed > 0 && (
+          <Button
+            variant="ghost"
+            onClick={() => setShowCompleted(!showCompleted)}
+          >
+            {showCompleted ? "Hide completed" : "Show completed"}
+          </Button>
+        )}
+      </div>
+      <p className="mb-3 text-xs leading-relaxed text-slate-500">
+        Assignees submit each checklist for review. This task’s progress updates
+        as the reportee accepts the work.
+      </p>
+      <div className="divide-y divide-slate-100">
+        {items
+          .filter(
+            (item) =>
+              showCompleted ||
+              !(
+                item.effectiveStage === "DONE" ||
+                (item.linkedChildTaskId &&
+                  task?.children?.find(
+                    (child) => child.id === item.linkedChildTaskId,
+                  )?.stage === "DONE")
+              ),
+          )
+          .map((item) => (
+            <article key={item.id} className="py-1.5 first:pt-0">
+              <Link
+                className="work-checklist-row group flex items-center gap-3 rounded-xl border border-slate-200 p-4 hover:border-emerald-200 hover:bg-emerald-50/40 focus-visible:outline-2 focus-visible:outline-emerald-700"
+                href={`/projects/${projectId}/tasks/${taskId}/checklists/${item.id}`}
+                aria-label={item.title}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700"
+                >
+                  <ListChecks size={19} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-slate-800 group-hover:text-emerald-800">
+                      {item.title}
+                    </span>
+                    <StageBadge
+                      stage={item.effectiveStage}
+                      delegated={!!item.linkedChildTaskId}
+                    />
+                  </div>
+                  {item.description && (
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+                <ChevronRight
+                  className="size-4 shrink-0 text-slate-500"
+                  aria-hidden="true"
+                />
+              </Link>
+              {item.linkedChildTaskId ? (
+                <Link
+                  className="mt-2 flex items-center justify-between rounded-lg bg-violet-50 p-3 text-xs text-violet-900"
+                  href={`/projects/${projectId}/tasks/${item.linkedChildTaskId}`}
+                >
+                  <span>
+                    {task?.children?.find(
+                      (child) => child.id === item.linkedChildTaskId,
+                    )?.title ?? "Open child task"}
+                  </span>
+                  <span>
+                    {task?.children?.find(
+                      (child) => child.id === item.linkedChildTaskId,
+                    )?.percent ?? 0}
+                    % →
+                  </span>
+                </Link>
+              ) : null}
+            </article>
+          ))}
+      </div>
+      {!items.length && (
+        <p className="rounded-lg bg-slate-50 p-5 text-sm text-slate-500">
+          No checklist items yet. Use Add to break this task into reviewable
+          work.
+        </p>
+      )}
+    </section>
+  );
+}

@@ -1,5 +1,5 @@
+import { ArrowLeft, FolderOpen } from "lucide-react";
 import Link from "next/link";
-import { FolderOpen, ArrowLeft } from "lucide-react";
 export default function NotFound() {
   return (
     <section className="recovery-state">

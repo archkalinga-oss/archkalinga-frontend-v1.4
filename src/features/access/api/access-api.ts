@@ -10,23 +10,12 @@ type MemberInput =
 type OwnershipInput =
   paths["/projects/{id}/ownership"]["post"]["requestBody"]["content"]["application/json"];
 export type Permission = RoleInput["permissions"][number];
-export const permissionCatalog = [
-  "workspace.manage",
-  "projects.create",
-  "projects.manage",
-  "members.manage",
-  "roles.manage",
-  "tasks.read_all",
-  "tasks.create",
-  "configuration.manage",
-  "scheduling.manage",
-] satisfies Permission[];
 export function accessApi(client: AccessClient, scope: AccessScope) {
   const workspaceId = scope.id,
     projectId = scope.id;
   const workspace = scope.kind === "workspace";
   return {
-    detail: async (signal?: AbortSignal) =>
+    getScopeDetails: async (signal?: AbortSignal) =>
       workspace
         ? apiData(
             await client.GET("/workspaces/{id}", {
@@ -40,7 +29,7 @@ export function accessApi(client: AccessClient, scope: AccessScope) {
               signal,
             }),
           ),
-    members: async (offset: number, signal?: AbortSignal) =>
+    listMembers: async (offset: number, signal?: AbortSignal) =>
       workspace
         ? apiData(
             await client.GET("/workspaces/{id}/members", {
@@ -54,7 +43,7 @@ export function accessApi(client: AccessClient, scope: AccessScope) {
               signal,
             }),
           ),
-    member: async (userId: string, body: MemberInput) =>
+    updateMember: async (userId: string, body: MemberInput) =>
       workspace
         ? apiData(
             await client.PATCH("/workspaces/{id}/members/{userId}", {
@@ -113,7 +102,7 @@ export function accessApi(client: AccessClient, scope: AccessScope) {
               body: { expectedRevision },
             }),
           ),
-    invite: async (body: { email: string; roleId: string }) =>
+    inviteMember: async (body: { email: string; roleId: string }) =>
       workspace
         ? apiData(
             await client.POST("/workspaces/{id}/invitations", {
@@ -127,7 +116,7 @@ export function accessApi(client: AccessClient, scope: AccessScope) {
               body,
             }),
           ),
-    revoke: async (inviteId: string) =>
+    revokeInvitation: async (inviteId: string) =>
       workspace
         ? apiData(
             await client.POST(
@@ -142,7 +131,7 @@ export function accessApi(client: AccessClient, scope: AccessScope) {
               params: { path: { id: projectId, inviteId } },
             }),
           ),
-    ownership: async (body: OwnershipInput) =>
+    transferOwnership: async (body: OwnershipInput) =>
       workspace
         ? apiData(
             await client.POST("/workspaces/{id}/ownership", {
@@ -159,5 +148,5 @@ export function accessApi(client: AccessClient, scope: AccessScope) {
   };
 }
 export type AccessApi = ReturnType<typeof accessApi>;
-export type ScopeDetail = Awaited<ReturnType<AccessApi["detail"]>>;
-export type ScopeMember = Awaited<ReturnType<AccessApi["members"]>>[number];
+export type ScopeDetail = Awaited<ReturnType<AccessApi["getScopeDetails"]>>;
+export type ScopeMember = Awaited<ReturnType<AccessApi["listMembers"]>>[number];

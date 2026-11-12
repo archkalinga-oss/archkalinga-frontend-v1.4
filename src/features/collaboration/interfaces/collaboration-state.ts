@@ -1,0 +1,22 @@
+import type { components } from "@/shared/api/schema";
+export type CollaborationState = {
+  authors: Record<string, string>;
+  authorRequest?: string;
+  liveStatus?: string;
+  summary?: components["schemas"]["NotificationsController_summary"];
+  notifications: components["schemas"]["NotificationsController_list"];
+  comments: components["schemas"]["CollaborationController_comments"];
+  activity: components["schemas"]["CollaborationController_activity"];
+  notificationRequest?: string;
+  notificationLoading?: boolean;
+  notificationLoaded?: boolean;
+  notificationError?: string;
+  notificationMutations?: Record<string, string>;
+  commentRequest?: string;
+  activityRequest?: string;
+  mutationRequest?: string;
+  loading: boolean;
+  saving: boolean;
+  error?: string;
+  version: number;
+};

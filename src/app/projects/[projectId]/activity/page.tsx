@@ -1,4 +1,4 @@
-import { ProjectActivity } from "@/features/collaboration/ProjectActivity";
+import { ProjectActivity } from "@/features/collaboration/components/project-activity";
 export default async function Page({
   params,
 }: {

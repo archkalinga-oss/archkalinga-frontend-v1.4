@@ -1,0 +1,336 @@
+import { updateScheduleInputs } from "@/features/scheduling/thunks/schedule-thunks";
+import {
+  changeProject,
+  changeWorkspace,
+  clearAuthorizedViews,
+  clearUserData,
+} from "@/store/events";
+import { createSlice, isAnyOf } from "@reduxjs/toolkit";
+import type { TaskState } from "../interfaces/task-state";
+import type { QueryState, TaskDetail } from "../interfaces/task-types";
+import {
+  changeTaskReportee,
+  deleteTask,
+  loadChecklistHistory,
+  loadSubmissionDetails,
+  moveTask,
+  removeTaskReportee,
+  reopenTask,
+  saveReviewNote,
+} from "../thunks/task-management-thunks";
+import {
+  commandChecklist,
+  createTaskPackage,
+  loadAssignmentMembers,
+  loadChecklistBoard,
+  loadProjectTasks,
+  loadTask,
+  loadTaskChoices,
+  saveTaskForm,
+} from "../thunks/task-thunks";
+import { checklistActionMessage } from "../utils/checklist-workflow";
+export const emptyQuery = (): QueryState => ({
+  ids: [],
+  loading: false,
+  hasMore: false,
+  nextOffset: null,
+});
+
+export const initialTaskState: TaskState = {
+  choices: {},
+  history: [],
+  historyLoading: false,
+  members: null,
+  entities: {},
+  checklists: {},
+  taskChecklistIds: {},
+  tree: emptyQuery(),
+  board: emptyQuery(),
+  detailRequests: {},
+  detailLoading: {},
+  detailErrors: {},
+  saving: false,
+  version: 0,
+};
+function saveDetail(state: TaskState, task: TaskDetail) {
+  const { checklist, ...entity } = task;
+  state.entities[task.id] = { ...state.entities[task.id], ...entity };
+  state.taskChecklistIds[task.id] = checklist.map((i) => i.id);
+  for (const item of checklist) state.checklists[item.id] = item;
+}
+const taskSlice = createSlice({
+  name: "tasks",
+  initialState: initialTaskState,
+  reducers: {
+    clearFeedback(state) {
+      state.error = undefined;
+      state.notice = undefined;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(loadChecklistHistory.pending, (state, action) => {
+      state.historyRequest = action.meta.requestId;
+      state.historyItemId = action.meta.arg.itemId;
+      state.historyLoading = true;
+      state.historyError = undefined;
+      state.error = undefined;
+      if (!action.meta.arg.offset) state.history = [];
+    });
+    builder.addCase(loadChecklistHistory.fulfilled, (state, action) => {
+      if (state.historyRequest !== action.meta.requestId) return;
+      state.historyLoading = false;
+      state.history = action.meta.arg.offset
+        ? [...state.history, ...action.payload]
+        : action.payload;
+    });
+    builder.addCase(loadChecklistHistory.rejected, (state, action) => {
+      if (state.historyRequest !== action.meta.requestId) return;
+      state.historyLoading = false;
+      if (!action.meta.aborted) state.historyError = action.error.message;
+    });
+    builder.addCase(loadSubmissionDetails.pending, (state, action) => {
+      state.submissionRequest = action.meta.requestId;
+      state.submissionDetails = undefined;
+    });
+    builder.addCase(loadSubmissionDetails.fulfilled, (state, action) => {
+      if (state.submissionRequest === action.meta.requestId)
+        state.submissionDetails = action.payload;
+    });
+    builder.addCase(loadSubmissionDetails.rejected, (state, action) => {
+      if (state.submissionRequest === action.meta.requestId)
+        state.error = action.error.message;
+    });
+    builder.addCase(updateScheduleInputs.fulfilled, (state) => {
+      state.version++;
+    });
+    builder
+      .addCase(clearUserData, () => initialTaskState)
+      .addCase(clearAuthorizedViews, (state) => ({
+        ...initialTaskState,
+        version: state.version + 1,
+      }))
+      .addCase(changeWorkspace, () => initialTaskState)
+      .addCase(changeProject, () => initialTaskState);
+    builder.addCase(loadProjectTasks.pending, (state, action) => {
+      state.tree.requestId = action.meta.requestId;
+      state.tree.loading = true;
+      state.tree.error = undefined;
+    });
+    builder.addCase(loadProjectTasks.fulfilled, (state, action) => {
+      if (state.tree.requestId !== action.meta.requestId) return;
+      for (const item of action.payload.items)
+        state.entities[item.id] = {
+          ...state.entities[item.id],
+          ...item,
+          parentTaskId: item.parent?.id ?? null,
+        };
+      const ids = action.payload.items.map((t) => t.id);
+      state.tree.ids = action.meta.arg.offset
+        ? [...new Set([...state.tree.ids, ...ids])]
+        : ids;
+      state.tree.loading = false;
+      state.tree.hasMore = false;
+      state.tree.nextOffset = state.tree.hasMore
+        ? (action.meta.arg.offset ?? 0) + ids.length
+        : null;
+    });
+    builder.addCase(loadProjectTasks.rejected, (state, action) => {
+      if (state.tree.requestId === action.meta.requestId) {
+        state.tree.loading = false;
+        state.tree.error = action.error.message;
+      }
+    });
+    builder.addCase(loadTaskChoices.pending, (state, action) => {
+      const offset = action.meta.arg.offset ?? 0;
+      state.choices[offset] = {
+        ...emptyQuery(),
+        requestId: action.meta.requestId,
+        loading: true,
+      };
+    });
+    builder.addCase(loadTaskChoices.fulfilled, (state, action) => {
+      const query = state.choices[action.meta.arg.offset ?? 0];
+      if (query?.requestId !== action.meta.requestId) return;
+      for (const item of action.payload.items) {
+        const old = state.entities[item.id];
+        if (!old?.revision || old.revision <= item.revision)
+          state.entities[item.id] = { ...old, ...item };
+      }
+      query.ids = action.payload.items.map((item) => item.id);
+      query.total = action.payload.total;
+      query.loading = false;
+    });
+    builder.addCase(loadTaskChoices.rejected, (state, action) => {
+      const query = state.choices[action.meta.arg.offset ?? 0];
+      if (query?.requestId !== action.meta.requestId) return;
+      query.loading = false;
+      query.error = action.error.message;
+    });
+    builder.addCase(loadChecklistBoard.pending, (state, action) => {
+      state.board.requestId = action.meta.requestId;
+      state.board.loading = true;
+      state.board.error = undefined;
+    });
+    builder.addCase(loadChecklistBoard.fulfilled, (state, action) => {
+      if (state.board.requestId !== action.meta.requestId) return;
+      for (const item of action.payload.items) {
+        state.checklists[item.id] = item;
+        state.entities[item.task.id] = {
+          ...state.entities[item.task.id],
+          ...item.task,
+        };
+      }
+      const ids = action.payload.items.map((i) => i.id);
+      state.board.ids = action.meta.arg.offset
+        ? [...new Set([...state.board.ids, ...ids])]
+        : ids;
+      state.board.loading = false;
+      state.board.hasMore = action.payload.hasMore;
+      state.board.nextOffset = action.payload.nextOffset;
+      state.board.total = action.payload.total;
+    });
+    builder.addCase(loadChecklistBoard.rejected, (state, action) => {
+      if (state.board.requestId === action.meta.requestId) {
+        state.board.loading = false;
+        state.board.error = action.error.message;
+      }
+    });
+    builder.addCase(loadTask.pending, (state, action) => {
+      state.detailRequests[action.meta.arg.taskId] = action.meta.requestId;
+      state.detailLoading[action.meta.arg.taskId] = true;
+      state.detailErrors[action.meta.arg.taskId] = undefined;
+    });
+    builder.addCase(loadTask.fulfilled, (state, action) => {
+      if (
+        state.detailRequests[action.meta.arg.taskId] !== action.meta.requestId
+      )
+        return;
+      saveDetail(state, action.payload);
+      state.detailLoading[action.meta.arg.taskId] = false;
+    });
+    builder.addCase(loadTask.rejected, (state, action) => {
+      if (
+        state.detailRequests[action.meta.arg.taskId] !== action.meta.requestId
+      )
+        return;
+      state.detailLoading[action.meta.arg.taskId] = false;
+      state.detailErrors[action.meta.arg.taskId] = action.error.message;
+    });
+    builder.addCase(loadAssignmentMembers.fulfilled, (state, action) => {
+      if (state.memberRequest === action.meta.requestId)
+        state.members = action.payload;
+    });
+    builder.addCase(loadAssignmentMembers.rejected, (state, action) => {
+      if (state.memberRequest === action.meta.requestId)
+        state.memberError = action.error.message;
+    });
+    builder.addCase(loadAssignmentMembers.pending, (state, action) => {
+      state.memberError = undefined;
+      state.memberRequest = action.meta.requestId;
+    });
+    builder.addCase(createTaskPackage.pending, (state, action) => {
+      state.saving = true;
+      state.mutationRequest = action.meta.requestId;
+      state.error = undefined;
+    });
+    builder.addCase(createTaskPackage.fulfilled, (state, action) => {
+      if (state.mutationRequest !== action.meta.requestId) return;
+      saveDetail(state, action.payload.current);
+      state.saving = false;
+      state.version++;
+      state.notice = "Task package created";
+    });
+    builder.addCase(createTaskPackage.rejected, (state, action) => {
+      if (state.mutationRequest !== action.meta.requestId) return;
+      state.saving = false;
+      state.error = action.error.message;
+    });
+    builder.addCase(saveTaskForm.pending, (state, action) => {
+      state.saving = true;
+      state.mutationRequest = action.meta.requestId;
+      state.error = undefined;
+    });
+    builder.addCase(saveTaskForm.fulfilled, (state, action) => {
+      if (state.mutationRequest !== action.meta.requestId) return;
+      saveDetail(state, action.payload.current);
+      state.saving = false;
+      state.version++;
+      state.notice = "Task saved";
+    });
+    builder.addCase(saveTaskForm.rejected, (state, action) => {
+      if (state.mutationRequest !== action.meta.requestId) return;
+      state.saving = false;
+      state.error = action.error.message;
+    });
+    builder.addCase(commandChecklist.pending, (state, action) => {
+      state.saving = true;
+      state.mutationRequest = action.meta.requestId;
+      state.error = undefined;
+      state.notice = undefined;
+    });
+    builder.addCase(commandChecklist.fulfilled, (state, action) => {
+      if (state.mutationRequest !== action.meta.requestId) return;
+      const current = action.payload.current;
+      const old = state.checklists[current.id];
+      if (old)
+        state.checklists[current.id] = { ...old, ...current, capabilities: [] };
+      state.saving = false;
+      state.version++;
+      state.notice = checklistActionMessage(action.meta.arg.body.action);
+    });
+    builder.addCase(commandChecklist.rejected, (state, action) => {
+      if (state.mutationRequest !== action.meta.requestId) return;
+      state.saving = false;
+      state.error = action.error.message;
+    });
+    builder.addMatcher(
+      isAnyOf(
+        moveTask.pending,
+        deleteTask.pending,
+        changeTaskReportee.pending,
+        removeTaskReportee.pending,
+        reopenTask.pending,
+        saveReviewNote.pending,
+      ),
+      (state, action) => {
+        state.mutationRequest = action.meta.requestId;
+        state.saving = true;
+        state.error = undefined;
+        state.notice = undefined;
+      },
+    );
+    builder.addMatcher(
+      isAnyOf(
+        moveTask.fulfilled,
+        deleteTask.fulfilled,
+        changeTaskReportee.fulfilled,
+        removeTaskReportee.fulfilled,
+        reopenTask.fulfilled,
+        saveReviewNote.fulfilled,
+      ),
+      (state, action) => {
+        if (state.mutationRequest !== action.meta.requestId) return;
+        state.saving = false;
+        state.version++;
+        state.notice = "Task work updated";
+      },
+    );
+    builder.addMatcher(
+      isAnyOf(
+        moveTask.rejected,
+        deleteTask.rejected,
+        changeTaskReportee.rejected,
+        removeTaskReportee.rejected,
+        reopenTask.rejected,
+        saveReviewNote.rejected,
+      ),
+      (state, action) => {
+        if (state.mutationRequest !== action.meta.requestId) return;
+        state.saving = false;
+        state.error = action.error.message;
+      },
+    );
+  },
+});
+export const { clearFeedback } = taskSlice.actions;
+export default taskSlice.reducer;

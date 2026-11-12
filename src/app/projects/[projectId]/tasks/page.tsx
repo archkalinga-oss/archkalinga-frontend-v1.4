@@ -1,5 +1,5 @@
+import { TaskWorkspace } from "@/features/tasks/components/task-workspace";
 import { Suspense } from "react";
-import { TaskWorkspace } from "@/features/tasks/TaskWorkspace";
 export default async function Page({
   params,
 }: {

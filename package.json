@@ -8,13 +8,15 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --import tsx --test src/features/tasks/taskStore.test.tsx src/shared/api/client.test.ts src/features/tasks/integrationForms.test.tsx src/features/tasks/task-form.test.ts src/features/tasks/assignments/assignments.test.tsx",
+    "test": "node --import tsx --test src/features/*/tests/*.test.ts src/features/*/tests/*.test.tsx src/shared/api/client.test.ts",
     "api:generate": "node scripts/generate-api.mjs && node scripts/generate-operations.mjs",
     "format": "prettier --write src scripts docs README.md package.json tsconfig.json eslint.config.mjs",
     "format:check": "prettier --check src scripts docs README.md package.json tsconfig.json eslint.config.mjs",
     "api:check": "node scripts/check-api.mjs",
     "test:e2e:fixture": "node scripts/e2e/disposable-backend.mjs",
-    "test:e2e": "node scripts/e2e/screenshot-flow.mjs"
+    "test:e2e": "node scripts/e2e/screenshot-flow.mjs",
+    "architecture:check": "node scripts/check-feature-structure.mjs",
+    "test:forms": "node scripts/e2e/form-sessions.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

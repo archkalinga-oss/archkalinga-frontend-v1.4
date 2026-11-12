@@ -6,7 +6,9 @@ export type TaskFormEdit =
   components["schemas"]["RequestEditTaskSubmissionDto"];
 
 /** Hydration preserves identities; source file history never enters the draft. */
-export function hydrateTaskForm(snapshot: TaskFormSnapshot): TaskBundleInput {
+export function createTaskDraftFromSnapshot(
+  snapshot: TaskFormSnapshot,
+): TaskBundleInput {
   return {
     idempotencyKey: "",
     task: structuredClone(snapshot.task),
@@ -39,11 +41,11 @@ const taskFields = [
 ] as const;
 
 /** Omitted sections are unchanged. Collections are replaced only after an actual edit. */
-export function serializeTaskEdit(
+export function buildTaskEditPayload(
   snapshot: TaskFormSnapshot,
   draft: TaskBundleInput,
 ): TaskFormEdit {
-  const baseline = hydrateTaskForm(snapshot);
+  const baseline = createTaskDraftFromSnapshot(snapshot);
   const body: TaskFormEdit = {
     idempotencyKey: draft.idempotencyKey,
     expectedRevision: snapshot.expectedRevision,

@@ -1,4 +1,4 @@
-import { ProjectDocuments } from "@/features/documents/ProjectDocuments";
+import { ProjectDocuments } from "@/features/documents/components/project-documents";
 export default async function Page({
   params,
 }: {

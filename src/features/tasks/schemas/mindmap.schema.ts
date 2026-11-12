@@ -1,0 +1,10 @@
+import { z } from "zod";
+export const mindmapSchema = z.object({
+  viewport: z
+    .object({
+      x: z.number(),
+      y: z.number(),
+      zoom: z.number().positive(),
+    })
+    .optional(),
+});
