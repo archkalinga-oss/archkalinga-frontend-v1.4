@@ -1,8 +1,8 @@
-import { Suspense } from "react";
-import { LiveEvents } from "@/features/collaboration/LiveEvents";
-import type { Metadata } from "next";
+import { LiveEvents } from "@/features/collaboration/components/live-events";
+import { ApplicationShell } from "@/features/projects/components/application-shell";
 import { StoreProvider } from "@/store/StoreProvider";
-import { ApplicationShell } from "@/features/projects/ApplicationShell";
+import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "ArchKalinga",

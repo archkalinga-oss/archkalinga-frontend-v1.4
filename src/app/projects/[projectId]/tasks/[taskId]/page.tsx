@@ -1,4 +1,4 @@
-import { TaskDetailPage } from "@/features/tasks/TaskDetailPage";
+import { TaskDetailPage } from "@/features/tasks/components/task-detail-page";
 export default async function Page({
   params,
 }: {

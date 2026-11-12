@@ -1,4 +1,4 @@
-import { ProjectSearch } from "@/features/collaboration/ProjectSearch";
+import { ProjectSearch } from "@/features/collaboration/components/project-search";
 export default function Page() {
   return <ProjectSearch />;
 }

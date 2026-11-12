@@ -1,5 +1,5 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import { apiData, ApiError, createTransport } from "./client";
 test("API errors preserve status, code and validation details", () => {
   assert.throws(
@@ -118,7 +118,8 @@ test("submission adapters preserve JSON, multipart boundaries and DELETE bodies"
       replayed: false,
     });
   });
-  const { createTaskPackage } = await import("../../features/tasks/taskThunks");
+  const { createTaskPackage } =
+    await import("../../features/tasks/thunks/task-thunks");
   const { makeStore } = await import("../../store/store");
   const store = makeStore();
   const body = {
@@ -194,7 +195,7 @@ test("change request attachments use supported JSON and multipart routes without
     return Response.json({ messageId: "message", attachmentId: "attachment" });
   });
   const { sendRequestMessage } =
-    await import("../../features/change-requests/requestThunks");
+    await import("../../features/change-requests/thunks/request-thunks");
   const { makeStore } = await import("../../store/store");
   const store = makeStore();
   const body = {
@@ -278,7 +279,7 @@ test("document uploads include the required file body rather than an empty POST"
     return Response.json({ id: "attachment", version: 1 });
   });
   const { uploadDocumentVersion } =
-    await import("../../features/documents/documentThunks");
+    await import("../../features/documents/thunks/document-thunks");
   const { makeStore } = await import("../../store/store");
   await makeStore()
     .dispatch(

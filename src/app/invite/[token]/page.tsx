@@ -1,4 +1,4 @@
-import { InvitationDecision } from "@/features/access/InvitationDecision";
+import { InvitationDecision } from "@/features/access/components/invitation-decision";
 export default async function Page({
   params,
 }: {

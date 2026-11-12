@@ -1,4 +1,4 @@
-import { RequestDetailPage } from "@/features/change-requests/RequestDetailPage";
+import { RequestDetailPage } from "@/features/change-requests/components/request-detail-page";
 export default async function Page({
   params,
 }: {

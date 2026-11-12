@@ -1,8 +1,8 @@
 "use client";
 import { Button } from "@/shared/ui/button";
-import { useEffect } from "react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import Link from "next/link";
-import { RefreshCw, ArrowLeft } from "lucide-react";
+import { useEffect } from "react";
 export default function PageError({
   error,
   reset,

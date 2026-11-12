@@ -1,4 +1,4 @@
-import { ProjectChangeRequests } from "@/features/change-requests/ProjectChangeRequests";
+import { ProjectChangeRequests } from "@/features/change-requests/components/project-change-requests";
 export default async function Page({
   params,
 }: {

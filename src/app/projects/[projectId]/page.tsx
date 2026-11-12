@@ -1,4 +1,4 @@
-import { ProjectOverview } from "@/features/projects/ProjectOverview";
+import { ProjectOverview } from "@/features/projects/components/project-overview";
 export default async function Page({
   params,
 }: {

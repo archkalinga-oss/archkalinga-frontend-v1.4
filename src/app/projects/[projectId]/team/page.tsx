@@ -1,4 +1,4 @@
-import { AccessPage } from "@/features/access/AccessPage";
+import { AccessPage } from "@/features/access/components/access-page";
 export default async function Page({
   params,
 }: {

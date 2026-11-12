@@ -1,4 +1,4 @@
-import { ChecklistDetailPage } from "@/features/tasks/ChecklistDetailPage";
+import { ChecklistDetailPage } from "@/features/tasks/components/checklist-detail-page";
 export default async function Page({
   params,
 }: {

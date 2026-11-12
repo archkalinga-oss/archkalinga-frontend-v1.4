@@ -2,6 +2,8 @@
 
 Next.js App Router + TypeScript + Redux Toolkit. See [current API integration and verification](docs/api-integration.md) and the [initial implementation record](docs/verification.md) before workflow testing.
 
+See [feature structure and refactoring conventions](docs/frontend-structure.md) for folder responsibilities and ownership rules.
+
 ## Run locally
 
 Use Node 22.12 or newer and npm. The verified runtime was Node 22.22.0.
@@ -15,6 +17,7 @@ npm run dev
 Set `NEXT_PUBLIC_API_BASE_URL` to the existing backend's public HTTP origin. Default: `http://localhost:7014`. Frontend runs on port **3000**. Configure the backend separately so WEB_ORIGIN/CORS/cookie settings match your chosen frontend origin exactly. `localhost` and `127.0.0.1` are different origins. This repository does not start a backend, apply migrations or configure its database. Never place tokens/passwords in environment files committed to source control.
 
 ```sh
+npm run architecture:check
 npm run typecheck
 npm run lint
 npm test
