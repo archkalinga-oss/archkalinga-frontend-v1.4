@@ -1,15 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import ts from "typescript";
 
-const required = [
-  "thunks",
-  "slices",
-  "schemas",
-  "components",
-  "interfaces",
-  "hooks",
-  "enums",
-];
 const failures = [];
 let features = 0;
 async function checkModules(directory) {
@@ -21,6 +13,21 @@ async function checkModules(directory) {
     }
     if (!/\.tsx?$/.test(file) || file.includes("/tests/")) continue;
     const source = await readFile(file, "utf8");
+    const sourceFile = ts.createSourceFile(
+      file,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    function checkInterfaceNames(node) {
+      if (ts.isInterfaceDeclaration(node) && !/^I[A-Z]/.test(node.name.text)) {
+        failures.push(
+          `${file}: interface ${node.name.text} should use an I prefix; type aliases, enums and classes retain their own naming`,
+        );
+      }
+      ts.forEachChild(node, checkInterfaceNames);
+    }
+    checkInterfaceNames(sourceFile);
     const checks = [
       [/\bcreateSlice\s*\(/, "slices"],
       [/\bcreateAppThunk\s*\(/, "thunks"],
@@ -39,13 +46,6 @@ for (const entry of await readdir("src/features", { withFileTypes: true })) {
   features++;
   const directory = path.join("src/features", entry.name);
   const children = await readdir(directory, { withFileTypes: true });
-  for (const folder of required) {
-    if (
-      !children.some((child) => child.isDirectory() && child.name === folder)
-    ) {
-      failures.push(`${directory}: missing ${folder}/`);
-    }
-  }
   for (const child of children) {
     if (child.isFile() && /\.tsx?$/.test(child.name)) {
       failures.push(
@@ -59,5 +59,7 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Feature structure verified across ${features} features.`);
+  console.log(
+    `Feature responsibilities verified across ${features} features; folders are created only when needed.`,
+  );
 }

@@ -2,11 +2,8 @@
 import { useAppDispatch } from "@/store/hooks";
 import { useEffect, useState } from "react";
 import { readFilePreview } from "../thunks/document-thunks";
-export type FilePreview = {
-  kind: "text" | "image" | "pdf" | "unsupported";
-  text: string | null;
-  url: string | null;
-};
+import type { FilePreview } from "../interfaces/file-preview";
+export type { FilePreview } from "../interfaces/file-preview";
 type PreviewResult = {
   sourceKey: string;
   content?: FilePreview;

@@ -6,7 +6,7 @@ import {
 } from "@/shared/components/rich-value";
 import { useAppSelector } from "@/store/hooks";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   validateTaskBundleFiles,
@@ -15,6 +15,7 @@ import {
 } from "../../api/task-bundle-api";
 import {
   buildTaskEditPayload,
+  hasTaskDraftChanges,
   createTaskDraftFromSnapshot,
   type TaskFormEdit,
   type TaskFormSnapshot,
@@ -47,7 +48,7 @@ export function useTaskForm({
   limits,
   initialSnapshot,
 }: Options & { initialSnapshot?: TaskFormSnapshot }) {
-  const saving = useAppSelector((s) => s.tasks.saving);
+  const isSaving = useAppSelector((s) => s.tasks.saving);
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskFormSchema),
     defaultValues: {
@@ -77,98 +78,88 @@ export function useTaskForm({
     message,
     status: commandState,
   } = submission;
-  const submit = (event: FormEvent<HTMLFormElement>) =>
-    form.handleSubmit((values) => {
+  const handleTaskSubmit = form.handleSubmit((taskFormValues) => {
+    if (
+      isSaving ||
+      commandState === "uncertain" ||
+      conflicted ||
+      (taskId && !snapshot)
+    )
+      return;
+    if (step < TaskFormStep.Review) {
       if (
-        saving ||
-        commandState === "uncertain" ||
-        conflicted ||
-        (taskId && !snapshot)
-      )
-        return;
-      if (step < TaskFormStep.Review) {
-        if (
-          step === TaskFormStep.Checklists &&
-          (branchFrom || snapshot?.branchFrom) &&
-          !draft.checklists.length
-        ) {
-          setError(
-            "Add at least one checklist item for the child task’s assignees to complete.",
-          );
-          return;
-        }
-        setError("");
-        setStep(step + 1);
-        return;
-      }
-      if ((branchFrom || snapshot?.branchFrom) && !draft.checklists.length) {
+        step === TaskFormStep.Checklists &&
+        (branchFrom || snapshot?.branchFrom) &&
+        !draft.checklists.length
+      ) {
         setError(
           "Add at least one checklist item for the child task’s assignees to complete.",
         );
-        setStep(TaskFormStep.Checklists);
         return;
       }
-      const input: TaskBundleInput = {
-        idempotencyKey: "",
-        task: {
-          ...draft.task,
-          ...values,
-          description:
-            snapshot &&
-            values.description === richEditorValue(snapshot.task.description)
-              ? snapshot.task.description
-              : taskDescriptionPayload(values.description),
-        },
-        checklists: draft.checklists,
-        starterDocuments: draft.starters,
-        dependencies: draft.dependencies,
-        taskDependencies: draft.taskDependencies,
-        ...(branchFrom ? { branchFrom } : {}),
-      };
-      try {
-        validateTaskBundleFiles(input, draft.files, limits);
-      } catch (failure) {
-        setError(
-          failure instanceof Error ? failure.message : "Invalid package",
-        );
-        return;
-      }
-      let request: TaskBundleInput | TaskFormEdit;
-      try {
-        request = snapshot ? buildTaskEditPayload(snapshot, input) : input;
-      } catch (failure) {
-        setError(
-          failure instanceof Error ? failure.message : "Invalid changes",
-        );
-        return;
-      }
-      submission.submit(request, draft.files);
-    })(event);
-  const dirty =
+      setError("");
+      setStep(step + 1);
+      return;
+    }
+    if ((branchFrom || snapshot?.branchFrom) && !draft.checklists.length) {
+      setError(
+        "Add at least one checklist item for the child task’s assignees to complete.",
+      );
+      setStep(TaskFormStep.Checklists);
+      return;
+    }
+    const taskSubmissionInput: TaskBundleInput = {
+      idempotencyKey: "",
+      task: {
+        ...draft.task,
+        ...taskFormValues,
+        description:
+          snapshot &&
+          taskFormValues.description ===
+            richEditorValue(snapshot.task.description)
+            ? snapshot.task.description
+            : taskDescriptionPayload(taskFormValues.description),
+      },
+      checklists: draft.checklists,
+      starterDocuments: draft.starters,
+      dependencies: draft.dependencies,
+      taskDependencies: draft.taskDependencies,
+      ...(branchFrom ? { branchFrom } : {}),
+    };
+    try {
+      validateTaskBundleFiles(taskSubmissionInput, draft.files, limits);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Invalid package");
+      return;
+    }
+    let taskSubmissionPayload: TaskBundleInput | TaskFormEdit;
+    try {
+      taskSubmissionPayload = snapshot
+        ? buildTaskEditPayload(snapshot, taskSubmissionInput)
+        : taskSubmissionInput;
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Invalid changes");
+      return;
+    }
+    submission.submit(taskSubmissionPayload, draft.files);
+  });
+  const hasChanges =
     form.formState.isDirty ||
     (snapshot
-      ? JSON.stringify({
+      ? hasTaskDraftChanges(snapshot, {
           task: draft.task,
           checklists: draft.checklists,
           starterDocuments: draft.starters,
           dependencies: draft.dependencies,
           taskDependencies: draft.taskDependencies,
-        }) !==
-        JSON.stringify({
-          task: createTaskDraftFromSnapshot(snapshot).task,
-          checklists: snapshot.checklists,
-          starterDocuments:
-            createTaskDraftFromSnapshot(snapshot).starterDocuments,
-          dependencies: snapshot.dependencies,
-          taskDependencies: snapshot.taskDependencies,
         })
       : draft.hasCollectionChanges || !!draft.files.length);
   function close() {
-    if (saving) return;
-    if (dirty || commandState === "uncertain") setConfirmClose(true);
+    if (isSaving) return;
+    if (hasChanges || commandState === "uncertain") setConfirmClose(true);
     else onClose();
   }
-  useTaskFormNavigation(dirty, commandState, setConfirmClose);
+  useTaskFormNavigation(hasChanges, commandState, setConfirmClose);
   return {
     snapshot,
     conflicted,
@@ -192,11 +183,11 @@ export function useTaskForm({
     confirmClose,
     setConfirmClose,
     close,
-    submit,
+    submit: handleTaskSubmit,
     command: {
       state: commandState,
       isSubmissionBlocked:
-        saving ||
+        isSaving ||
         commandState === "uncertain" ||
         conflicted ||
         (!!taskId && !snapshot),

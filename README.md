@@ -25,7 +25,7 @@ npm run build
 npm start
 ```
 
-`npm run api:generate` reads the sibling backend's docs/openapi.json. An explicit source URL can be passed to the script. Generated types include a documented normalization for three recursive JSON types; no runtime API field renaming is done. The same command generates operation-ID adapters for all 122 endpoints. `npm run api:check` verifies adapter coverage and rejects obsolete route references. Review changes to contract types deliberately after checking backend behavior. `npm run format` formats owned code and documentation.
+`npm run api:generate` reads the sibling backend's docs/openapi.json. An explicit source URL can be passed to the script. Generated types include a documented normalization for three recursive JSON types; no runtime API field renaming is done. The same command generates operation-ID adapters from the contract. `npm run api:check` verifies adapter coverage and rejects obsolete route references. Review changes to contract types deliberately after checking backend behavior. `npm run format` formats owned code and documentation.
 
 ## Find your way around
 
@@ -44,9 +44,9 @@ The provider is a small client component mounted by a server layout; it creates 
 
 In task detail, `ChecklistActions` renders the backend's capability explanations and lets a user submit a checklist for review. Its submit handler builds a `SUBMIT` intent using the current checklist revision and a retry UUID. An unchanged failed intent retains that UUID.
 
-The handler dispatches `commandChecklist` in `taskThunks.ts`. That thunk calls the typed POST `/projects/{projectId}/checklist/{itemId}/commands` endpoint. Rejection sets visible slice error state and retains the form. Fulfillment merges the returned current checklist into `tasks.checklists`, clears old capabilities and increments the task refresh version. Task detail and the workspace reload authorized projections. List/mindmap read the same `tasks.entities`; board uses checklist IDs and resolves parent tasks through those same entities. Gantt labels resolve through those entities while schedule dates remain backend-owned.
+The handler dispatches `commandChecklist` in `src/features/tasks/thunks/task-thunks.ts`. That thunk calls the typed POST `/projects/{projectId}/checklist/{itemId}/commands` endpoint. Rejection sets visible slice error state and retains the form. Fulfillment merges the returned current checklist into `tasks.checklists`, clears old capabilities and increments the task refresh version. Task detail and the workspace reload authorized projections. List/mindmap read the same `tasks.entities`; board uses checklist IDs and resolves parent tasks through those same entities. Gantt labels resolve through those entities while schedule dates remain backend-owned.
 
-`taskStore.test.tsx` covers shared identity, command results, pagination, rejection/retry, stale responses and project/user isolation. It does not prove browser interaction or a live backend mutation.
+`src/features/tasks/tests/task-store.test.tsx` covers shared identity, command results, pagination, rejection/retry, stale responses and project/user isolation. It does not prove browser interaction or a live backend mutation.
 
 ## State ownership and adding a feature
 

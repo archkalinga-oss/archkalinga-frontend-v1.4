@@ -2,9 +2,9 @@
 
 import { Button } from "@/shared/ui/button";
 import { Modal } from "@/shared/ui/dialog";
-import Image from "next/image";
 import { useFilePreview } from "../hooks/use-file-preview";
 
+import { FilePreviewContent } from "./file-preview-content";
 export function SubmissionEvidencePreview({
   projectId,
   attachmentId,
@@ -34,31 +34,17 @@ export function SubmissionEvidencePreview({
           </p>
         ) : !preview ? (
           <p role="status">Loading evidence…</p>
-        ) : preview.kind === "text" ? (
-          <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 text-xs">
-            {preview.text}
-          </pre>
-        ) : preview.kind === "image" ? (
-          <Image
-            unoptimized
-            width={1200}
-            height={900}
-            src={preview.url!}
-            alt={name}
-            className="max-h-[65vh] max-w-full object-contain"
-          />
-        ) : preview.kind === "pdf" ? (
-          <iframe
-            sandbox=""
-            title={name}
-            src={preview.url!}
-            className="h-[65vh] w-full"
-          />
         ) : (
-          <p>
-            Preview is unavailable for this file type. Download the evidence to
-            open it.
-          </p>
+          <FilePreviewContent
+            preview={preview}
+            fileName={name}
+            unsupportedContent={
+              <p>
+                Preview is unavailable for this file type. Download the evidence
+                to open it.
+              </p>
+            }
+          />
         )}
       </Modal>
     </>

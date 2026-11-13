@@ -1,6 +1,6 @@
 # Frontend feature structure
 
-Every feature reserves these responsibility folders:
+Create responsibility folders when a feature actually needs them. This is a map of the available responsibilities, not a required template:
 
 ```text
 src/features/<feature>/
@@ -21,7 +21,7 @@ Additional folders have specific purposes:
 - `constants/`: presentation metadata, labels, and configuration.
 - `tests/`: feature behavior and integration tests.
 
-Unused required folders contain `.gitkeep`; add code only when that responsibility exists. Avoid adding validation rules just to populate `schemas/`.
+Do not reserve empty folders with `.gitkeep` or introduce validation just to populate a layer. Keep a small, closely related capability together; add subfolders when they make common changes easier to locate.
 
 ## Ownership rules
 
@@ -31,7 +31,7 @@ A component renders UI and composes smaller components. Hooks own React lifecycl
 
 Thunks own async Redux operations. Slices consume their lifecycle actions and update state. Import a thunk from `thunks/`, never from a slice. Keep action type strings, reducer registration keys, API payloads, authorization checks, and scope-reset behavior stable during structural refactors.
 
-`interfaces/` supports both `interface` and `type`. Keep local component props beside their component unless shared. Types inferred from a Zod schema stay with that schema; do not write a second manual version. Keep generated API contracts in `src/shared/api/schema.ts`, and use aliases rather than duplicating those contracts.
+`interfaces/` supports both `interface` and `type`. Prefix actual application interfaces with `I` (for example, `ITaskFormValues`); type aliases such as `TaskFormValues`, runtime enums/const objects, and classes keep their distinct naming. Do not convert declarations merely to enforce a prefix. Framework augmentations such as the browser `Window` interface retain their required names. Keep local component props beside their component unless shared. Types inferred from a Zod schema stay with that schema; do not write a second manual version. Preserve `Dto` in API DTO names where present, including generated names such as `RequestEditTaskSubmissionDto`. Use transport types directly when the UI shape genuinely matches; create a form/view model and adapter only when it has a different responsibility. Keep generated API contracts in `src/shared/api/schema.ts`, and use aliases rather than duplicating those contracts.
 
 `enums/` contains shared finite runtime values. Const objects and readonly tuples are used to remain compatible with generated API literal unions. Presentation labels and styling belong in `constants/`. A string appearing once does not automatically need an enum.
 
@@ -64,7 +64,7 @@ npm run format:check
 npm run build
 ```
 
-`architecture:check` verifies required folders and catches Redux factories, Zod definitions, and exported hooks outside their responsibility folders. File length is a review signal, not an enforced limit: extract cohesive responsibilities, preserving keyboard actions, focus behavior, drafts, and error recovery.
+`architecture:check` catches Redux factories, Zod definitions, and exported hooks outside their responsibility folders and checks actual feature interface names. It does not require unused folders. File length is a review signal, not an enforced limit: extract cohesive responsibilities, preserving keyboard actions, focus behavior, drafts, and error recovery.
 
 The test command discovers feature tests under `src/features/*/tests/` and the shared API tests. Full backend workflow checks additionally require the disposable backend fixture described in `docs/e2e-verification.md`.
 
@@ -72,7 +72,7 @@ The test command discovers feature tests under `src/features/*/tests/` and the s
 
 Feature filenames use kebab case; React component exports use PascalCase and hooks use `use` plus a descriptive verb or subject. Names describe the full scope: `TaskFormDialog` / `useTaskForm` support both creation and editing, and `useApplicationBootstrap` initializes authentication and workspace/project context.
 
-Use intention-based events at component boundaries. Board cards receive a `ChecklistCardView` with computed placement restrictions plus events such as `onPlace` and `onMove`. Columns receive a `ChecklistColumnView` and `onReorder`. Display models contain the decisions needed to render; do not pass the entire store or an opaque controller through a component tree.
+Use intention-based events at component boundaries. Board cards receive a `ChecklistCardView` with computed placement restrictions plus events such as `onReorder` and `onMove`. Columns receive a `ChecklistColumnView` and `onReorder`. Display models contain the decisions needed to render; do not pass the entire store or an opaque controller through a component tree.
 
 The change-request draft hook owns submission, validation, and retry identity. Its public form contract exposes values, `updateFields`, and `submitRequest`. Draft state remains mounted while the form is hidden. Request actions require a loaded request prop rather than asserting selected Redux data exists.
 
@@ -122,3 +122,86 @@ Refresh rules remain unchanged and are named in `src/store/refresh-selectors.ts`
 | Access settings     | Access and project-settings counters                                                            |
 
 Run `npm run test:forms` for the mocked Chromium lifecycle suite. It bundles a small hook harness, intercepts HTTP responses, and tests draft retention, resource switching, conflict recovery, exact uncertain retries, late responses, preview cleanup, and search error recovery. It requires the Playwright Chromium executable but no backend. This is separate from the full backend workflow suite.
+
+## Where a junior should start
+
+Start with the route, follow the feature component's imports, and trace one action before changing shared helpers. Read the domain glossary above when a field describes authorization, revision, or retry behavior.
+
+| Common change                    | Start here                                                                            | Follow only if needed                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add or change a route            | `src/app/**/page.tsx`                                                                 | Feature page component; keep Next route parameters, server/client boundaries and `Suspense` behavior                                               |
+| Add a task field                 | `tasks/components/task-form/task-form-steps.tsx`, `tasks/schemas/task-form.schema.ts` | `use-task-form.ts`, then `api/task-form-adapter.ts` if the wire representation differs                                                             |
+| Change checklist workflow        | `tasks/utils/checklist-workflow.ts`, `utils/boards/board-transition.ts`               | `use-checklist-actions.ts` → `task-thunks.ts` → `task-slice.ts`                                                                                    |
+| Change assignments               | `tasks/components/assignments/assignment-members.tsx`                                 | `assignment-thunks.ts`, assignment state/tests; selection creates a request, not immediate consent                                                 |
+| Change file preview presentation | `documents/components/file-preview-content.tsx`                                       | Caller-specific labels stay in `latest-document-file.tsx` or `submission-evidence-preview.tsx`; loading/URL cleanup stays in `use-file-preview.ts` |
+| Change change-request fields     | `change-requests/components/change-request-form.tsx`                                  | `use-change-request-form.ts` prepares the API payload and preserves retry identity                                                                 |
+| Change sign-in/account flow      | `identity/components/account-entry-form.tsx` or `login-form.tsx`                      | Action hook → identity/account thunk; endpoint paths and payload keys stay unchanged                                                               |
+| Change roles or permissions UI   | `access/components/role-settings.tsx`                                                 | `access-thunks.ts` → `api/access-api.ts`; backend authorization remains authoritative                                                              |
+| Change timeline presentation     | `scheduling/components/gantt-workspace.tsx`                                           | `utils/gantt-adapter.ts`; schedule calculation belongs to the backend                                                                              |
+| Change search behavior           | `collaboration/components/workspace-search.tsx`                                       | `use-workspace-search-results.ts` owns debounce, cancellation and result identity                                                                  |
+| Diagnose stale displayed data    | Owning slice and `src/store/refresh-selectors.ts`                                     | Trace the mutation's fulfilled handler to the consuming effect before adding another refresh                                                       |
+
+In this table, feature-relative paths start under `src/features/<feature>/`.
+
+### Three representative flows
+
+1. `app/projects/[projectId]/tasks/[taskId]/page.tsx` awaits Next's route parameters and renders `TaskDetailPage`. A checklist action reaches `useChecklistActions`, dispatches `commandChecklist`, and calls POST `/projects/{projectId}/checklist/{itemId}/commands` through the shared client. Slice lifecycle handlers merge the receipt, clear old capabilities, and trigger authorized projection refreshes.
+2. Account routes render `AccountEntryPage` under `Suspense`, then `AccountEntryForm` and `useAccountEntryActions`. Account thunks use generated request types and the shared transport. UI verification codes retain the API's `token` key.
+3. The tasks route renders `TaskWorkspace` under `Suspense`. Its Gantt view loads the backend schedule through `schedule-thunks.ts`; `gantt-adapter.ts` translates that response for the library. It does not calculate a new schedule.
+
+### Ownership and concepts worth learning
+
+- Routes compose framework entrypoints; interactive feature components render UI and own local interaction state.
+- Hooks own React lifecycles, drafts and external subscriptions. Effects need cleanup when they own reads, timers or temporary URLs.
+- Thunks perform async operations; slices own cached server state and request ownership; selectors derive displayed data.
+- API transport handles credentials, serialized errors and authenticated requests. Adapters translate only where form/API representations differ.
+- Schemas validate inputs. Pure domain helpers make business decisions without React or network access.
+- Shared UI primitives own reusable visual/accessibility behavior. Feature components own domain wording and permissions.
+
+A junior needs to learn Next server/client boundaries, asynchronous route parameters, `Suspense`, controlled fields, keys, effect dependencies/cleanup, typed Redux hooks, and schema inference. These are normal framework concepts. Reconstructing redundant forwarding contracts, mandatory empty folders, repeated baseline cloning, or ambiguous form/API variable names is implementation overhead.
+
+Retain wrappers that own a recognizable job: `AccountEntryPage` supplies a `Suspense` boundary; `TaskCreateDialog` supplies navigation after creation; keyed form sessions deliberately preserve or reset drafts. Avoid removing those semantics simply to reduce component depth.
+
+### Study and focused changes — 13 November 2026
+
+The study found useful existing boundaries (pure board rules, typed API calls, explicit editing sessions) and focused on the remaining navigation/representation friction. Implementation order was folder policy, local contracts/names, then duplicated behavior with regression checks.
+
+| Before                                               | After                                                            | Why                                                                             |
+| ---------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Every feature reserves seven folders                 | Folders appear when needed; responsibility checks remain         | Fewer misleading places to search                                               |
+| `Parameters<typeof AccountEntryForm>[0]`             | `{ mode: AccountEntryMode }`                                     | Reading one page no longer requires decoding another component's inferred props |
+| `handleSubmit(values)`, `input`, `request`           | `taskFormValues`, `taskSubmissionInput`, `taskSubmissionPayload` | Makes the form-to-API transition explicit while retaining all serialized keys   |
+| Repeated snapshot conversion inside dirty comparison | `hasTaskDraftChanges(taskResponse, taskDraft)`                   | One recognizable job; transport identity does not become a user edit            |
+| Two copies of text/image/PDF rendering               | `FilePreviewContent` with caller-owned unsupported messages      | Preserves escaping, sandbox, accessible names and exact caller styling          |
+
+Security: this is not a comprehensive security audit; authenticated transport, permissions, escaping and PDF sandbox behavior were preserved. Correctness: focused regression checks cover dirty-state semantics and preview rendering. Performance: repeated draft baseline creation was removed; no broader performance claim is made. Maintainability: fewer artificial layers and clearer representation names make the traced flows easier to change.
+
+### Verification for this pass — 13 November 2026
+
+The repository started clean. No dependencies, backend source, route identifiers, API paths, request keys, stylesheet rules, or original end-to-end assertions were changed. The structure check's obsolete requirement for empty folders was deliberately removed; its responsibility checks remain, with an actual-interface naming check added.
+
+| Check                          | Result                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Baseline `npm test`            | 82 passed                                                                                                                                                                                                                                                                                                                                         |
+| Final `npm test`               | 86 passed, including text escaping, PDF sandbox/name, caller-owned preview fallback, and dirty-comparison regressions                                                                                                                                                                                                                             |
+| `npm run typecheck`            | Passed                                                                                                                                                                                                                                                                                                                                            |
+| `npm run architecture:check`   | Passed across the existing features without requiring empty folders                                                                                                                                                                                                                                                                               |
+| `npm run api:check`            | Passed: 124 typed adapters and 118 application operation integrations reported against the sibling OpenAPI document                                                                                                                                                                                                                               |
+| `npm run lint`                 | Passed without warnings                                                                                                                                                                                                                                                                                                                           |
+| `npm run format:check`         | Passed                                                                                                                                                                                                                                                                                                                                            |
+| `npm run build`                | Passed                                                                                                                                                                                                                                                                                                                                            |
+| `npm run test:forms`           | Passed mocked Chromium lifecycle checks: editing identity, retained drafts, exact uncertain retries, conflict recovery, late writes, preview URL cleanup, and search error recovery                                                                                                                                                               |
+| Responsive live UI             | Passed on 1365×980 and 390×844 against disposable PostgreSQL/Redis: sign-in, board, task creation/review/editing, document definition/upload, and text preview. No browser errors or horizontal page overflow.                                                                                                                                    |
+| Before/after layout comparison | Passed using the original commit in a temporary checkout and the refactored checkout on the same fixture origin. Both wait for the rich-text editor before comparing dialog/input/Continue geometry; tolerance remains 1px. Loaded form and preview screenshots were also visually inspected.                                                     |
+| `npm run test:e2e`             | Passed against a fresh disposable PostgreSQL/Redis fixture: discovery search, two pending requests, both inbox acceptances, assignee permissions, starter preview/download, rejection/resubmission, immutable evidence history, 100% completion, metadata editing, move/delete, mobile overflow and authentication recovery. Zero browser errors. |
+
+Responsive test commands (after starting the repository's disposable fixture and frontend on localhost:17000 with API localhost:17014):
+
+```sh
+READABILITY_UI_PHASE=before node scripts/e2e/readability-ui.mjs
+READABILITY_UI_PHASE=after node scripts/e2e/readability-ui.mjs
+```
+
+For a true before/after comparison, run the first command against the original checkout and the second against the changed checkout, using the same fixture and origin. The before phase is read-only. The after phase creates tasks and documents **only in that fixture**. Screenshots and measurements are written to `/tmp/junior-readability-ui/{before,after}`. Do not run the mutation phase against a personal or production database. The updated full-suite results and screenshots are in `/tmp/archkalinga-current-e2e`; historical committed screenshots were not replaced.
+
+Remaining gaps: live PDF/image previews, every role combination, and deployment behavior were not exhaustively exercised. The full backend workflow now passes; unit and mocked lifecycle checks cover additional invariants. Historical verification reports describe their own dates, not results of this pass.

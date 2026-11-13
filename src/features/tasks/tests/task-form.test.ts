@@ -368,3 +368,14 @@ test("submission ownership preserves identical retries and isolates prepared dat
     changed.input.idempotencyKey,
   );
 });
+
+test("dirty checking compares editable collections while ignoring transport identity", async () => {
+  const { hasTaskDraftChanges } = await import("../api/task-form-adapter");
+  const taskDraft = createTaskDraftFromSnapshot(snapshot);
+  assert.equal(hasTaskDraftChanges(snapshot, taskDraft), false);
+  taskDraft.idempotencyKey = "transport-only";
+  assert.equal(hasTaskDraftChanges(snapshot, taskDraft), false);
+  taskDraft.checklists[0].title = "Unsaved checklist change";
+  assert.equal(hasTaskDraftChanges(snapshot, taskDraft), true);
+  assert.equal(snapshot.checklists[0].title, "Accepted work");
+});

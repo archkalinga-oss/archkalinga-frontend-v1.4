@@ -11,13 +11,18 @@ import { impactTypes, requestPriorities } from "../enums/change-request";
 import type { CreateChangeRequest as Create } from "../interfaces/change-request";
 import type { ChangeRequestFormController } from "../interfaces/change-request-form";
 export function ChangeRequestForm({
-  draft,
+  draft: requestForm,
 }: {
   draft: ChangeRequestFormController;
 }) {
   const saving = useAppSelector((state) => state.requests.saving);
-  const { values, updateFields, checklistChoices, documents, submitRequest } =
-    draft;
+  const {
+    values: requestFormValues,
+    updateFields,
+    checklistChoices,
+    documents,
+    submitRequest,
+  } = requestForm;
   const {
     title,
     reason,
@@ -28,7 +33,7 @@ export function ChangeRequestForm({
     documentIds,
     cost,
     days,
-  } = values;
+  } = requestFormValues;
   return (
     <form
       className="stack grid [gap:18px] panel bg-white [border:1px_solid_var(--border)] [border-radius:12px] [padding:28px] [margin:22px_0] [@media(max-width:760px)]:[padding:20px]"

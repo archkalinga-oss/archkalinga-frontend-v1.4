@@ -24,6 +24,33 @@ export function createTaskDraftFromSnapshot(
 }
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
+/** Compare the editable collections only; transport keys and selected bytes are tracked separately. */
+export function hasTaskDraftChanges(
+  taskResponse: TaskFormSnapshot,
+  taskDraft: Pick<
+    TaskBundleInput,
+    | "task"
+    | "checklists"
+    | "starterDocuments"
+    | "dependencies"
+    | "taskDependencies"
+  >,
+): boolean {
+  const initialDraft = createTaskDraftFromSnapshot(taskResponse);
+  const { task, checklists, starterDocuments, dependencies, taskDependencies } =
+    taskDraft;
+  return !same(
+    { task, checklists, starterDocuments, dependencies, taskDependencies },
+    {
+      task: initialDraft.task,
+      checklists: taskResponse.checklists,
+      starterDocuments: initialDraft.starterDocuments,
+      dependencies: taskResponse.dependencies,
+      taskDependencies: taskResponse.taskDependencies,
+    },
+  );
+}
+
 const taskFields = [
   "title",
   "description",

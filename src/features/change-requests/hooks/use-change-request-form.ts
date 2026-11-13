@@ -6,7 +6,7 @@ import { loadTaskDocuments } from "@/features/documents/thunks/document-thunks";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { useEffect, useRef, useState } from "react";
 
-import type { CreateChangeRequest as Create } from "../interfaces/change-request";
+import type { CreateChangeRequest as CreateChangeRequestDto } from "../interfaces/change-request";
 import type {
   ChangeRequestFields,
   ChangeRequestFormController,
@@ -22,17 +22,18 @@ export function useChangeRequestForm(
   const dispatch = useAppDispatch();
   const [inputError, setInputError] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [values, setValues] = useState<ChangeRequestFields>({
-    title: "",
-    reason: "",
-    proposal: "",
-    impact: "SCOPE",
-    priority: "NORMAL",
-    checklistId: "",
-    documentIds: [],
-    cost: "",
-    days: "",
-  });
+  const [requestFormValues, setRequestFormValues] =
+    useState<ChangeRequestFields>({
+      title: "",
+      reason: "",
+      proposal: "",
+      impact: "SCOPE",
+      priority: "NORMAL",
+      checklistId: "",
+      documentIds: [],
+      cost: "",
+      days: "",
+    });
   const {
     title,
     reason,
@@ -43,7 +44,7 @@ export function useChangeRequestForm(
     documentIds,
     cost,
     days,
-  } = values;
+  } = requestFormValues;
   const checklists = useAppSelector((s) => s.tasks.checklists);
   const checklistIds = useAppSelector((s) => s.tasks.taskChecklistIds[taskId]);
   const documents = useAppSelector((s) => s.documents.list);
@@ -65,7 +66,7 @@ export function useChangeRequestForm(
       return;
     }
     setInputError("");
-    const body: Create = {
+    const createRequestPayload: CreateChangeRequestDto = {
       title,
       reason,
       proposedChanges: proposal,
@@ -77,14 +78,16 @@ export function useChangeRequestForm(
       timeImpactDays: days ? Number(days) : null,
       idempotencyKey: "",
     };
-    const json = JSON.stringify(body);
+    const json = JSON.stringify(createRequestPayload);
     if (retryRef.current?.json !== json)
       retryRef.current = { json, key: crypto.randomUUID() };
-    body.idempotencyKey = retryRef.current.key;
+    createRequestPayload.idempotencyKey = retryRef.current.key;
     try {
-      await dispatch(createChangeRequest({ projectId, taskId, body })).unwrap();
+      await dispatch(
+        createChangeRequest({ projectId, taskId, body: createRequestPayload }),
+      ).unwrap();
       setIsFormOpen(false);
-      setValues((current) => ({
+      setRequestFormValues((current) => ({
         ...current,
         title: "",
         reason: "",
@@ -95,13 +98,13 @@ export function useChangeRequestForm(
     }
   }
   function updateFields(patch: Partial<ChangeRequestFields>) {
-    setValues((current) => ({ ...current, ...patch }));
+    setRequestFormValues((current) => ({ ...current, ...patch }));
   }
   return {
     inputError,
     isFormOpen,
     toggleForm: () => setIsFormOpen((value) => !value),
-    values,
+    values: requestFormValues,
     updateFields,
     submitRequest,
     checklistChoices:
