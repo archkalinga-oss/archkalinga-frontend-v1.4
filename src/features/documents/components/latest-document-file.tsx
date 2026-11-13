@@ -4,13 +4,13 @@ import { Button } from "@/shared/ui/button";
 import { Modal } from "@/shared/ui/dialog";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { FileText, Image as ImageIcon } from "lucide-react";
-import Image from "next/image";
 import { useEffect } from "react";
 import { useFilePreview } from "../hooks/use-file-preview";
 import {
   downloadDocumentVersion,
   loadCurrentDocumentVersion,
 } from "../thunks/document-thunks";
+import { FilePreviewContent } from "./file-preview-content";
 export function LatestDocumentFile({
   projectId,
   documentId,
@@ -112,31 +112,17 @@ export function LatestDocumentFile({
           </p>
         ) : !preview ? (
           <p role="status">Loading preview…</p>
-        ) : preview.kind === "text" ? (
-          <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 text-xs">
-            {preview.text}
-          </pre>
-        ) : preview.kind === "image" ? (
-          <Image
-            unoptimized
-            width={1200}
-            height={900}
-            src={preview.url!}
-            alt={file?.fileName ?? "Uploaded file"}
-            className="max-h-[65vh] max-w-full object-contain"
-          />
-        ) : preview.kind === "pdf" ? (
-          <iframe
-            sandbox=""
-            title={file?.fileName ?? "PDF preview"}
-            src={preview.url!}
-            className="h-[65vh] w-full"
-          />
         ) : (
-          <p className="text-sm text-slate-600">
-            Preview is unavailable for this file type. Use Download file to open
-            it.
-          </p>
+          <FilePreviewContent
+            preview={preview}
+            fileName={file?.fileName}
+            unsupportedContent={
+              <p className="text-sm text-slate-600">
+                Preview is unavailable for this file type. Use Download file to
+                open it.
+              </p>
+            }
+          />
         )}
       </Modal>
     </>

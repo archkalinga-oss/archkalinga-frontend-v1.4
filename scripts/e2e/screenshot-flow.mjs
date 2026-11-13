@@ -10,7 +10,7 @@ const fixture = JSON.parse(
   await readFile("/tmp/archkalinga-screenshot-fixture.json", "utf8"),
 );
 const origin = "http://localhost:17000";
-const out = "docs/qa/screenshot-workflow";
+const out = process.env.E2E_OUTPUT_DIR ?? "docs/qa/screenshot-workflow";
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const { expect } = process.env.PLAYWRIGHT_MODULE
@@ -48,6 +48,25 @@ async function api(account, path, options = {}) {
 const base = `/projects/${fixture.projectId}`;
 const steps = [];
 try {
+  // Discovery requires both workspace policy and each person's explicit opt-in.
+  const workspace = await api(
+    fixture.accounts.john,
+    `/workspaces/${fixture.workspaceId}`,
+  );
+  await api(fixture.accounts.john, `/workspaces/${fixture.workspaceId}`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      expectedRevision: workspace.revision,
+      discoveryEnabled: true,
+    }),
+  });
+  for (const account of [fixture.accounts.joseph, fixture.accounts.dev]) {
+    const profile = await api(account, "/identity/me", {
+      method: "PATCH",
+      body: JSON.stringify({ discoveryEnabled: true }),
+    });
+    assert.equal(profile.discoveryEnabled, true);
+  }
   await login(page, fixture.accounts.john);
   await page.goto(`${origin}${base}/tasks`);
   await page.getByRole("button", { name: "Add task", exact: true }).click();
@@ -55,8 +74,12 @@ try {
     .getByLabel("Task title", { exact: true })
     .fill("Design ceiling — screenshot flow");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("checkbox", { name: "Joseph — assignee" }).check();
-  await page.getByRole("checkbox", { name: "Dev — assignee" }).check();
+  for (const name of ["Joseph — assignee", "Dev — assignee"]) {
+    await page
+      .getByRole("searchbox", { name: "Search people across the app" })
+      .fill(name);
+    await page.getByRole("checkbox", { name, exact: true }).check();
+  }
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel("Duration (days)").fill("5");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -94,6 +117,7 @@ try {
   const taskId = new URL(page.url()).pathname.split("/").at(-1);
   const detail = await api(fixture.accounts.john, `${base}/tasks/${taskId}`);
   assert.equal(detail.checklist.length, 1);
+  // Task details include selected memberships; consent status determines access.
   assert.deepEqual(
     [...detail.assigneeMembershipIds].sort(),
     [
@@ -101,13 +125,43 @@ try {
       fixture.accounts.dev.membershipId,
     ].sort(),
   );
+  const assignmentRequests = await api(
+    fixture.accounts.john,
+    `${base}/assignment-requests?taskId=${taskId}`,
+  );
+  assert.deepEqual(
+    assignmentRequests.items
+      .map(({ displayName, status }) => ({ displayName, status }))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName)),
+    [
+      { displayName: "Dev — assignee", status: "PENDING" },
+      { displayName: "Joseph — assignee", status: "PENDING" },
+    ],
+  );
+  await page.getByRole("tab", { name: "People", exact: true }).click();
+  const consentStatus = page.getByRole("region", {
+    name: "Assignment consent status",
+  });
+  await expect(
+    consentStatus.getByText("Joseph — assignee · Pending acceptance", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    consentStatus.getByText("Dev — assignee · Pending acceptance", {
+      exact: true,
+    }),
+  ).toBeVisible();
   steps.push(
-    "Manager creates one assigned task with checklist, deliverable definition and starter upload through the shared form.",
+    "Manager searches discoverable profiles and creates pending assignment requests before recipients accept responsibility.",
   );
   await writeFile(
     "/tmp/archkalinga-screenshot-task.json",
     JSON.stringify({ taskId, checklistId: detail.checklist[0].id }),
   );
+  await page
+    .getByRole("tab", { name: "Task Information", exact: true })
+    .click();
   await page.screenshot({
     path: `${out}/manager-task.png`,
     fullPage: true,
@@ -120,7 +174,77 @@ try {
   assignee.setDefaultTimeout(15000);
   assignee.on("pageerror", (error) => failures.push(error.message));
   await login(assignee, fixture.accounts.joseph);
-  await assignee.goto(`${origin}${base}/tasks/${taskId}`);
+  async function acceptAssignment(target, account) {
+    const inbox = await api(account, `${base}/assignment-requests`);
+    assert.equal(
+      inbox.items.find((request) => request.taskId === taskId)?.status,
+      "PENDING",
+    );
+    await target
+      .getByRole("link", { name: "Inbox", exact: true })
+      .first()
+      .click();
+    await target.waitForURL(`${origin}/notifications`);
+    const requestRow = target.getByRole("article").filter({
+      hasText: "Design ceiling — screenshot flow · Pending acceptance",
+    });
+    await expect(requestRow).toHaveCount(1);
+    const decisionResponse = target.waitForResponse(
+      (response) =>
+        response
+          .url()
+          .endsWith(`${base}/tasks/${taskId}/assignment-decision`) &&
+        response.request().method() === "POST",
+    );
+    await requestRow
+      .getByRole("button", { name: "Accept task", exact: true })
+      .click();
+    const decision = await decisionResponse;
+    assert.equal(decision.status(), 201);
+    assert.equal((await decision.json()).status, "ACCEPTED");
+    const acceptedRequests = await api(
+      fixture.accounts.john,
+      `${base}/assignment-requests?taskId=${taskId}`,
+    );
+    assert.equal(
+      acceptedRequests.items.find(
+        (request) =>
+          request.id ===
+          inbox.items.find((offer) => offer.taskId === taskId)?.id,
+      )?.status,
+      "ACCEPTED",
+    );
+    // Acceptance invalidates authorized views, including the notification list.
+    await target.goto(`${origin}${base}/tasks/${taskId}`);
+    await expect(
+      target.getByRole("heading", {
+        name: "Design ceiling — screenshot flow",
+        exact: true,
+      }),
+    ).toBeVisible();
+  }
+  await acceptAssignment(assignee, fixture.accounts.joseph);
+  const devContext = await browser.newContext();
+  const dev = await devContext.newPage();
+  dev.setDefaultTimeout(15000);
+  dev.on("pageerror", (error) => failures.push(error.message));
+  await login(dev, fixture.accounts.dev);
+  await acceptAssignment(dev, fixture.accounts.dev);
+  await devContext.close();
+  const acceptedTask = await api(
+    fixture.accounts.john,
+    `${base}/tasks/${taskId}`,
+  );
+  assert.deepEqual(
+    [...acceptedTask.assigneeMembershipIds].sort(),
+    [
+      fixture.accounts.joseph.membershipId,
+      fixture.accounts.dev.membershipId,
+    ].sort(),
+  );
+  steps.push(
+    "Both recipients accept through their notification inbox before becoming task assignees.",
+  );
   await assignee
     .getByRole("heading", {
       name: "Design ceiling — screenshot flow",
@@ -479,6 +603,10 @@ try {
         ).parentTaskId,
     )
     .toBe(temporaryParent.receipt.taskId);
+  // Wait for the UI's refreshed task revision before issuing another command.
+  await expect(
+    page.getByRole("link", { name: "Temporary parent", exact: true }),
+  ).toHaveAttribute("href", `${base}/tasks/${temporaryParent.receipt.taskId}`);
   await page.getByRole("button", { name: "Task options", exact: true }).click();
   await page
     .getByRole("menuitem", { name: "Delete task", exact: true })

@@ -57,3 +57,25 @@ Screenshots are in [qa/e2e-2026-11-01](qa/e2e-2026-11-01), including accepted ev
 ## Limits
 
 Password changes, two-factor enrollment, live email delivery and destructive account administration were not performed on the existing personal account. Authorization, authentication/OTP and mutation cases also run in the backend's disposable integration suites. Passing these checks does not establish production deployment or every browser/role combination.
+
+## Disposable workflow rerun — 13 November 2026
+
+The current screenshot workflow follows public-profile discovery and explicit assignment consent. Setup enables discovery through the workspace owner's API and each test recipient's profile API. The manager searches each profile, selects it, and verifies two pending requests through the API and People tab. Both recipients accept through their own notification inbox. The test asserts the HTTP 201 acknowledgement, persisted accepted status through the manager's task-scoped request history, and task access. Task details list selected memberships even before acceptance; that field alone is not proof of consent.
+
+The original workflow assertions remain: exact assignee memberships, execution permissions, starter-file bytes, required rejection feedback, resubmission, distinct captured evidence versions, review history, completed progress, metadata preservation, board placement, mobile overflow, move/delete with a final 404, and authentication recovery. The move/delete test now waits for the refreshed parent breadcrumb before sending its next revision-sensitive command. No automatic retries, relaxed assertions, or application/backend changes were introduced.
+
+Start a fresh fixture for each complete run (Docker and the sibling backend's compiled `dist` are required):
+
+```sh
+npm run test:e2e:fixture
+# In another terminal, after DISPOSABLE_BACKEND_READY:
+NEXT_PUBLIC_API_BASE_URL=http://localhost:17014 NEXT_DIST_DIR=.next-e2e npx next dev --webpack -p 17000
+# Once Next is ready, in another terminal:
+E2E_OUTPUT_DIR=/tmp/archkalinga-current-e2e npm run test:e2e
+```
+
+`E2E_OUTPUT_DIR` is optional; its default remains `docs/qa/screenshot-workflow`. A temporary output directory preserves historical committed screenshots. Stop the frontend and fixture after running; the fixture cleans up its disposable containers.
+
+Final verification: all nine full-workflow steps passed with zero browser errors, including the 390×844 mobile overflow assertion. All 86 unit/integration tests, mocked Chromium form-session checks, typecheck, lint, formatting, architecture, API compatibility and production build passed. The API check reported 124 typed adapters and 118 application operation integrations. Results and screenshots were written to `/tmp/archkalinga-current-e2e`.
+
+Earlier attempts exposed outdated search/consent assumptions and the move/delete synchronization race. One attempt failed before the workflow with Chromium `ERR_NETWORK_IO_SUSPENDED`; another hit the real authentication throttle after redundant reloads. The final clean-fixture run used client navigation to the inbox and passed without retrying requests or disabling throttling. Live PDF/image rendering, every role combination and production deployment remain outside this rerun's coverage.
