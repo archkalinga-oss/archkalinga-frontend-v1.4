@@ -3,9 +3,11 @@ import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { TaskSelect } from "@/features/tasks/components/dependencies/dependency-fields";
 import { loadChangeRequests } from "../thunks/request-thunks";
 export function ProjectChangeRequests({ projectId }: { projectId: string }) {
+  const [taskId, setTaskId] = useState("");
   const dispatch = useAppDispatch();
   const state = useAppSelector((s) => s.requests);
   useEffect(() => {
@@ -16,10 +18,40 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
     <section className="grid gap-5">
       <h1>Change requests</h1>
       <p>
-        Review proposed changes separately from task metadata and execution.
-        Open a task to propose a change.
+        Follow proposals from discussion to decision. Choose the affected task
+        to propose a change; request corrections to submitted work from its
+        checklist instead.
       </p>
-      {state.error && <p role="alert">{userMessage(state.error)}</p>}
+      <section
+        className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:max-w-xl"
+        aria-label="Propose a task change"
+      >
+        <TaskSelect
+          projectId={projectId}
+          value={taskId}
+          onChange={setTaskId}
+          label="Task to change"
+        />
+        {taskId && (
+          <Link
+            className="text-sm font-medium text-emerald-800 underline"
+            href={`/projects/${projectId}/tasks/${taskId}?section=change-requests`}
+          >
+            Propose a change for this task →
+          </Link>
+        )}
+      </section>
+      {state.error && (
+        <p role="alert">
+          {userMessage(state.error)}{" "}
+          <Button
+            variant="ghost"
+            onClick={() => void dispatch(loadChangeRequests({ projectId }))}
+          >
+            Retry
+          </Button>
+        </p>
+      )}
       {state.loading && <p role="status">Loading change requests…</p>}
       <ul className="grid gap-3">
         {state.list.items.map((request) => (
@@ -27,7 +59,9 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
             <Link href={`/projects/${projectId}/change-requests/${request.id}`}>
               {request.title}
             </Link>
-            <span className="ml-3 text-sm">{request.status}</span>
+            <span className="ml-3 text-sm">
+              {request.status.replaceAll("_", " ")}
+            </span>
             <Link
               className="ml-3 text-sm"
               href={`/projects/${projectId}/tasks/${request.taskId}`}
@@ -38,7 +72,7 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
         ))}
       </ul>
       {!state.loading && !state.error && !state.list.items.length && (
-        <p>No change requests in this view.</p>
+        <p>No change requests yet. Choose a task above to start a proposal.</p>
       )}
       {state.list.hasMore && (
         <Button

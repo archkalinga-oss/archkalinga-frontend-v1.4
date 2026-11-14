@@ -1,4 +1,5 @@
 "use client";
+import { accessTabs } from "@/features/access/utils/access-permissions";
 import { NotificationsMenu } from "@/features/collaboration/components/notifications-menu";
 import { SearchLauncher } from "@/features/collaboration/components/search-launcher";
 import { LoginForm } from "@/features/identity/components/login-form";
@@ -106,13 +107,19 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
         ? "Task details"
         : pathname.endsWith("/tasks")
           ? "Tasks"
-          : pathname.endsWith("/team")
-            ? "Team"
-            : pathname.endsWith("/activity")
-              ? "Activity"
-              : pathname.endsWith("/settings")
-                ? "Settings"
-                : "Overview"
+          : pathname.endsWith("/documents")
+            ? "Documents"
+            : pathname.includes("/change-requests/")
+              ? "Change request"
+              : pathname.endsWith("/change-requests")
+                ? "Change requests"
+                : pathname.endsWith("/team")
+                  ? "Team"
+                  : pathname.endsWith("/activity")
+                    ? "Activity"
+                    : pathname.endsWith("/settings")
+                      ? "Settings"
+                      : "Overview"
       : ((
           {
             "/": "Projects",
@@ -217,7 +224,10 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
             {[
               ["/", "Projects", FolderKanban],
               ["/notifications", "Inbox", Bell],
-              ["/settings/access", "Workspace settings", Settings],
+              ...(projects.workspaceDetail?.id === projects.workspaceId &&
+              accessTabs(projects.workspaceDetail).length
+                ? [["/settings/access", "Workspace settings", Settings]]
+                : []),
             ].map(([href, label, Icon]) => {
               const Component = Icon as typeof FolderKanban;
               return (

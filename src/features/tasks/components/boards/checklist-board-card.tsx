@@ -90,7 +90,7 @@ export function ChecklistBoardCard({
                 onClick={() => onMove(destination)}
               >
                 {destination.transition.action === "MOVE"
-                  ? destination.label
+                  ? `Move to ${destination.label}`
                   : `${destination.label} · ${destination.transition.alternatives ? "Return from review" : actionLabels[destination.transition.action]}`}
               </ActionMenuItem>
             ))}

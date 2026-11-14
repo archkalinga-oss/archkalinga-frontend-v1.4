@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-14",
+  "frontendTests": 105,
+  "backendUnitPrivacyTests": 149,
+  "backendToolingTests": 9,
+  "backendIntegrationTests": 135,
+  "checks": [
+    "Production builds",
+    "TypeScript",
+    "Frontend source/script ESLint",
+    "Backend lint",
+    "API contract and serializer checks",
+    "Frontend architecture check",
+    "Changed TypeScript/script formatting",
+    "Form browser lifecycle checks",
+    "Original full real-backend workflow",
+    "Connected documents, proposals, reviews, decisions and Kanban workflow"
+  ],
+  "browserErrors": [],
+  "limits": [
+    "Chromium and a 390px mobile viewport; physical touch hardware not exercised.",
+    "Disposable PostgreSQL/Redis and real API; fixture file storage uses an in-memory adapter, and real email/S3 were not tested.",
+    "The two browser suites passed separately; back-to-back runs can reach the shared 20/min authentication throttle. Wait for its 60-second window before running the follow-up suite.",
+    "Backend repository-wide formatting still flags 19 existing files; changed TypeScript files pass its formatting check.",
+    "The existing application servers were left running; reload/restart the API to load its updated contract and reason validation."
+  ],
+  "reproduce": [
+    "npm run test:e2e:fixture",
+    "NEXT_DIST_DIR=.next-e2e NEXT_PUBLIC_API_BASE_URL=http://localhost:17014 npm run build",
+    "NEXT_DIST_DIR=.next-e2e node node_modules/next/dist/bin/next start -p 17000",
+    "E2E_OUTPUT_DIR=docs/qa/workflow-improvements/base npm run test:e2e",
+    "After the authentication throttle window resets: node scripts/e2e/workflow-improvements.mjs"
+  ]
+}

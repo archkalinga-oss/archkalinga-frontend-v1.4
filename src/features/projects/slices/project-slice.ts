@@ -1,3 +1,4 @@
+import { loadAccess } from "@/features/access/thunks/access-thunks";
 import {
   changeProject,
   changeWorkspace,
@@ -27,6 +28,7 @@ import {
   loadProjectSummary,
   loadWorkspaceProjects,
   loadWorkspaces,
+  loadWorkspaceDetail,
 } from "../thunks/project-thunks";
 
 const initialState: ProjectState = {
@@ -51,6 +53,8 @@ const projectSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder.addCase(clearAuthorizedViews, (state) => {
+      state.workspaceDetail = undefined;
+      state.workspaceDetailRequest = undefined;
       state.current = undefined;
       state.summary = undefined;
       state.members = [];
@@ -69,6 +73,8 @@ const projectSlice = createSlice({
       state.workspaceId = action.payload;
       state.projects = [];
       state.projectListStatus = "idle";
+      state.workspaceDetail = undefined;
+      state.workspaceDetailRequest = undefined;
       state.current = undefined;
       state.summary = undefined;
       state.projectId = "";
@@ -90,6 +96,29 @@ const projectSlice = createSlice({
       state.saving = false;
       state.projectRequest = undefined;
       state.projectLoadFailed = false;
+    });
+    builder.addCase(loadAccess.fulfilled, (state, action) => {
+      if (
+        action.meta.arg.kind === "workspace" &&
+        action.meta.arg.id === state.workspaceId &&
+        "discoveryEnabled" in action.payload.detail
+      )
+        state.workspaceDetail = action.payload.detail;
+    });
+    builder.addCase(loadWorkspaceDetail.pending, (state, action) => {
+      state.workspaceDetailRequest = action.meta.requestId;
+      state.workspaceDetail = undefined;
+    });
+    builder.addCase(loadWorkspaceDetail.fulfilled, (state, action) => {
+      if (
+        state.workspaceDetailRequest === action.meta.requestId &&
+        state.workspaceId === action.meta.arg
+      )
+        state.workspaceDetail = action.payload;
+    });
+    builder.addCase(loadWorkspaceDetail.rejected, (state, action) => {
+      if (state.workspaceDetailRequest === action.meta.requestId)
+        state.workspaceDetail = undefined;
     });
     builder.addCase(loadProjectSummary.pending, (state, action) => {
       state.summaryRequest = action.meta.requestId;

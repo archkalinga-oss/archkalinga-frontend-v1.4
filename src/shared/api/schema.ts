@@ -770,41 +770,6 @@ export interface paths {
     patch: operations["CollaborationController_edit"];
     trace?: never;
   };
-  "/projects/{projectId}/task-submissions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Create Task */
-    post: operations["TaskCreationController_createTask"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/projects/{projectId}/task-submissions/{taskId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get Task Form */
-    get: operations["TaskEditWizardController_getTaskForm"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Edit Task */
-    patch: operations["TaskEditWizardController_editTask"];
-    trace?: never;
-  };
   "/projects/{projectId}/schedule/planning": {
     parameters: {
       query?: never;
@@ -978,6 +943,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/projects/{projectId}/assignment-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List */
+    get: operations["TaskAssignmentConsentController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/projects/{projectId}/tasks/{taskId}/assignment-decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Decide */
+    post: operations["TaskAssignmentConsentController_decide"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/projects/{projectId}/task-submissions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Task */
+    post: operations["TaskCreationController_createTask"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/projects/{projectId}/task-submissions/{taskId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Task Form */
+    get: operations["TaskEditWizardController_getTaskForm"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Edit Task */
+    patch: operations["TaskEditWizardController_editTask"];
+    trace?: never;
+  };
   "/projects/{projectId}/tasks/{id}/move": {
     parameters: {
       query?: never;
@@ -1074,40 +1108,6 @@ export interface paths {
     put?: never;
     /** Branch Checklist Entry */
     post: operations["StructureController_branch"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/projects/{projectId}/assignment-requests": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List */
-    get: operations["TaskAssignmentConsentController_list"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/projects/{projectId}/tasks/{taskId}/assignment-decision": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Decide */
-    post: operations["TaskAssignmentConsentController_decide"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2089,6 +2089,8 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       taskId: null | string;
+      reason: null | string;
+      resourceId: null | string;
     }[];
     CollaborationController_comment: {
       id: string;
@@ -4272,6 +4274,62 @@ export interface components {
       deleted?: boolean;
       expectedRevision: number;
     };
+    RequestChangePlanningDto: {
+      expectedRevision: number;
+      idempotencyKey: string;
+      plannedStartDate: string;
+      requiredFinishDate: string | null;
+      reason: string;
+    };
+    RequestCalendarExceptionDto: {
+      date: string;
+      working: boolean;
+      reason?: string;
+    };
+    RequestChangeCalendarDto: {
+      expectedRevision: number;
+      idempotencyKey: string;
+      timezone: string;
+      workingWeekdays: number[];
+      hoursPerDay: number;
+      exceptions: components["schemas"]["RequestCalendarExceptionDto"][];
+      reason: string;
+    };
+    RequestScheduleRevisionDto: {
+      expectedRevision: number;
+      idempotencyKey: string;
+    };
+    RequestRestoreScheduleOverrideDto: {
+      idempotencyKey: string;
+      expectedRevision: number;
+      reason: string;
+    };
+    RequestScheduleOverrideDto: {
+      expectedRevision: number;
+      idempotencyKey: string;
+      durationDays: number;
+      earliestStartDate: string | null;
+      manualStartDate: string | null;
+      manualFinishDate: string | null;
+      reason: string;
+    };
+    RequestAddDependencyDto: {
+      expectedRevision: number;
+      idempotencyKey: string;
+      /** Format: uuid */
+      predecessorId: string;
+      /** Format: uuid */
+      successorId: string;
+      /** @enum {unknown} */
+      type: "FS" | "SS" | "FF" | "SF";
+      lagDays: number;
+    };
+    RequestTaskAssignmentDecisionDto: {
+      /** @enum {unknown} */
+      decision: "ACCEPT" | "DECLINE";
+      expectedRevision: number;
+      idempotencyKey: string;
+    };
     RequestTaskSubmissionDetailsDto: {
       durationDays?: number;
       earliestStartDate?: string | null;
@@ -4402,26 +4460,29 @@ export interface components {
       manualScheduleReason?: string;
     };
     RequestEditTaskDocumentDto: {
-      name?: string;
-      description?: string;
       /** Format: uuid */
       id?: string;
       expectedRevision?: number;
+      name?: string;
+      description?: string;
     };
     RequestEditTaskChecklistDto: {
       durationDays?: number;
       earliestStartDate?: string | null;
       manualStartDate?: string | null;
       manualFinishDate?: string | null;
-      localId?: string;
-      title?: string;
-      description?: string;
       /** Format: uuid */
       id?: string;
       expectedRevision?: number;
+      localId?: string;
+      title?: string;
+      description?: string;
       deliverables?: components["schemas"]["RequestEditTaskDocumentDto"][];
     };
     RequestEditTaskStarterDocumentDto: {
+      /** Format: uuid */
+      id?: string;
+      expectedRevision?: number;
       name?: string;
       description?: string;
       /** @enum {unknown} */
@@ -4437,9 +4498,20 @@ export interface components {
       sourceDocumentId?: string;
       /** Format: uuid */
       sourceTaskId?: string;
+    };
+    RequestEditChecklistDependencyDto: {
+      predecessor: string;
+      successor: string;
+      /** @enum {unknown} */
+      type: "FS" | "SS" | "FF" | "SF";
+      lagDays?: number;
+    };
+    RequestEditTaskPredecessorDto: {
       /** Format: uuid */
-      id?: string;
-      expectedRevision?: number;
+      predecessorTaskId: string;
+      /** @enum {unknown} */
+      type: "FS" | "SS" | "FF" | "SF";
+      lagDays?: number;
     };
     RequestEditTaskSubmissionDto: {
       idempotencyKey: string;
@@ -4448,58 +4520,8 @@ export interface components {
       task?: components["schemas"]["RequestEditTaskDetailsDto"];
       checklists?: components["schemas"]["RequestEditTaskChecklistDto"][];
       starterDocuments?: components["schemas"]["RequestEditTaskStarterDocumentDto"][];
-      dependencies?: components["schemas"]["RequestChecklistDependencyInputDto"][];
-      taskDependencies?: components["schemas"]["RequestTaskPredecessorInputDto"][];
-    };
-    RequestChangePlanningDto: {
-      expectedRevision: number;
-      idempotencyKey: string;
-      plannedStartDate: string;
-      requiredFinishDate: string | null;
-      reason: string;
-    };
-    RequestCalendarExceptionDto: {
-      date: string;
-      working: boolean;
-      reason?: string;
-    };
-    RequestChangeCalendarDto: {
-      expectedRevision: number;
-      idempotencyKey: string;
-      timezone: string;
-      workingWeekdays: number[];
-      hoursPerDay: number;
-      exceptions: components["schemas"]["RequestCalendarExceptionDto"][];
-      reason: string;
-    };
-    RequestScheduleRevisionDto: {
-      expectedRevision: number;
-      idempotencyKey: string;
-    };
-    RequestRestoreScheduleOverrideDto: {
-      idempotencyKey: string;
-      expectedRevision: number;
-      reason: string;
-    };
-    RequestScheduleOverrideDto: {
-      expectedRevision: number;
-      idempotencyKey: string;
-      durationDays: number;
-      earliestStartDate: string | null;
-      manualStartDate: string | null;
-      manualFinishDate: string | null;
-      reason: string;
-    };
-    RequestAddDependencyDto: {
-      expectedRevision: number;
-      idempotencyKey: string;
-      /** Format: uuid */
-      predecessorId: string;
-      /** Format: uuid */
-      successorId: string;
-      /** @enum {unknown} */
-      type: "FS" | "SS" | "FF" | "SF";
-      lagDays: number;
+      dependencies?: components["schemas"]["RequestEditChecklistDependencyDto"][];
+      taskDependencies?: components["schemas"]["RequestEditTaskPredecessorDto"][];
     };
     RequestMoveTaskDto: {
       expectedRevision: number;
@@ -4519,21 +4541,15 @@ export interface components {
       itemId: string;
     };
     RequestReopenTaskDto: {
+      note: string;
       idempotencyKey: string;
       items: components["schemas"]["RequestReopenEntryDto"][];
-    };
-    RequestTaskAssignmentDecisionDto: {
-      /** @enum {unknown} */
-      decision: "ACCEPT" | "DECLINE";
-      expectedRevision: number;
-      idempotencyKey: string;
     };
     RequestUpdateTaskDto: {
       expectedRevision: number;
       idempotencyKey: string;
       title?: string;
-      /** @default  */
-      description:
+      description?:
         | string
         | {
             /** @enum {string} */
@@ -10994,182 +11010,6 @@ export interface operations {
       };
     };
   };
-  TaskCreationController_createTask: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        projectId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RequestTaskSubmissionDto"];
-        "multipart/form-data": {
-          /** @description JSON-encoded TaskSubmissionInput. Binary part names match starterDocuments.fileKey. */
-          payload: string;
-        } & {
-          [key: string]: string;
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TaskCreationController_createTask"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-      /** @description Normalized API error; use error.code to determine recovery. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiError"];
-        };
-      };
-    };
-  };
-  TaskEditWizardController_getTaskForm: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        projectId: string;
-        taskId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description One task form with existing UUIDs and revisions */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TaskEditWizardController_getTaskForm"];
-        };
-      };
-    };
-  };
-  TaskEditWizardController_editTask: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        projectId: string;
-        taskId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RequestEditTaskSubmissionDto"];
-        "multipart/form-data": {
-          /** @description JSON-encoded TaskSubmissionInput. Binary part names match starterDocuments.fileKey. */
-          payload: string;
-        } & {
-          [key: string]: string;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TaskCreationController_createTask"];
-        };
-      };
-    };
-  };
   SchedulePlanningController_planning: {
     parameters: {
       query?: never;
@@ -12667,6 +12507,235 @@ export interface operations {
       };
     };
   };
+  TaskAssignmentConsentController_list: {
+    parameters: {
+      query?: {
+        offset?: number;
+        limit?: number;
+        taskId?: string;
+      };
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Task assignment acknowledgement */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskAssignmentConsentController_list"];
+        };
+      };
+    };
+  };
+  TaskAssignmentConsentController_decide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        taskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestTaskAssignmentDecisionDto"];
+      };
+    };
+    responses: {
+      /** @description Task assignment acknowledgement */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskAssignmentConsentController_decide"];
+        };
+      };
+    };
+  };
+  TaskCreationController_createTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestTaskSubmissionDto"];
+        "multipart/form-data": {
+          /** @description JSON-encoded TaskSubmissionInput. Binary part names match starterDocuments.fileKey. */
+          payload: string;
+        } & {
+          [key: string]: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskCreationController_createTask"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description Normalized API error; use error.code to determine recovery. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  TaskEditWizardController_getTaskForm: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        taskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description One task form with existing UUIDs and revisions */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskEditWizardController_getTaskForm"];
+        };
+      };
+    };
+  };
+  TaskEditWizardController_editTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        taskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestEditTaskSubmissionDto"];
+        "multipart/form-data": {
+          /** @description JSON-encoded TaskSubmissionInput. Binary part names match starterDocuments.fileKey. */
+          payload: string;
+        } & {
+          [key: string]: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskCreationController_createTask"];
+        };
+      };
+    };
+  };
   StructureController_move: {
     parameters: {
       query?: never;
@@ -13359,59 +13428,6 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiError"];
-        };
-      };
-    };
-  };
-  TaskAssignmentConsentController_list: {
-    parameters: {
-      query?: {
-        offset?: number;
-        limit?: number;
-        taskId?: string;
-      };
-      header?: never;
-      path: {
-        projectId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Task assignment acknowledgement */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TaskAssignmentConsentController_list"];
-        };
-      };
-    };
-  };
-  TaskAssignmentConsentController_decide: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        projectId: string;
-        taskId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RequestTaskAssignmentDecisionDto"];
-      };
-    };
-    responses: {
-      /** @description Task assignment acknowledgement */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TaskAssignmentConsentController_decide"];
         };
       };
     };

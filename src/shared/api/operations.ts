@@ -236,16 +236,6 @@ export function contractOperations(client: Transport["client"]) {
         "/projects/{projectId}/tasks/{taskId}/comments/{id}",
         options,
       ),
-    TaskCreationController_createTask: (
-      options: FetchOptions<operations["TaskCreationController_createTask"]>,
-    ) => client.POST("/projects/{projectId}/task-submissions", options),
-    TaskEditWizardController_getTaskForm: (
-      options: FetchOptions<operations["TaskEditWizardController_getTaskForm"]>,
-    ) => client.GET("/projects/{projectId}/task-submissions/{taskId}", options),
-    TaskEditWizardController_editTask: (
-      options: FetchOptions<operations["TaskEditWizardController_editTask"]>,
-    ) =>
-      client.PATCH("/projects/{projectId}/task-submissions/{taskId}", options),
     SchedulePlanningController_planning: (
       options: FetchOptions<operations["SchedulePlanningController_planning"]>,
     ) => client.PUT("/projects/{projectId}/schedule/planning", options),
@@ -303,6 +293,28 @@ export function contractOperations(client: Transport["client"]) {
         "/projects/{projectId}/schedule/dependencies/{kind}/{id}",
         options,
       ),
+    TaskAssignmentConsentController_list: (
+      options: FetchOptions<operations["TaskAssignmentConsentController_list"]>,
+    ) => client.GET("/projects/{projectId}/assignment-requests", options),
+    TaskAssignmentConsentController_decide: (
+      options: FetchOptions<
+        operations["TaskAssignmentConsentController_decide"]
+      >,
+    ) =>
+      client.POST(
+        "/projects/{projectId}/tasks/{taskId}/assignment-decision",
+        options,
+      ),
+    TaskCreationController_createTask: (
+      options: FetchOptions<operations["TaskCreationController_createTask"]>,
+    ) => client.POST("/projects/{projectId}/task-submissions", options),
+    TaskEditWizardController_getTaskForm: (
+      options: FetchOptions<operations["TaskEditWizardController_getTaskForm"]>,
+    ) => client.GET("/projects/{projectId}/task-submissions/{taskId}", options),
+    TaskEditWizardController_editTask: (
+      options: FetchOptions<operations["TaskEditWizardController_editTask"]>,
+    ) =>
+      client.PATCH("/projects/{projectId}/task-submissions/{taskId}", options),
     StructureController_move: (
       options: FetchOptions<operations["StructureController_move"]>,
     ) => client.POST("/projects/{projectId}/tasks/{id}/move", options),
@@ -323,18 +335,6 @@ export function contractOperations(client: Transport["client"]) {
     StructureController_branch: (
       options: FetchOptions<operations["StructureController_branch"]>,
     ) => client.POST("/projects/{projectId}/checklist/{id}/branch", options),
-    TaskAssignmentConsentController_list: (
-      options: FetchOptions<operations["TaskAssignmentConsentController_list"]>,
-    ) => client.GET("/projects/{projectId}/assignment-requests", options),
-    TaskAssignmentConsentController_decide: (
-      options: FetchOptions<
-        operations["TaskAssignmentConsentController_decide"]
-      >,
-    ) =>
-      client.POST(
-        "/projects/{projectId}/tasks/{taskId}/assignment-decision",
-        options,
-      ),
     WorkController_list: (
       options: FetchOptions<operations["WorkController_list"]>,
     ) => client.GET("/projects/{projectId}/tasks", options),

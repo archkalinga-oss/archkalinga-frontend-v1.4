@@ -6,6 +6,8 @@ import { PageHeading } from "@/shared/components/page-heading";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectAccessRefreshKey } from "@/store/refresh-selectors";
+import { useRouter } from "next/navigation";
+import { accessTabs } from "../utils/access-permissions";
 import { useEffect, useState } from "react";
 import type { AccessScope } from "../api/access-api";
 import { loadAccess } from "../thunks/access-thunks";
@@ -21,6 +23,7 @@ export function AccessPage(props: { scope?: AccessScope }) {
 }
 function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
   const dispatch = useAppDispatch();
+  const router = useRouter();
   const workspaceId = useAppSelector((s) => s.projects.workspaceId);
   const state = useAppSelector((s) => s.access);
   const refreshKey = useAppSelector(selectAccessRefreshKey);
@@ -34,6 +37,37 @@ function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
       return () => pending.abort();
     }
   }, [dispatch, scopeKind, scopeId, refreshKey]);
+  const detailScopeKind =
+    state.detail &&
+    ("discoveryEnabled" in state.detail ? "workspace" : "project");
+  const currentDetail =
+    state.detail?.id === scopeId && detailScopeKind === scopeKind
+      ? state.detail
+      : undefined;
+  const tabs = accessTabs(currentDetail);
+  const activeTab = tabs.includes(tab) ? tab : tabs[0];
+  const isAccessDenied = ["FORBIDDEN", "NOT_FOUND"].includes(
+    state.errorCode ?? "",
+  );
+  useEffect(() => {
+    if (isAccessDenied || (currentDetail && !state.loading && !tabs.length))
+      router.replace("/");
+  }, [currentDetail, state.loading, tabs.length, isAccessDenied, router]);
+  if (scope.id && (!currentDetail || !tabs.length)) {
+    if (state.error && !isAccessDenied)
+      return (
+        <div role="alert">
+          {userMessage(
+            state.error,
+            "We couldn’t check your access. Please try again.",
+          )}
+          <Button onClick={() => void dispatch(loadAccess(scope))}>
+            Retry access
+          </Button>
+        </div>
+      );
+    return null;
+  }
   if (!scope.id)
     return (
       <>
@@ -56,16 +90,7 @@ function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
           Refresh access
         </Button>
       </PageHeading>
-      <SectionTabs
-        items={[
-          "Members",
-          "Roles",
-          "Invitations",
-          ...(scope.kind === "workspace" ? ["General"] : []),
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+      <SectionTabs items={tabs} value={activeTab ?? ""} onChange={setTab} />
       {state.error && (
         <p
           role="alert"
@@ -91,9 +116,9 @@ function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
         </p>
       )}
       {state.detail &&
-        (tab === "General" ? (
+        (activeTab === "General" ? (
           <WorkspaceGeneralSettings detail={state.detail} />
-        ) : tab === "Members" ? (
+        ) : activeTab === "Members" ? (
           <>
             <MemberSettings
               scope={scope}
@@ -106,7 +131,7 @@ function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
               members={state.members}
             />
           </>
-        ) : tab === "Roles" ? (
+        ) : activeTab === "Roles" ? (
           <RoleSettings scope={scope} detail={state.detail} />
         ) : (
           <InvitationSettings scope={scope} detail={state.detail} />

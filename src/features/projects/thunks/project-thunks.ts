@@ -121,3 +121,14 @@ export const loadProjectSummary = createAppThunk(
     return { total: result.total, projectPercent: result.projectPercent };
   },
 );
+
+export const loadWorkspaceDetail = createAppThunk(
+  "projects/loadWorkspaceDetail",
+  async (workspaceId: string, { extra, signal }) =>
+    apiData(
+      await extra.client.GET("/workspaces/{id}", {
+        params: { path: { id: workspaceId } },
+        signal,
+      }),
+    ),
+);

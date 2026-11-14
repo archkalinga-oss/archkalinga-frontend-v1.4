@@ -10,6 +10,7 @@ export type AccessState = {
   loading: boolean;
   saving: boolean;
   error?: string;
+  errorCode?: string;
   notice?: string;
   createdInvitation?: string;
   version: number;

@@ -25,7 +25,7 @@ import { TaskPeopleSection } from "@/features/tasks/components/task-detail/task-
 import { TaskResourcesSection } from "@/features/tasks/components/task-detail/task-resources-section";
 import { RichContent } from "@/shared/components/rich-content";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { FileText, MessageSquare } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { selectTaskChecklists } from "../selectors/task-selectors";
@@ -136,11 +136,6 @@ export function TaskDetailPage({
             Activity & comments
             {summary?.comments != null ? ` · ${summary.comments}` : ""}
           </Button>
-          <Button variant="ghost" onClick={() => setRequests(true)}>
-            <FileText size={15} aria-hidden="true" />
-            Change requests
-            {summary?.openRequests ? ` · ${summary.openRequests} open` : ""}
-          </Button>
           {task && (
             <TaskManagement
               task={task}
@@ -183,6 +178,30 @@ export function TaskDetailPage({
       <section
         className={`work-detail-content min-w-0 ${activity ? "xl:mr-[420px]" : ""}`}
       >
+        <nav
+          aria-label="Task workflow"
+          className="mb-5 flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm"
+        >
+          <Link
+            className="text-emerald-800 underline"
+            href={`/projects/${projectId}/tasks?view=board`}
+          >
+            View on Kanban
+          </Link>
+          <Link
+            className="text-emerald-800 underline"
+            href={`/projects/${projectId}/documents?task=${taskId}`}
+          >
+            Browse task documents
+          </Link>
+          <Button
+            variant="ghost"
+            className="h-auto p-0 text-sm text-emerald-800 underline"
+            onClick={() => setRequests(true)}
+          >
+            Propose or review a change
+          </Button>
+        </nav>
         <DetailTabs
           tabs={workDetailTabs}
           value={tab}

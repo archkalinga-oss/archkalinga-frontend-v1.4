@@ -20,17 +20,13 @@ import {
 } from "@/store/events";
 import { readLiveStream } from "../utils/live-stream";
 import { loadNotifications, loadTaskComments } from "./collaboration-thunks";
-type Context = {
-  workspaceId?: string;
-  projectId?: string;
-  taskId?: string;
-  requestId?: string;
-  view?: string;
-  runId?: string;
-};
+import type { LiveContext } from "../interfaces/live-context";
 export const listenForLiveEvents = createAppThunk(
   "collaboration/listenForLiveEvents",
-  async (context: Context, { extra, dispatch, signal, abort }) => {
+  async (
+    { readContext }: { readContext: () => LiveContext },
+    { extra, dispatch, signal, abort },
+  ) => {
     let ended = false,
       reconciling = false,
       again = false;
@@ -42,6 +38,7 @@ export const listenForLiveEvents = createAppThunk(
       try {
         while (again && !signal.aborted) {
           again = false;
+          const context = readContext();
           dispatch(clearAuthorizedViews());
           void dispatch(loadNotifications(undefined));
           void dispatch(loadWorkspaces());

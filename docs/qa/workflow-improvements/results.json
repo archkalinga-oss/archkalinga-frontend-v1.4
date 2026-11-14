@@ -1,0 +1,11 @@
+{
+  "steps": [
+    "Project Documents retains task context on reload and includes starter files, references and checklist outputs.",
+    "Project change requests leads to task-linked proposal creation, a dedicated request page, conversation and reviewer assignment.",
+    "Assigned reviewer records a review; task reportee records the final decision without altering task completion or accepted files.",
+    "Done-to-In-progress requires a nonblank reason, stores it in authorized activity and retains the accepted attempt and exact evidence unchanged.",
+    "Assignee moves reopened work backward to To do, forward to In progress and submits from Kanban; reportee accepts it back into Done.",
+    "Task activity displays the stored reopening reason; task documents remain usable at 390px without page overflow."
+  ],
+  "browserErrors": []
+}

@@ -2235,3 +2235,272 @@ p.error,
   width: 5px;
   height: 5px;
 }
+
+.gantt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0 14px;
+}
+.gantt-heading,
+.gantt-controls,
+.gantt-details-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gantt-heading-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #e8f0e6;
+  color: #38634e;
+}
+.gantt-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.gantt-heading p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.gantt-controls {
+  flex-wrap: wrap;
+}
+.gantt-context {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.gantt-details-control {
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.gantt-details-control [data-slot="select-trigger"] {
+  width: min(320px, 100%);
+}
+@media (max-width: 600px) {
+  .gantt-toolbar {
+    align-items: flex-start;
+  }
+  .gantt-controls {
+    width: 100%;
+  }
+  .gantt-details-control {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+.gantt-guide {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12px;
+  color: var(--muted);
+}
+.gantt-guide p {
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+.gantt-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  color: var(--ink);
+}
+.gantt-critical-symbol {
+  color: #b33e43;
+}
+.gantt-standard-symbol {
+  color: #527d60;
+}
+.gantt-controls [aria-pressed="true"] {
+  border-color: #b4c7b9;
+  background: #eaf1e8;
+}
+.gantt-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 8px;
+  width: 100%;
+  height: 100%;
+  line-height: 36px;
+}
+.gantt[data-highlight-critical="true"] .wx-bar:has([data-critical="true"]) {
+  background: #b33e43;
+  border-color: #963136;
+  color: white;
+}
+.gantt-search-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.gantt-search-row input {
+  flex: 1;
+  min-width: 180px;
+  max-width: 360px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: white;
+  font-size: 13px;
+}
+.gantt-search-row input:focus-visible {
+  outline: 2px solid #527d60;
+  outline-offset: 2px;
+}
+.gantt-search-row [role="status"] {
+  font-size: 12px;
+  color: var(--muted);
+}
+.gantt .wx-chart {
+  cursor: grab;
+}
+.gantt .wx-chart:active {
+  cursor: grabbing;
+}
+.gantt .wx-bar {
+  cursor: pointer;
+}
+
+.gantt-split {
+  display: grid;
+  grid-template-columns: minmax(180px, 40%) minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  overflow: hidden;
+  height: min(68vh, 700px);
+  min-height: 400px;
+}
+.gantt-task-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+.gantt-task-header {
+  display: flex;
+  align-items: center;
+  flex: 0 0 72px;
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 650;
+  border-bottom: 1px solid var(--border);
+}
+.gantt-task-rows {
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  scrollbar-width: thin;
+  padding-bottom: 20px;
+}
+.gantt-task-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 3px;
+  height: 44px;
+  padding-right: 6px;
+  border-bottom: 1px solid #e9ece9;
+}
+.gantt-task-row:hover,
+.gantt-task-row[data-selected="true"] {
+  background: #eaf1e8;
+}
+.gantt-task-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding: 2px;
+}
+.gantt-task-name:focus-visible,
+.gantt-toggle:focus-visible {
+  outline: 2px solid #527d60;
+  outline-offset: -2px;
+}
+.gantt-toggle {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+  height: 30px;
+}
+.gantt-toggle-spacer {
+  flex: 0 0 20px;
+}
+.gantt-row-dates {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 12px;
+}
+.gantt-tree-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.gantt-tree-controls > span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.task-workspace .gantt-split .gantt {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.gantt-split .gantt > div {
+  min-width: 0;
+  width: 100%;
+}
+.gantt-split[data-highlight-critical="true"]
+  .wx-bar:has([data-critical="true"]) {
+  background: #b33e43;
+  border-color: #963136;
+  color: white;
+}
+@media (max-width: 480px) {
+  .gantt-split {
+    grid-template-columns: minmax(130px, 43%) minmax(0, 1fr);
+  }
+  .gantt-task-name {
+    font-size: 11px;
+  }
+}

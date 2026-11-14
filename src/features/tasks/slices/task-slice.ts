@@ -5,7 +5,7 @@ import {
   clearAuthorizedViews,
   clearUserData,
 } from "@/store/events";
-import { createSlice, isAnyOf } from "@reduxjs/toolkit";
+import { createSlice, isAnyOf, type PayloadAction } from "@reduxjs/toolkit";
 import type { TaskState } from "../interfaces/task-state";
 import type { QueryState, TaskDetail } from "../interfaces/task-types";
 import {
@@ -37,6 +37,7 @@ export const emptyQuery = (): QueryState => ({
 });
 
 export const initialTaskState: TaskState = {
+  mindmapExpandedByProject: {},
   choices: {},
   history: [],
   historyLoading: false,
@@ -62,6 +63,14 @@ const taskSlice = createSlice({
   name: "tasks",
   initialState: initialTaskState,
   reducers: {
+    setMindmapExpanded(
+      state,
+      action: PayloadAction<{ projectId: string; nodeIds: string[] }>,
+    ) {
+      state.mindmapExpandedByProject[action.payload.projectId] = [
+        ...new Set(action.payload.nodeIds),
+      ];
+    },
     clearFeedback(state) {
       state.error = undefined;
       state.notice = undefined;
@@ -69,12 +78,12 @@ const taskSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder.addCase(loadChecklistHistory.pending, (state, action) => {
+      if (state.historyItemId !== action.meta.arg.itemId) state.history = [];
       state.historyRequest = action.meta.requestId;
       state.historyItemId = action.meta.arg.itemId;
       state.historyLoading = true;
       state.historyError = undefined;
       state.error = undefined;
-      if (!action.meta.arg.offset) state.history = [];
     });
     builder.addCase(loadChecklistHistory.fulfilled, (state, action) => {
       if (state.historyRequest !== action.meta.requestId) return;
@@ -108,9 +117,16 @@ const taskSlice = createSlice({
       .addCase(clearAuthorizedViews, (state) => ({
         ...initialTaskState,
         version: state.version + 1,
+        mindmapExpandedByProject: state.mindmapExpandedByProject,
       }))
-      .addCase(changeWorkspace, () => initialTaskState)
-      .addCase(changeProject, () => initialTaskState);
+      .addCase(changeWorkspace, (state) => ({
+        ...initialTaskState,
+        mindmapExpandedByProject: state.mindmapExpandedByProject,
+      }))
+      .addCase(changeProject, (state) => ({
+        ...initialTaskState,
+        mindmapExpandedByProject: state.mindmapExpandedByProject,
+      }));
     builder.addCase(loadProjectTasks.pending, (state, action) => {
       state.tree.requestId = action.meta.requestId;
       state.tree.loading = true;
@@ -332,5 +348,5 @@ const taskSlice = createSlice({
     );
   },
 });
-export const { clearFeedback } = taskSlice.actions;
+export const { clearFeedback, setMindmapExpanded } = taskSlice.actions;
 export default taskSlice.reducer;

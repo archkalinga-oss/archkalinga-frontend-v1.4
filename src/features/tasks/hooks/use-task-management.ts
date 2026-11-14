@@ -39,6 +39,7 @@ export function useTaskManagement(task: TaskSummary, projectId: string) {
     e.preventDefault();
     if (!task.revision || state.saving) return;
     const form = new FormData(e.currentTarget);
+    if (action === "reopen" && !String(form.get("reason") ?? "").trim()) return;
     try {
       if (action === "move")
         await dispatch(
@@ -103,6 +104,7 @@ export function useTaskManagement(task: TaskSummary, projectId: string) {
                   revision: state.checklists[id].revision,
                 })),
               }),
+              note: String(form.get("reason") ?? "").trim(),
               items: selected.map((itemId) => ({
                 itemId,
                 expectedRevision: state.checklists[itemId].revision,

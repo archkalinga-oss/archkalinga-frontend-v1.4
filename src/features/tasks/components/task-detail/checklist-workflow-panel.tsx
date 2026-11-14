@@ -8,6 +8,7 @@ import {
   checklistNextAction,
   correctionFileState,
 } from "@/features/tasks/utils/checklist-workflow";
+import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 import { useAppSelector } from "@/store/hooks";
 
@@ -85,6 +86,18 @@ export function ChecklistWorkflowPanel({
                 ? `Next: complete the requirements and expected outputs, then submit to ${reviewerName}.`
                 : "Next: the parent task’s assignees complete this checklist and submit its outputs for review."}
       </p>
+      {preparing && latest?.outcome === "ACCEPTED" && (
+        <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+          This work has been reopened. Its earlier acceptance and evidence
+          remain in submission history.{" "}
+          <Link
+            className="underline"
+            href={`/projects/${item.projectId}/tasks/${item.taskId}?section=discussion`}
+          >
+            Read the reopening reason in task activity →
+          </Link>
+        </p>
+      )}
       {changesRequested && latest?.decisionReason && (
         <p className="mb-3 whitespace-pre-wrap rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
           <strong>Reviewer feedback:</strong> {latest.decisionReason}

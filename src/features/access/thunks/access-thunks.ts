@@ -1,3 +1,4 @@
+import { accessTabs } from "../utils/access-permissions";
 import { apiData } from "@/shared/api/client";
 import type { operations } from "@/shared/api/schema";
 import { createAppThunk } from "@/store/createAppThunk";
@@ -13,6 +14,7 @@ export const loadAccess = createAppThunk(
     const api = accessApi(extra.client, scope);
     const detail = await api.getScopeDetails(signal);
     const members: ScopeMember[] = [];
+    if (!accessTabs(detail).includes("Members")) return { detail, members };
     let offset = 0;
     for (;;) {
       const page = await api.listMembers(offset, signal);

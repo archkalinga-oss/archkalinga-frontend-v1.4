@@ -16,7 +16,8 @@
     "test:e2e:fixture": "node scripts/e2e/disposable-backend.mjs",
     "test:e2e": "node scripts/e2e/screenshot-flow.mjs",
     "architecture:check": "node scripts/check-feature-structure.mjs",
-    "test:forms": "node scripts/e2e/form-sessions.mjs"
+    "test:forms": "node scripts/e2e/form-sessions.mjs",
+    "test:access": "node scripts/e2e/access-visibility.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

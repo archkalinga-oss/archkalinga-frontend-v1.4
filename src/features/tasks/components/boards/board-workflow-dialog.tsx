@@ -47,9 +47,11 @@ export function BoardWorkflowDialog({
       title={
         workflow?.transition?.alternatives
           ? "Return from review"
-          : workflow?.transition
-            ? (actionLabels[workflow.transition.action] ?? "Confirm move")
-            : "Checklist workflow"
+          : workflow?.transition?.action === "REOPEN"
+            ? "Reopen accepted work"
+            : workflow?.transition
+              ? (actionLabels[workflow.transition.action] ?? "Confirm move")
+              : "Checklist workflow"
       }
       description={
         workflow?.destination

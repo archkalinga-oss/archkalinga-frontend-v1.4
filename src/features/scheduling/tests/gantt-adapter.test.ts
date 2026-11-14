@@ -5,6 +5,7 @@ import {
   parseLocalDate,
   toGanttLinks,
   toGanttTasks,
+  toScheduleRows,
 } from "../utils/gantt-adapter";
 type Projection = NonNullable<ScheduleState["projection"]>;
 
@@ -63,4 +64,92 @@ test("Gantt links keep only visible endpoints and retain all relationship mappin
     links.map((link) => link.id),
     ["FS", "SS", "FF", "SF"],
   );
+});
+
+test("Gantt preserves computed criticality and float instead of inferring from dates", () => {
+  const items = [
+    {
+      id: "critical",
+      kind: "task",
+      currentTitle: "Driving work",
+      earlyStart: "2026-11-12",
+      earlyFinish: "2026-11-13",
+      critical: true,
+      totalFloatDays: 0,
+    },
+    {
+      id: "flexible",
+      kind: "task",
+      currentTitle: "Flexible work",
+      earlyStart: "2026-11-12",
+      earlyFinish: "2026-11-13",
+      critical: false,
+      totalFloatDays: 4,
+    },
+  ] as Projection["items"];
+  assert.deepEqual(
+    toGanttTasks(items, {}).map(({ scheduleCritical, totalFloatDays }) => ({
+      scheduleCritical,
+      totalFloatDays,
+    })),
+    [
+      { scheduleCritical: true, totalFloatDays: 0 },
+      { scheduleCritical: false, totalFloatDays: 4 },
+    ],
+  );
+});
+
+test("Schedule rows nest tasks and checklists and collapse complete branches", () => {
+  const items = [
+    {
+      id: "leaf",
+      kind: "checklist",
+      parentTaskId: "child",
+      currentTitle: "Check installation",
+    },
+    {
+      id: "child",
+      kind: "task",
+      parentTaskId: "root",
+      currentTitle: "Install",
+    },
+    { id: "root", kind: "task", parentTaskId: null, currentTitle: "Fit out" },
+    {
+      id: "orphan",
+      kind: "task",
+      parentTaskId: "unloaded",
+      currentTitle: "Other work",
+    },
+  ] as Projection["items"];
+  assert.deepEqual(
+    toScheduleRows(items, {}, new Set()).map(({ item, depth }) => [
+      item.id,
+      depth,
+    ]),
+    [
+      ["root", 0],
+      ["child", 1],
+      ["leaf", 2],
+      ["orphan", 0],
+    ],
+  );
+  assert.deepEqual(
+    toScheduleRows(items, {}, new Set(["root"])).map(({ item }) => item.id),
+    ["root", "orphan"],
+  );
+  assert.deepEqual(
+    toScheduleRows(items, {}, new Set(["root"]), "check installation").map(
+      ({ item }) => item.id,
+    ),
+    ["root", "child", "leaf"],
+  );
+});
+
+test("Schedule rows tolerate cyclic ancestry without duplicating work", () => {
+  const items = [
+    { id: "a", kind: "task", parentTaskId: "b", currentTitle: "A" },
+    { id: "b", kind: "task", parentTaskId: "a", currentTitle: "B" },
+  ] as Projection["items"];
+  assert.equal(toScheduleRows(items, {}, new Set()).length, 2);
+  assert.equal(toScheduleRows(items, {}, new Set(["a"])).length, 1);
 });

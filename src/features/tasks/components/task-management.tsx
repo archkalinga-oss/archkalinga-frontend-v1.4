@@ -4,6 +4,7 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { SelectField } from "@/shared/ui/select-field";
 
 import { ActionMenu, ActionMenuItem } from "@/shared/ui/action-menu";
+import { Textarea } from "@/shared/ui/textarea";
 import { Button } from "@/shared/ui/button";
 import { Modal } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
@@ -174,6 +175,10 @@ function TaskManagementSession({
                 Only the current reportee can reopen accepted executable work.
                 Select the underlying checklist items.
               </p>
+              <label className="grid gap-2 text-sm">
+                Reason for reopening
+                <Textarea name="reason" required maxLength={10000} />
+              </label>
               {allowedItems.map((item) => (
                 <label
                   className="flex items-center gap-2 text-xs"

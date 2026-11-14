@@ -41,6 +41,9 @@ const slice = createSlice({
       state.requestId = action.meta.requestId;
       state.loading = true;
       state.error = undefined;
+      state.errorCode = undefined;
+      state.detail = undefined;
+      state.members = [];
     });
     builder.addCase(loadAccess.fulfilled, (state, action) => {
       if (state.requestId !== action.meta.requestId) return;
@@ -54,6 +57,7 @@ const slice = createSlice({
       state.detail = undefined;
       state.members = [];
       state.error = action.error.message;
+      state.errorCode = action.error.code;
     });
     builder.addCase(inviteMember.fulfilled, (state, action) => {
       if (state.mutationRequest === action.meta.requestId)
