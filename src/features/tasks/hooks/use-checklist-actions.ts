@@ -49,7 +49,7 @@ export function useChecklistActions({
       busy.current ||
       !canSubmit ||
       saving ||
-      (action === "REJECT" && !note.trim())
+      (["REJECT", "REOPEN"].includes(action) && !note.trim())
     )
       return;
     const body: ChecklistCommand = {

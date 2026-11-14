@@ -4,6 +4,7 @@ import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadRequestImpactMap } from "../thunks/request-thunks";
 import { RequestActions } from "./request-actions";
@@ -15,7 +16,13 @@ const Graph = dynamic(
     ),
   { ssr: false, loading: () => <p>Loading impact graph…</p> },
 );
-export function RequestDetailPanel({ projectId }: { projectId: string }) {
+export function RequestDetailPanel({
+  projectId,
+  fullPage = false,
+}: {
+  projectId: string;
+  fullPage?: boolean;
+}) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const state = useAppSelector((s) => s.requests);
@@ -39,15 +46,36 @@ export function RequestDetailPanel({ projectId }: { projectId: string }) {
             {detail.reviewRound}
           </p>
         </div>
-        <Button
-          variant="secondary"
-          onClick={() =>
-            router.push(`/projects/${projectId}/change-requests/${detail.id}`)
-          }
-        >
-          Open full page
-        </Button>
+        {!fullPage && (
+          <Button
+            variant="secondary"
+            onClick={() =>
+              router.push(`/projects/${projectId}/change-requests/${detail.id}`)
+            }
+          >
+            Open full page
+          </Button>
+        )}
       </div>
+      <nav
+        aria-label="Related task"
+        className="flex flex-wrap gap-4 text-sm text-emerald-800 underline"
+      >
+        <Link
+          href={`/projects/${projectId}/tasks/${detail.taskId}?section=change-requests`}
+        >
+          Back to task and proposals
+        </Link>
+        <Link
+          href={`/projects/${projectId}/tasks/${detail.taskId}?section=documents`}
+        >
+          View task files and outputs
+        </Link>
+      </nav>
+      <p className="m-0 text-sm text-slate-600">
+        A decision records the outcome of this proposal. Task definitions and
+        submitted evidence remain available in the task.
+      </p>
       <div className="flex flex-wrap gap-2">
         {["Overview", "Conversation", "Impact map"].map((label) => (
           <Button
@@ -88,7 +116,12 @@ export function RequestDetailPanel({ projectId }: { projectId: string }) {
           <RichContent value={detail.proposedChanges} />
           <div className="grid gap-3 rounded-lg bg-slate-50 p-4 text-xs sm:grid-cols-2">
             <p>Cost impact: {detail.costImpact ?? "Not specified"}</p>
-            <p>Time impact: {detail.timeImpactDays ?? "Not specified"} days</p>
+            <p>
+              Time impact:{" "}
+              {detail.timeImpactDays == null
+                ? "Not specified"
+                : `${detail.timeImpactDays} days`}
+            </p>
             <p>Impact type: {detail.impactType}</p>
             <p>Priority: {detail.priority}</p>
           </div>

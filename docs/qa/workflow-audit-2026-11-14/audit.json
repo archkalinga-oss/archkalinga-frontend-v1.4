@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-14",
+  "scope": "Audit only; existing uncommitted application changes preserved.",
+  "confirmed_requirements": {
+    "done": "Reviewer acceptance required",
+    "assignment": "Shared responsibility across task checklists",
+    "priorities": [
+      "Richer task information",
+      "Simpler creation",
+      "Simpler updates",
+      "Simpler viewing",
+      "Simpler movement"
+    ],
+    "excluded": [
+      "Materials"
+    ]
+  },
+  "screenshot_ideas": [
+    "Project > task > checklist hierarchy",
+    "Define clear work descriptions and expected deliverables",
+    "Shared task assignees and one accountable reviewer",
+    "Starter-file preview and download",
+    "Start work > submit > request changes > correct > accept",
+    "Visible acceptance and preserved submission history",
+    "Consistent information across task views",
+    "Readable and manageable task interactions"
+  ],
+  "verification": {
+    "unit_and_integration_tests": "90/90 passed",
+    "production_build": "Passed, including TypeScript",
+    "source_and_script_eslint": "Passed: npx eslint src scripts --quiet",
+    "api_check": "Passed: 124 typed adapters / 118 application integrations",
+    "architecture_check": "Passed across 9 features",
+    "form_browser_tests": "Passed; mocked HTTP lifecycle tests",
+    "live_browser_flows_passed_across_runs": [
+      "Create task with two assignees, starter file, checklist and deliverable",
+      "Both assignees accept responsibility in Inbox",
+      "Assignee cannot see manager Edit task control",
+      "Start work; preview and download original starter bytes",
+      "Upload and submit first output; task not prematurely complete",
+      "Reviewer requests changes with feedback",
+      "Assignee uploads corrected output and resubmits",
+      "Reviewer previews corrected output and accepts; task reaches 100%",
+      "Rejected and accepted attempts retain distinct original attachment identities",
+      "Title edit preserves protected checklist and starter-document snapshots",
+      "Desktop List, Kanban, Mindmap and Gantt show accepted task",
+      "Mobile accepted checklist renders at 390px without page overflow",
+      "Move empty task under another parent and verify parent ID",
+      "Delete empty task and verify HTTP 404",
+      "Simulated bootstrap 429 offers Retry connection and recovers"
+    ],
+    "uninterrupted_live_suite": "Did not pass cleanly. One run stopped at corrected evidence preview; a fresh run passed that point and stopped at detached board-card scrolling after task edit. Remaining mobile, move, delete and recovery checks passed in an independent continuation.",
+    "access_visibility_browser_suite": "Not valid for this build: script mocks API origin 7014 while isolated build targets 17014; navigation timed out. Permission unit tests passed.",
+    "lint_caveat": "Initial repository-wide lint scanned the temporary .next-audit build output because it is outside configured ignores; source/script lint subsequently passed."
+  },
+  "findings": [
+    {
+      "priority": "P1",
+      "category": "Intermittent reliability / needs reproduction",
+      "finding": "Corrected evidence preview failed to remain visible in one live run; reopening the page worked, and a later fresh run previewed and accepted successfully. No persistent file-loss issue demonstrated.",
+      "evidence": "failure-0.png"
+    },
+    {
+      "priority": "P1",
+      "category": "Test reliability",
+      "finding": "Board refresh detached an accepted-card locator during scrollIntoViewIfNeeded. Failure snapshot showed Loading checklists. A separate navigation rendered the accepted card correctly in Done. Strengthen test readiness assertions before treating this as a product defect."
+    },
+    {
+      "priority": "P2",
+      "category": "Create/update usability",
+      "finding": "Shared form has six steps plus a nested checklist wizard. Review task shortcut helps simple title edits, but adding checklist work launches the editor at Details and still requires navigation through unrelated sections.",
+      "sources": [
+        "src/features/tasks/components/task-form/task-form-dialog.tsx",
+        "src/features/tasks/hooks/task-form/use-task-form.ts",
+        "src/features/tasks/components/task-management.tsx"
+      ]
+    },
+    {
+      "priority": "P2",
+      "category": "Movement usability",
+      "finding": "Reparenting works, but requires opening Task options, selecting a parent, and entering numeric Position. Mindmap nodes are not draggable. Board checklist placement is distinct from task reparenting and reviewer-controlled completion.",
+      "sources": [
+        "src/features/tasks/components/task-management.tsx",
+        "src/features/tasks/components/task-mindmap.tsx"
+      ]
+    },
+    {
+      "priority": "P2",
+      "category": "Viewing / discovery",
+      "finding": "List shows task rows, Kanban shows checklist cards, Mindmap shows task nodes, and Documents starts with a task chooser. These views serve different purposes but do not provide one compact task/checklist/files overview. Classifications exist in the editor but not as table columns."
+    },
+    {
+      "priority": "P2",
+      "category": "Navigation reliability",
+      "finding": "Repeated full navigations and sessions hit real authentication throttling and showed a whole-page session recovery state. Retry is available; establish expected navigation/session request budgets before changing backend policy."
+    },
+    {
+      "priority": "P3",
+      "category": "Copy",
+      "finding": "Edit form still says Task creation progress and Check your details before creating the task. Project Documents and Change requests routes showed Overview in the shell breadcrumb."
+    }
+  ],
+  "open_questions": [
+    "One form with expandable optional details, or fewer guided steps?",
+    "Which additional task fields are needed beyond existing description, classifications, people, schedule, files, deliverables and dependencies?",
+    "Movement only within a project, or between projects too?"
+  ],
+  "limits": [
+    "First screenshot is low resolution; tiny labels cannot be transcribed confidently.",
+    "Chromium only; no physical touch-device verification.",
+    "Real API, fresh PostgreSQL/Redis and synthetic accounts; file storage is an in-memory test adapter.",
+    "Real S3, email delivery, signup/OTP, all permission combinations, deep branch/dependency cases and production deployment were not comprehensively tested.",
+    "Mobile overflow probes after authentication throttling are not counted as successful page verification; the accepted-checklist mobile continuation is independently verified."
+  ]
+}

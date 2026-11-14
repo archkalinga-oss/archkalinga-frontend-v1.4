@@ -1,0 +1,31 @@
+{
+  "steps": [
+    "Manager searches discoverable profiles and creates pending assignment requests before recipients accept responsibility.",
+    "Both recipients accept through their notification inbox before becoming task assignees.",
+    "Assignee sees assigned work without manager editing controls and previews/downloads the exact starter file.",
+    "Assignee starts work, uploads a deliverable and submits for review; submission does not complete the task.",
+    "Reportee previews captured evidence and requests changes with required feedback; assignee sees that feedback, uploads a new version and resubmits.",
+    "Reportee accepts corrected evidence; checklist completes, task reaches 100%, assignee sees acceptance and cannot reopen accepted work; both file versions stay attached to their original attempts.",
+    "Manager edits task metadata through the shared form without changing accepted checklist definitions, revisions or starter documents.",
+    "Manager moves a separate empty task through its explicit action and deletes that empty task with an accurate confirmation; accepted work is untouched.",
+    "A simulated temporary authentication rate limit offers Retry connection; retry rechecks the real service before showing sign-in for the anonymous session."
+  ],
+  "browserErrors": [],
+  "taskProgress": 100,
+  "attempts": [
+    {
+      "attempt": 2,
+      "outcome": "ACCEPTED",
+      "files": [
+        "ceiling-v2.txt"
+      ]
+    },
+    {
+      "attempt": 1,
+      "outcome": "REJECTED",
+      "files": [
+        "ceiling-v1.txt"
+      ]
+    }
+  ]
+}

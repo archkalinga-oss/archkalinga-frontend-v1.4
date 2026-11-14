@@ -179,6 +179,11 @@ export function ChecklistBoard({
           />
         }
       />
+      <p className="m-0 text-xs text-slate-600">
+        Cards are checklist work within a task. Move forward to submit and
+        review; only the reviewer can mark work Done. Moving accepted work back
+        reopens it with a reason and keeps its acceptance history.
+      </p>
       <BoardColumnsDialog
         projectId={projectId}
         open={addingColumn}

@@ -38,6 +38,11 @@ export function TaskResourcesSection({
         <h2 className="mb-3 text-sm font-semibold">
           Expected checklist outputs
         </h2>
+        <p className="mb-4 text-sm text-slate-600">
+          Open a checklist to upload its outputs and submit them for review.
+          Accepted submissions keep the exact files that were reviewed, even
+          after a newer upload.
+        </p>
         {items.some((item) => !item.linkedChildTaskId) ? (
           <ul className="grid gap-2">
             {items

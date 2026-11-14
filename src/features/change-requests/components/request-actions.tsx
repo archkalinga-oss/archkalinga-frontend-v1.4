@@ -1,4 +1,8 @@
 "use client";
+import {
+  requestActionLabels,
+  requestDecisionLabels,
+} from "../enums/change-request";
 import { loadProjectMembers } from "@/features/projects/thunks/project-thunks";
 import type { operations } from "@/shared/api/schema";
 import { RichContentField } from "@/shared/components/rich-content";
@@ -105,6 +109,17 @@ export function RequestActions({
         }
       }}
     >
+      <p className="m-0 text-sm text-slate-600">
+        {selected === "ASSIGN_REVIEWER"
+          ? "Choose who should review this proposal, then explain the handoff."
+          : selected === "REVIEW"
+            ? "Record your review and explain what should happen next. The final decision is recorded separately by an authorized decision maker."
+            : selected === "RESOLVE"
+              ? "Record the final decision and explain it for everyone following this task."
+              : selected === "SUBMIT_REVISION"
+                ? "Update the proposal to address the feedback, then send the revised version for review."
+                : "Explain why this request needs another handoff. Earlier decisions remain in its history."}
+      </p>
       <label className="grid gap-2 text-xs">
         Action
         <SelectField
@@ -113,7 +128,7 @@ export function RequestActions({
           aria-label="Action"
           options={choices.map(([name]) => ({
             value: name,
-            label: name.replaceAll("_", " "),
+            label: requestActionLabels[name],
           }))}
         />
       </label>
@@ -129,7 +144,13 @@ export function RequestActions({
               "REJECTED",
               "RETURNED_FOR_REVISION",
               ...(selected === "RESOLVE" ? ["CANCELLED"] : []),
-            ].map((value) => ({ value: value, label: value }))}
+            ].map((value) => ({
+              value: value,
+              label:
+                requestDecisionLabels[
+                  value as keyof typeof requestDecisionLabels
+                ],
+            }))}
           />
         </label>
       )}
@@ -169,8 +190,15 @@ export function RequestActions({
           onChange={(e) => setReason(e.target.value)}
         />
       </label>
-      <Button type="submit" disabled={state.saving}>
-        Submit action
+      <Button
+        type="submit"
+        disabled={
+          state.saving ||
+          !reason.trim() ||
+          (selected === "ASSIGN_REVIEWER" && !reviewer)
+        }
+      >
+        {state.saving ? "Saving decision…" : requestActionLabels[selected]}
       </Button>
     </form>
   );

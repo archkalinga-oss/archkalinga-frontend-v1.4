@@ -527,6 +527,9 @@ try {
     .getByText("Check ceiling dimensions", { exact: true })
     .first()
     .waitFor();
+  await expect(
+    page.getByRole("region", { name: "Kanban columns" }),
+  ).toHaveAttribute("aria-busy", "false");
   const acceptedCard = page.locator(
     `[data-board-card-title="${detail.checklist[0].id}"]`,
   );

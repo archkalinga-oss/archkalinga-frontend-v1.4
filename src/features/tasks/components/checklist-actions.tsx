@@ -219,7 +219,7 @@ export function ChecklistActions({
                 : action === "ACCEPT"
                   ? "Accept the captured submission and mark this checklist done. Its submitted evidence remains in history."
                   : action === "REOPEN"
-                    ? "Return accepted work to In progress. The earlier acceptance and evidence remain in history."
+                    ? "Explain why this work needs to reopen. It returns to In progress; the earlier acceptance and submitted evidence remain in history."
                     : action === "SUBMIT"
                       ? resubmitting
                         ? "Send the corrected work back to the reportee. The previous submission and requested corrections remain in history."
@@ -275,9 +275,11 @@ export function ChecklistActions({
                   ? "Review note (optional)"
                   : action === "SUBMIT" && resubmitting
                     ? "Correction summary (optional)"
-                    : "Note (optional)"}
+                    : action === "REOPEN"
+                      ? "Reason for reopening"
+                      : "Note (optional)"}
             <Textarea
-              required={action === "REJECT"}
+              required={action === "REJECT" || action === "REOPEN"}
               maxLength={10000}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -305,7 +307,9 @@ export function ChecklistActions({
               type="submit"
               className="primary [background:var(--navy)] [color:white] [border-color:var(--navy)]"
               disabled={
-                saving || !canSubmit || (action === "REJECT" && !note.trim())
+                saving ||
+                !canSubmit ||
+                (["REJECT", "REOPEN"].includes(action) && !note.trim())
               }
             >
               {action === "SUBMIT"

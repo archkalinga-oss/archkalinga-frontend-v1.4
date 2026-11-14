@@ -1,0 +1,66 @@
+{
+  "results": [
+    "Corrected evidence preview works after fresh navigation",
+    "Reviewer accepts corrected submission",
+    {
+      "route": "/tasks?view=list",
+      "text": "Skip to content\nAK\nArchKalinga\nWorkspace\nScreenshot workflow verification\nSearch\nSpacebar\nProjects\nInbox\nWorkspace settings\nPROJECT\nBuilding — screenshot E2E\nOverview\nTasks\nDocuments\nChange requests\nSign out\nBuilding — screenshot E2E\nTasks\nJ—\nTasks\n\nPlan, organize, and follow your team’s work.\n\nAdd task\nList\nKanban\nGantt\nMindmap\nSearch tasks\n1 loaded tasks\nTask name\tStage\tProgress\tReportee\tAssignees\tSchedule\n\nDesign ceiling — screenshot flow\n\tDone\t100%\t\nJ—\n\t\nJ—\nD—\n\t9 Nov 2026",
+      "overflow": false
+    },
+    {
+      "route": "/tasks?view=board",
+      "text": "Skip to content\nAK\nArchKalinga\nWorkspace\nScreenshot workflow verification\nSearch\nSpacebar\nProjects\nInbox\nWorkspace settings\nPROJECT\nBuilding — screenshot E2E\nOverview\nTasks\nDocuments\nChange requests\nSign out\nBuilding — screenshot E2E\nTasks\nJ—\nTasks\n\nPlan, organize, and follow your team’s work.\n\nAdd task\nList\nKanban\nGantt\nMindmap\nFilters\nMy work\n\n1 checklist\n\nDrag empty space to pan. Use horizontal scrolling or Shift plus the mouse wheel. Drag card grips to reorder cards.\n\nTo do\n0\n\nNo checklists\n\nIn progress\n0\n\nNo checklists\n\nIn review\n0\n\nNo checklists\n\nDone\n1\nCheck ceiling dimensions\nTask:\nDesign ceiling — screenshot flow\n\nAccepted\n\nReportee\nJ—\nAssignees\nJ—\nD—",
+      "overflow": false
+    },
+    {
+      "route": "/tasks?view=mindmap",
+      "text": "Skip to content\nAK\nArchKalinga\nWorkspace\nScreenshot workflow verification\nSearch\nSpacebar\nProjects\nInbox\nWorkspace settings\nPROJECT\nBuilding — screenshot E2E\nOverview\nTasks\nDocuments\nChange requests\nSign out\nBuilding — screenshot E2E\nTasks\nJ—\nTasks\n\nPlan, organize, and follow your team’s work.\n\nAdd task\nList\nKanban\nGantt\nMindmap\nSearch tasks\n1 loaded tasks\nDesign ceiling — screenshot flow\ndone · 100% complete\nReact Flow",
+      "overflow": false
+    },
+    {
+      "route": "/tasks?view=gantt",
+      "text": "Skip to content\nAK\nArchKalinga\nWorkspace\nScreenshot workflow verification\nSearch\nSpacebar\nProjects\nInbox\nWorkspace settings\nPROJECT\nBuilding — screenshot E2E\nOverview\nTasks\nDocuments\nChange requests\nSign out\nBuilding — screenshot E2E\nTasks\nJ—\nTasks\n\nPlan, organize, and follow your team’s work.\n\nAdd task\nList\nKanban\nGantt\nMindmap\n\nProject timeline · double-click a task to explore its schedule\n\nView\nWeeks\nRefresh schedule\nTask Name\nStart\nFinish\nDesign ceiling — screenshot flow\n09-11-2026\n10-11-2026\nCheck ceiling dimensions\n09-11-2026\n10-11-2026\nNovember 2026\n1 Nov\n8 Nov\n15 Nov\n22 Nov\n29 Nov\nDesign ceiling — screenshot flow\nCheck ceiling dimensions",
+      "overflow": false
+    },
+    {
+      "route": "/documents",
+      "text": "Skip to content\nAK\nArchKalinga\nWorkspace\nScreenshot workflow verification\nSearch\nSpacebar\nProjects\nInbox\nWorkspace settings\nPROJECT\nBuilding — screenshot E2E\nOverview\nTasks\nDocuments\nChange requests\nSign out\nBuilding — screenshot E2E\nOverview\nJ—\nDocuments\n\nBrowse documents in their task context. Choose a task from the paginated list to see its definitions, exact versions and history.\n\nTask documents\nSelect task\nPrevious choices\nMore choices",
+      "overflow": false
+    },
+    {
+      "route": "/change-requests",
+      "text": "Skip to content\nAK\nArchKalinga\nWorkspace\nScreenshot workflow verification\nSearch\nSpacebar\nProjects\nInbox\nWorkspace settings\nPROJECT\nBuilding — screenshot E2E\nOverview\nTasks\nDocuments\nChange requests\nSign out\nBuilding — screenshot E2E\nOverview\nJ—\nChange requests\n\nReview proposed changes separately from task metadata and execution. Open a task to propose a change.\n\nNo change requests in this view.",
+      "overflow": false
+    },
+    {
+      "route": "",
+      "text": "We couldn’t reopen your session\n\nLet’s give it a moment. Please try again shortly.\n\nRetry connection",
+      "overflow": false
+    },
+    {
+      "mobile": "/tasks?view=list",
+      "overflow": false
+    },
+    {
+      "mobile": "/tasks?view=board",
+      "overflow": false
+    },
+    {
+      "mobile": "/tasks?view=mindmap",
+      "overflow": false
+    },
+    {
+      "mobile": "/tasks?view=gantt",
+      "overflow": false
+    },
+    {
+      "mobile": "/documents",
+      "overflow": false
+    },
+    {
+      "mobile": "/change-requests",
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

@@ -4,6 +4,8 @@ import type {
   TaskSummary,
 } from "@/features/tasks/interfaces/task-types";
 export type TaskState = {
+  /** View preferences survive project navigation, but never sign-out. */
+  mindmapExpandedByProject: Record<string, string[]>;
   choices: Record<number, QueryState>;
   history: import("@/shared/api/schema").components["schemas"]["ChecklistController_history"];
   historyRequest?: string;

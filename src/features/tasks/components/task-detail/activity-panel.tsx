@@ -62,7 +62,10 @@ export function ActivityPanel({
             {taskTitle ?? "Task discussion and updates"}
           </DialogDescription>
           <TaskDiscussion projectId={projectId} taskId={taskId} />
-          <Collapsible className="mt-6 border-t border-slate-200 pt-4">
+          <Collapsible
+            defaultOpen
+            className="mt-6 border-t border-slate-200 pt-4"
+          >
             <CollapsibleTrigger className="cursor-pointer text-sm font-semibold">
               Task updates
             </CollapsibleTrigger>
@@ -76,6 +79,11 @@ export function ActivityPanel({
                     <p className="text-xs font-medium">
                       {stageLabel(event.eventType.replaceAll(".", " "))}
                     </p>
+                    {event.reason && (
+                      <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+                        Reason for reopening: {event.reason}
+                      </p>
+                    )}
                     <time className="text-xs text-slate-500">
                       {displayDateTime(event.createdAt)}
                     </time>

@@ -1,6 +1,7 @@
 "use client";
 import { userMessage } from "@/shared/lib/user-message";
 
+import { Button } from "@/shared/ui/button";
 import { PageHeading } from "@/shared/components/page-heading";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import Link from "next/link";
@@ -23,10 +24,10 @@ export function RequestDetailPage({
   return (
     <>
       <Link
-        href={`/projects/${projectId}/tasks`}
+        href={`/projects/${projectId}/change-requests`}
         className="mb-5 inline-block text-xs text-slate-500"
       >
-        ← Back to project tasks
+        ← All change requests
       </Link>
       <PageHeading
         title="Change request"
@@ -40,10 +41,22 @@ export function RequestDetailPage({
           {userMessage(
             state.error,
             "We couldn’t complete that update. Please try again.",
-          )}
+          )}{" "}
+          <Button
+            variant="ghost"
+            onClick={() =>
+              void dispatch(loadChangeRequest({ projectId, requestId }))
+            }
+          >
+            Retry request
+          </Button>
         </p>
       )}
-      <RequestDetailPanel projectId={projectId} />
+      {state.detail?.id === requestId ? (
+        <RequestDetailPanel key={requestId} projectId={projectId} fullPage />
+      ) : (
+        !state.error && <p role="status">Loading change request…</p>
+      )}
     </>
   );
 }

@@ -498,3 +498,41 @@ test("corrected resubmission labels preserve the supported SUBMIT action", async
   assert.match(html, /previous submission and requested corrections remain/);
   assert.match(html, /Added area calculation/);
 });
+
+test("reopening accepted work requires a reason and explains retained acceptance", async () => {
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { Provider } = await import("react-redux");
+  const { makeStore } = await import("@/store/store");
+  const { ChecklistActions } = await import("../components/checklist-actions");
+  const render = (note: string) =>
+    renderToStaticMarkup(
+      <Provider store={makeStore()}>
+        <ChecklistActions
+          item={{
+            ...item,
+            effectiveStage: "DONE",
+            capabilities: [{ action: "REOPEN", allowed: true, reason: null }],
+          }}
+          initialTransition={{ action: "REOPEN" }}
+          draft={{
+            action: "REOPEN",
+            note,
+            target: "",
+            actionRevision: item.revision,
+          }}
+        />
+      </Provider>,
+    );
+  const blank = render("   ");
+  assert.match(blank, /Reason for reopening/);
+  assert.match(blank, /textarea[^>]*required=""/);
+  assert.match(blank, /type="submit"[^>]*disabled=""/);
+  assert.match(
+    blank,
+    /earlier acceptance and submitted evidence remain in history/,
+  );
+  assert.doesNotMatch(
+    render("Inspect revised dimensions"),
+    /type="submit"[^>]*disabled=""/,
+  );
+});

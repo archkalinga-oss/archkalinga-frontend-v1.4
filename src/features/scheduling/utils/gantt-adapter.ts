@@ -20,6 +20,8 @@ export function toGanttTasks(
     start: parseLocalDate(item.earlyStart),
     end: parseLocalDate(item.earlyFinish),
     type: "task",
+    scheduleCritical: item.critical,
+    totalFloatDays: item.totalFloatDays,
   }));
 }
 export function toGanttLinks(
@@ -39,4 +41,78 @@ export function toGanttLinks(
       target: dependency.successorId,
       type: ganttLinkTypes[dependency.type],
     }));
+}
+
+/** Keep ancestors for search results and safely flatten expanded scheduled branches. */
+export function toScheduleRows(
+  items: ScheduleProjection["items"],
+  tasks: Record<string, TaskSummary>,
+  collapsed: ReadonlySet<string>,
+  query = "",
+) {
+  const scope = new Map(items.map((item) => [item.id, item]));
+  const parents = new Map(
+    items.map((item) => [
+      item.id,
+      item.kind === "checklist"
+        ? item.parentTaskId
+        : (tasks[item.id]?.parentTaskId ?? item.parentTaskId),
+    ]),
+  );
+  const title = (item: ScheduleProjection["items"][number]) =>
+    item.kind === "task"
+      ? (tasks[item.id]?.title ?? item.currentTitle)
+      : item.currentTitle;
+  const search = query.trim().toLocaleLowerCase();
+  const included = new Set<string>();
+  for (const item of items) {
+    if (search && !title(item).toLocaleLowerCase().includes(search)) continue;
+    let id: string | null | undefined = item.id;
+    const path = new Set<string>();
+    while (id && scope.has(id) && !path.has(id)) {
+      path.add(id);
+      included.add(id);
+      id = parents.get(id);
+    }
+  }
+  const children = new Map<string, typeof items>();
+  for (const item of items) {
+    const parent = parents.get(item.id);
+    if (parent && parent !== item.id && scope.has(parent))
+      children.set(parent, [...(children.get(parent) ?? []), item]);
+  }
+  const rows: {
+    item: (typeof items)[number];
+    title: string;
+    depth: number;
+    expandable: boolean;
+  }[] = [];
+  const visited = new Set<string>();
+  function visit(item: (typeof items)[number], depth: number) {
+    if (visited.has(item.id) || !included.has(item.id)) return;
+    visited.add(item.id);
+    const branch = children.get(item.id) ?? [];
+    rows.push({
+      item,
+      title: title(item),
+      depth,
+      expandable: branch.some((child) => included.has(child.id)),
+    });
+    if (!search && collapsed.has(item.id)) {
+      function skip(id: string) {
+        if (visited.has(id)) return;
+        visited.add(id);
+        for (const child of children.get(id) ?? []) skip(child.id);
+      }
+      for (const child of branch) skip(child.id);
+      return;
+    }
+    for (const child of branch) visit(child, depth + 1);
+  }
+  for (const item of items) {
+    const parent = parents.get(item.id);
+    if (!parent || parent === item.id || !scope.has(parent)) visit(item, 0);
+  }
+  for (const item of items) visit(item, 0);
+  return rows;
 }

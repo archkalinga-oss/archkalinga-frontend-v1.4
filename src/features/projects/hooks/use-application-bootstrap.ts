@@ -4,6 +4,7 @@ import {
   loadProject,
   loadWorkspaceProjects,
   loadWorkspaces,
+  loadWorkspaceDetail,
 } from "@/features/projects/thunks/project-thunks";
 import { changeProject, changeWorkspace } from "@/store/events";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -16,6 +17,7 @@ export function useApplicationBootstrap() {
   const router = useRouter();
   const session = useAppSelector((s) => s.identity);
   const profileId = session.profile?.id;
+  const accessVersion = useAppSelector((s) => s.access.version);
   const projects = useAppSelector((s) => s.projects);
   const projectId = /^\/projects\/([^/]+)/.exec(pathname)?.[1];
   // Restore identity before loading user-specific workspaces and projects.
@@ -41,6 +43,17 @@ export function useApplicationBootstrap() {
       return () => request.abort();
     }
   }, [dispatch, projectId, profileId]);
+  useEffect(() => {
+    if (!profileId || !projects.workspaceId) return;
+    const request = dispatch(loadWorkspaceDetail(projects.workspaceId));
+    return () => request.abort();
+  }, [
+    dispatch,
+    profileId,
+    projects.workspaceId,
+    projects.settingsVersion,
+    accessVersion,
+  ]);
   // A route-selected project takes precedence over automatically choosing a workspace.
   const openingProject = Boolean(projectId && !projects.projectLoadFailed);
   const firstWorkspaceId = projects.workspaces[0]?.workspace.id;

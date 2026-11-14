@@ -24,6 +24,8 @@ export type ProjectState = {
   workspaces: components["schemas"]["WorkspacesController_list"];
   projects: components["schemas"]["ProjectsController_list"];
   current?: components["schemas"]["ProjectsController_detail"];
+  workspaceDetail?: components["schemas"]["WorkspacesController_detail"];
+  workspaceDetailRequest?: string;
   workspaceId: string;
   projectId: string;
   pending?: string;
