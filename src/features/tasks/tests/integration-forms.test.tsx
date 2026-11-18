@@ -212,6 +212,7 @@ test("detail readiness follows document pagination and separates uploaded files 
                   deletedAt: null,
                 },
                 definition: { name: "Drawing" },
+                latestFile: { id: "file", tombstonedAt: null },
               },
               {
                 document: {
@@ -220,6 +221,7 @@ test("detail readiness follows document pagination and separates uploaded files 
                   deletedAt: null,
                 },
                 definition: { name: "Report" },
+                latestFile: null,
               },
             ]
           : documents;
@@ -238,7 +240,11 @@ test("detail readiness follows document pagination and separates uploaded files 
           hasMore: false,
         };
       else
-        data = { earlyStartDate: "2026-11-02", earlyFinishDate: "2026-11-05" };
+        data = {
+          status: "READY",
+          earlyStartDate: "2026-11-02",
+          earlyFinishDate: "2026-11-05",
+        };
       return { data, response: new Response() };
     },
   };
@@ -272,7 +278,12 @@ test("detail readiness follows document pagination and separates uploaded files 
   );
   assert.equal(summary.comments, 1);
   assert.equal(summary.openRequests, 1);
-  assert.equal(summary.schedule?.earlyStartDate, "2026-11-02");
+  assert.equal(
+    summary.schedule?.status === "READY"
+      ? summary.schedule.earlyStartDate
+      : undefined,
+    "2026-11-02",
+  );
 });
 
 test("late task facts cannot leak into a different project", async () => {
@@ -292,7 +303,7 @@ test("late task facts cannot leak into a different project", async () => {
         comments: 2,
         openRequests: 0,
         deliverables: [],
-        schedule: null,
+        schedule: { status: "NOT_CALCULATED", runId: null, calendar: null },
       },
       "facts",
       arg,
@@ -628,7 +639,7 @@ test("inbox read and dismiss keep the badge and loaded pages in sync without sta
     readAt: null,
     dismissedAt: null,
     createdAt: "2026-11-07T12:00:00Z",
-    destination: { kind: "TASK", projectId: "project", id: "task" },
+    destination: { kind: "TASK" as const, projectId: "project", id: "task" },
   };
   let state = reducer(undefined, loadNotifications.pending("load", undefined));
   state = reducer(
@@ -706,7 +717,7 @@ test("notification destinations use canonical task IDs, project deletion targets
     dismissedAt: null,
     createdAt: "2026-11-07",
     destination: {
-      kind: "TASK",
+      kind: "TASK" as const,
       projectId: "canonical-project",
       id: "canonical-task",
     },

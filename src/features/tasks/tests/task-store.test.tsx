@@ -291,6 +291,9 @@ test("schedule pagination preserves dependencies and rejects pages from a change
   const s = configureStore({ reducer: schedule });
   const first = {
     runId: "run-one",
+    status: "READY" as const,
+    calendar: null,
+    titleSource: "CURRENT" as const,
     algorithmVersion: "1",
     items: [],
     dependencies: [

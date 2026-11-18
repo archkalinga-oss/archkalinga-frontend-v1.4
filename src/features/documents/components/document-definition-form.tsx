@@ -3,6 +3,7 @@ import {
   defineTaskDocument,
   reviseDocumentDefinition,
 } from "@/features/documents/thunks/document-thunks";
+import { useRetryKey } from "@/shared/lib/use-retry-key";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -27,6 +28,7 @@ export function DocumentDefinitionForm({
   kind?: InputDocumentKind;
   onSaved: () => void;
 }) {
+  const retryKey = useRetryKey();
   const dispatch = useAppDispatch();
   const state = useAppSelector((s) => s.documents);
   return (
@@ -59,6 +61,14 @@ export function DocumentDefinitionForm({
                 body: {
                   name,
                   description,
+                  idempotencyKey: retryKey({
+                    projectId,
+                    taskId,
+                    name,
+                    description,
+                    checklistItemId,
+                    kind: kind ?? form.get("kind"),
+                  }),
                   kind: checklistItemId
                     ? "DELIVERABLE"
                     : (kind ??
@@ -75,6 +85,12 @@ export function DocumentDefinitionForm({
         }
       }}
     >
+      {!selected && (
+        <p className="text-sm text-slate-600">
+          Define the expected document here. You can upload a file after saving
+          this requirement.
+        </p>
+      )}
       <label className="grid gap-2 text-xs">
         Name
         <Input
@@ -118,7 +134,7 @@ export function DocumentDefinitionForm({
           ? "Save changes"
           : checklistItemId
             ? "Save output requirement"
-            : "Save input"}
+            : "Save document requirement"}
       </Button>
     </form>
   );

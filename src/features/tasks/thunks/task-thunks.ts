@@ -98,12 +98,16 @@ export const loadChecklistBoard = createAppThunk(
 export const loadTaskChoices = createAppThunk(
   "tasks/loadTaskChoices",
   async (
-    { projectId, offset = 0 }: { projectId: string; offset?: number },
+    {
+      projectId,
+      offset = 0,
+      search = "",
+    }: { projectId: string; offset?: number; search?: string },
     { extra, signal },
   ) =>
     apiData(
       await extra.client.GET("/projects/{projectId}/tasks", {
-        params: { path: { projectId }, query: { offset, limit: 100 } },
+        params: { path: { projectId }, query: { offset, limit: 100, search } },
         signal,
       }),
     ),

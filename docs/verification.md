@@ -1,5 +1,11 @@
 # Actual coverage and verification
 
+Current follow-up: [workflow verification and refinement](qa/workflow-verification-2026-11-16/verification.md). This records 125 frontend tests, the observed review cycle, API checks, fixes and the browser permission boundary.
+
+Latest workflow update: [16 November 2026 verification](qa/workflow-simplification-2026-11-16/verification.md). This records the current contract changes, 115-test suite and disposable-backend browser check. The dated baseline below is historical and its gap list is not the current implementation inventory.
+
+## Historical baseline
+
 28 October 2026. **Incomplete implementation; not release-ready.** A passing build does not establish complete product behavior.
 
 ## Implemented code

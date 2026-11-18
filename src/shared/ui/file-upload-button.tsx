@@ -9,11 +9,13 @@ export function FileUploadButton({
   label,
   name,
   disabled,
+  busy = false,
   onFile,
 }: {
   label: string;
   name: string;
   disabled?: boolean;
+  busy?: boolean;
   onFile: (file: File) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -21,18 +23,19 @@ export function FileUploadButton({
     <>
       <Button
         type="button"
-        disabled={disabled}
+        disabled={disabled || busy}
+        aria-busy={busy}
         aria-label={`${label} for ${name}`}
         onClick={() => input.current?.click()}
       >
         <Upload size={14} />
-        {disabled ? "Uploading…" : label}
+        {busy ? "Uploading…" : label}
       </Button>
       <Input
         ref={input}
         className="hidden"
         type="file"
-        disabled={disabled}
+        disabled={disabled || busy}
         tabIndex={-1}
         aria-hidden="true"
         onChange={(event) => {

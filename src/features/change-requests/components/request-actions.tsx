@@ -29,8 +29,8 @@ export function RequestActions({
   const members = useAppSelector((s) => s.projects.members);
   const [action, setAction] = useState<Command["action"]>("REVIEW");
   const [decision, setDecision] = useState<
-    "APPROVED" | "REJECTED" | "RETURNED_FOR_REVISION" | "CANCELLED"
-  >("APPROVED");
+    "APPROVED" | "REJECTED" | "RETURNED_FOR_REVISION" | "CANCELLED" | ""
+  >("");
   const [reason, setReason] = useState("");
   const [proposal, setProposal] = useState(request.proposedChanges);
   const [reviewer, setReviewer] = useState("");
@@ -87,10 +87,11 @@ export function RequestActions({
             body = { ...common, action: selected, reviewerUserId: reviewer };
             break;
           case "REVIEW":
-            if (decision === "CANCELLED") return;
+            if (!decision || decision === "CANCELLED") return;
             body = { ...common, action: selected, decision };
             break;
           case "RESOLVE":
+            if (!decision) return;
             body = { ...common, action: selected, decision };
             break;
           case "SUBMIT_REVISION":
@@ -140,17 +141,20 @@ export function RequestActions({
             onValueChange={(next) => setDecision(next as typeof decision)}
             aria-label="Decision"
             options={[
-              "APPROVED",
-              "REJECTED",
-              "RETURNED_FOR_REVISION",
-              ...(selected === "RESOLVE" ? ["CANCELLED"] : []),
-            ].map((value) => ({
-              value: value,
-              label:
-                requestDecisionLabels[
-                  value as keyof typeof requestDecisionLabels
-                ],
-            }))}
+              { value: "", label: "Choose a decision", disabled: true },
+              ...[
+                "APPROVED",
+                "REJECTED",
+                "RETURNED_FOR_REVISION",
+                ...(selected === "RESOLVE" ? ["CANCELLED"] : []),
+              ].map((value) => ({
+                value: value,
+                label:
+                  requestDecisionLabels[
+                    value as keyof typeof requestDecisionLabels
+                  ],
+              })),
+            ]}
           />
         </label>
       )}
@@ -195,6 +199,7 @@ export function RequestActions({
         disabled={
           state.saving ||
           !reason.trim() ||
+          ((selected === "REVIEW" || selected === "RESOLVE") && !decision) ||
           (selected === "ASSIGN_REVIEWER" && !reviewer)
         }
       >

@@ -1,4 +1,5 @@
 "use client";
+import { useRetryKey } from "@/shared/lib/use-retry-key";
 import { userMessage } from "@/shared/lib/user-message";
 import { DocumentKind, type InputDocumentKind } from "../enums/document-kind";
 
@@ -50,6 +51,7 @@ function TaskDocumentsSession({
   heading,
   description,
 }: TaskDocumentsProps) {
+  const retryKey = useRetryKey();
   const dispatch = useAppDispatch();
   const state = useAppSelector((s) => s.documents);
   const refreshKey = useAppSelector(selectTaskDocumentsRefreshKey);
@@ -151,7 +153,9 @@ function TaskDocumentsSession({
           <h3 className="text-sm font-semibold">
             {checklistItemId
               ? "No expected outputs defined"
-              : "No input documents provided"}
+              : kind === DocumentKind.Reference
+                ? "No reference documents"
+                : "No input documents provided"}
           </h3>
           <p className="text-xs text-slate-500">
             {checklistItemId
@@ -231,7 +235,7 @@ function TaskDocumentsSession({
         onOpenChange={(open) => {
           if (!open) setReferencing(undefined);
         }}
-        title="Reference an existing deliverable"
+        title="Use an existing output version"
       >
         {reference && (
           <DeliverableVersionPicker
@@ -242,6 +246,11 @@ function TaskDocumentsSession({
                   projectId,
                   id: reference.id,
                   sourceAttachmentId: source.sourceAttachmentId,
+                  idempotencyKey: retryKey({
+                    target: reference.id,
+                    revision: reference.revision,
+                    source: source.sourceAttachmentId,
+                  }),
                   expectedRevision: reference.revision,
                 }),
               )

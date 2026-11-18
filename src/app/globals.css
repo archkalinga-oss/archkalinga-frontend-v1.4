@@ -849,7 +849,7 @@
   font-size: 13px;
   white-space: nowrap;
 }
-.section-navigation button[aria-pressed="true"] {
+.section-navigation button[aria-current="page"] {
   color: #38634e;
   border-bottom-color: #52774a;
   font-weight: 600;
@@ -2503,4 +2503,22 @@ p.error,
   .gantt-task-name {
     font-size: 11px;
   }
+}
+
+.task-edit-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0 0 1rem;
+  margin: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--border);
+}
+.task-edit-sections button {
+  min-height: 2.75rem;
+}
+.task-edit-sections button[aria-current="page"] {
+  color: var(--navy);
+  background: #e8f0e7;
+  font-weight: 600;
 }

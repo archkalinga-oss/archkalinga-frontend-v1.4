@@ -1,3 +1,4 @@
+import { DocumentUploadSession } from "@/features/documents/utils/document-upload-session";
 import access from "@/features/access/slices/access-slice";
 import requests from "@/features/change-requests/slices/request-slice";
 import collaboration from "@/features/collaboration/slices/collaboration-slice";
@@ -12,13 +13,19 @@ import assignments from "@/features/tasks/slices/assignment-slice";
 import detailFacts from "@/features/tasks/slices/task-detail-summary-slice";
 import tasks from "@/features/tasks/slices/task-slice";
 import { createTransport } from "@/shared/api/client";
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, type Middleware } from "@reduxjs/toolkit";
 import { clearUserData, sessionExpired } from "./events";
 import { scopeGuard } from "./scopeGuard";
 export function makeStore() {
   const transport = createTransport(
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:7014",
   );
+  const documentUploads = new DocumentUploadSession();
+  const clearUploadFiles: Middleware = () => (next) => (action) => {
+    if (clearUserData.match(action) || sessionExpired.match(action))
+      documentUploads.clear();
+    return next(action);
+  };
   const store = configureStore({
     reducer: {
       assignments,
@@ -36,13 +43,23 @@ export function makeStore() {
       requests,
     },
     middleware: (getDefault) =>
-      getDefault({ thunk: { extraArgument: transport } }).prepend(scopeGuard),
+      getDefault({ thunk: { extraArgument: transport } })
+        .prepend(scopeGuard)
+        .concat(clearUploadFiles),
   });
   transport.setUnauthorizedHandler(() => {
     store.dispatch(clearUserData());
     store.dispatch(sessionExpired());
   });
-  return store;
+  let actor = store.getState().identity.profile?.id;
+  store.subscribe(() => {
+    const current = store.getState().identity.profile?.id;
+    if (!current || actor !== current) {
+      actor = current;
+      documentUploads.clear();
+    }
+  });
+  return Object.assign(store, { documentUploads });
 }
 export type AppStore = ReturnType<typeof makeStore>;
 export type RootState = ReturnType<AppStore["getState"]>;

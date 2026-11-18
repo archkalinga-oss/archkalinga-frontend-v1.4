@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import {
   canEditRichValue,
   taskDescriptionPayload,
@@ -7,6 +7,7 @@ import {
   richPlainText,
   type RichNode,
 } from "./rich-value";
+import { Button } from "@/shared/ui/button";
 const Editor = lazy(() => import("./rich-text-editor"));
 function renderNode(node: RichNode, key: number): ReactNode {
   const content = node.content?.map(renderNode);
@@ -53,14 +54,51 @@ export function RichContentField({
   label?: string;
   disabled?: boolean;
 }) {
+  const [converting, setConverting] = useState(false);
   if (!canEditRichValue(value)) {
     return (
       <div>
         <RichContent value={taskDescriptionPayload(value)} />
         <p className="muted text-[var(--muted)]">
-          This description contains formatting this editor cannot change. It
-          will be preserved when you save.
+          This description uses additional formatting. Keep it as-is, or
+          explicitly convert a copy to editable text.
         </p>
+        {!disabled &&
+          (converting ? (
+            <div className="grid gap-2 rounded border p-3">
+              <p>
+                Conversion removes formatting. The original stays unchanged
+                until you save this task.
+              </p>
+              <pre className="whitespace-pre-wrap">
+                {richPlainText(taskDescriptionPayload(value))}
+              </pre>
+              <Button
+                type="button"
+                onClick={() => {
+                  onChange(richPlainText(taskDescriptionPayload(value)));
+                  setConverting(false);
+                }}
+              >
+                Replace formatting with editable text
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setConverting(false)}
+              >
+                Keep original
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setConverting(true)}
+            >
+              Convert to editable text
+            </Button>
+          ))}
       </div>
     );
   }

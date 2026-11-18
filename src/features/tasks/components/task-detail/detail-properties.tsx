@@ -120,7 +120,9 @@ export function ScheduleProperties({
             ? "Loading…"
             : schedule.schedule === undefined
               ? "Unavailable"
-              : displayDate(schedule.schedule?.earlyStartDate),
+              : schedule.schedule?.status === "READY"
+                ? displayDate(schedule.schedule.earlyStartDate)
+                : "Not scheduled in this run",
         ],
         [
           "Planned finish",
@@ -128,7 +130,9 @@ export function ScheduleProperties({
             ? "Loading…"
             : schedule.schedule === undefined
               ? "Unavailable"
-              : displayDate(schedule.schedule?.earlyFinishDate),
+              : schedule.schedule?.status === "READY"
+                ? displayDate(schedule.schedule.earlyFinishDate)
+                : "Not scheduled in this run",
         ],
       ].map(([label, value]) => (
         <div key={label} className="flex justify-between gap-3">

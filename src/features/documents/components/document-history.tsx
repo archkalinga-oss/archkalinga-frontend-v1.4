@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { displayDateTime } from "@/shared/lib/display-format";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -19,8 +20,14 @@ export function DocumentHistory({
   const dispatch = useAppDispatch();
   const state = useAppSelector((s) => s.documents);
   const history = state.history;
+  useEffect(() => {
+    const request = dispatch(
+      loadDocumentHistory({ projectId, id: documentId }),
+    );
+    return () => request.abort();
+  }, [dispatch, projectId, documentId, state.version]);
   if (history?.document.id !== documentId)
-    return state.error ? (
+    return state.historyError ? (
       <div role="alert" className="grid justify-items-start gap-2 text-sm">
         <p>Could not load this file’s history.</p>
         <Button
@@ -37,11 +44,69 @@ export function DocumentHistory({
         Loading version history…
       </p>
     );
+  function pages(kind: "versions" | "revisions") {
+    const page =
+      kind === "versions" ? history!.versionsPage : history!.revisionsPage;
+    const count =
+      kind === "versions"
+        ? history!.versions.length
+        : history!.revisions.length;
+    function navigate(offset: number) {
+      void dispatch(
+        loadDocumentHistory({
+          projectId,
+          id: documentId,
+          versionsOffset:
+            kind === "versions" ? offset : history!.versionsPage.offset,
+          revisionsOffset:
+            kind === "revisions" ? offset : history!.revisionsPage.offset,
+        }),
+      );
+    }
+    return (
+      <nav
+        aria-label={`${kind === "versions" ? "File version" : "Definition revision"} pages`}
+        className="mb-4 flex flex-wrap items-center gap-2 text-xs"
+      >
+        <span className="mr-auto text-slate-500">
+          {count ? `${page.offset + 1}–${page.offset + count}` : "No records"}
+        </span>
+        <Button
+          variant="secondary"
+          disabled={state.historyLoading || page.offset === 0}
+          onClick={() => navigate(Math.max(0, page.offset - page.limit))}
+        >
+          Previous {kind}
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={state.historyLoading || page.nextOffset === null}
+          onClick={() => {
+            if (page.nextOffset !== null) navigate(page.nextOffset);
+          }}
+        >
+          More {kind}
+        </Button>
+      </nav>
+    );
+  }
   return (
-    <section className="grid gap-4">
+    <section className="grid gap-4" aria-busy={!!state.historyLoading}>
+      {state.historyLoading && (
+        <p role="status" className="text-sm text-slate-500">
+          Loading history page…
+        </p>
+      )}
+      {state.historyError && (
+        <p role="alert" className="text-sm text-rose-700">
+          This page could not load. Your current records are still shown; try
+          again.
+        </p>
+      )}
       <div className="grid gap-3 lg:grid-cols-2">
         <div>
           <h3 className="text-sm">File versions</h3>
+          {pages("versions")}
           {history.versions.map((version) => (
             <article
               key={version.id}
@@ -91,6 +156,7 @@ export function DocumentHistory({
         </div>
         <div>
           <h3 className="text-sm">Definition revisions</h3>
+          {pages("revisions")}
           {history.revisions.map((revision) => (
             <article
               className="mb-3 rounded-lg border border-slate-200 bg-white p-3"
@@ -106,41 +172,6 @@ export function DocumentHistory({
             </article>
           ))}
         </div>
-      </div>
-      <div className="flex gap-2">
-        <Button
-          variant="secondary"
-          disabled={history.offset === 0}
-          onClick={() =>
-            void dispatch(
-              loadDocumentHistory({
-                projectId,
-                id: history.document.id,
-                offset: Math.max(0, history.offset - history.limit),
-              }),
-            )
-          }
-        >
-          Previous history
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={
-            history.versions.length < history.limit &&
-            history.revisions.length < history.limit
-          }
-          onClick={() =>
-            void dispatch(
-              loadDocumentHistory({
-                projectId,
-                id: history.document.id,
-                offset: history.offset + history.limit,
-              }),
-            )
-          }
-        >
-          More history
-        </Button>
       </div>
     </section>
   );

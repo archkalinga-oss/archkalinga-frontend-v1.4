@@ -86,7 +86,7 @@ export function useTaskForm({
       (taskId && !snapshot)
     )
       return;
-    if (step < TaskFormStep.Review) {
+    if (!taskId && step < TaskFormStep.Review) {
       if (
         step === TaskFormStep.Checklists &&
         (branchFrom || snapshot?.branchFrom) &&

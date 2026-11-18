@@ -713,7 +713,7 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
           maskColor="#f6f9f5cc"
           className="hidden sm:block"
         />
-        <Controls showInteractive={false} />
+        <Controls showInteractive={false} showFitView={false} />
       </ReactFlow>
     </div>
   );

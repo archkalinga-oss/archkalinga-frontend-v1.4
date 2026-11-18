@@ -2,9 +2,7 @@
 import { successMessage, userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { taskHierarchy } from "../utils/task-hierarchy";
 import {
-  TaskPreview,
   interceptTaskLink,
   type PreviewTarget,
 } from "./task-detail/task-preview";
@@ -21,7 +19,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { selectVisibleTasks } from "../selectors/task-selectors";
 import { loadChecklistBoard, loadProjectTasks } from "../thunks/task-thunks";
@@ -38,10 +36,10 @@ const GanttWorkspace = dynamic(
   { ssr: false, loading: () => <p>Loading schedule…</p> },
 );
 const views = [
-  ["list", "List", List],
-  ["board", "Kanban", Columns3],
-  ["gantt", "Gantt", ChartNoAxesGantt],
-  ["mindmap", "Mindmap", Network],
+  ["list", "Task list", List],
+  ["board", "Checklist board", Columns3],
+  ["gantt", "Work schedule", ChartNoAxesGantt],
+  ["mindmap", "Task hierarchy", Network],
 ] as const;
 export function TaskWorkspace({ projectId }: { projectId: string }) {
   const params = useSearchParams();
@@ -65,7 +63,24 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
     next.set("view", view);
     return `/projects/${projectId}/tasks?${next.toString()}`;
   }
-  const [preview, setPreview] = useState<PreviewTarget | null>(null);
+  const router = useRouter();
+  function openWork(target: PreviewTarget) {
+    const origin = window.location.pathname + window.location.search;
+    sessionStorage.setItem(`work-scroll:${origin}`, String(window.scrollY));
+    const query = new URLSearchParams({ returnTo: origin });
+    if (target.section) query.set("section", target.section);
+    router.push(
+      `/projects/${projectId}/tasks/${target.taskId}${target.itemId ? `/checklists/${target.itemId}` : ""}?${query}`,
+    );
+  }
+  useEffect(() => {
+    const origin = window.location.pathname + window.location.search;
+    const saved = sessionStorage.getItem(`work-scroll:${origin}`);
+    if (saved && !state.tree.loading && tasks.length > 0) {
+      window.scrollTo(0, Number(saved));
+      sessionStorage.removeItem(`work-scroll:${origin}`);
+    }
+  }, [state.tree.loading, tasks.length]);
   const [creating, setCreating] = useState(false);
   useEffect(() => {
     const request = dispatch(loadProjectTasks({ projectId }));
@@ -91,7 +106,7 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
       className="task-workspace"
       onClickCapture={(event) => {
         if (!(event.target as Element).closest("[data-work-preview]"))
-          interceptTaskLink(event, projectId, setPreview);
+          interceptTaskLink(event, projectId, openWork);
       }}
     >
       <div className="page-heading flex justify-between items-center [gap:18px] [margin-bottom:26px] [&_p]:[margin-bottom:0] [@media(max-width:760px)]:[align-items:flex-start]">
@@ -128,7 +143,7 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
       </div>
       {view !== "board" && view !== "gantt" && (
         <div className="toolbar flex justify-between items-center [gap:16px] [margin-bottom:20px] flex-wrap [&_input]:[width:250px] [@media(max-width:760px)]:[&_input]:w-full">
-          {view !== "gantt" && (
+          {view === "list" && (
             <label className="workspace-search">
               <Search size={16} aria-hidden="true" />
               <span className="sr-only absolute [width:1px] [height:1px] [padding:0] [margin:-1px] overflow-hidden [clip:rect(0,_0,_0,_0)] [white-space:nowrap] border-0">
@@ -157,7 +172,7 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
                 ? ""
                 : state.tree.error
                   ? ""
-                  : `${visible.length} loaded tasks`}
+                  : `${visible.length} ${visible.length === 1 ? "task" : "tasks"} shown`}
           </span>
         </div>
       )}
@@ -183,7 +198,7 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
       {view === "gantt" ? (
         <GanttWorkspace projectId={projectId} />
       ) : view === "board" ? (
-        <ChecklistBoard onOpenWork={setPreview} projectId={projectId} />
+        <ChecklistBoard onOpenWork={openWork} projectId={projectId} />
       ) : (
         <>
           {state.tree.error && (
@@ -225,22 +240,6 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
             </div>
           )}
         </>
-      )}
-      {preview && (
-        <TaskPreview
-          projectId={projectId}
-          target={preview}
-          taskIds={taskHierarchy(visible, new Set()).map((row) => row.task.id)}
-          onChange={setPreview}
-          onClose={() => {
-            const url = new URL(window.location.href);
-            if (url.searchParams.has("section")) {
-              url.searchParams.delete("section");
-              window.history.replaceState(null, "", url);
-            }
-            setPreview(null);
-          }}
-        />
       )}
       {creating && (
         <TaskCreateDialog

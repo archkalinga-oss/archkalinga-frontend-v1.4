@@ -84,7 +84,11 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
   if (pathname === "/reauth") return <>{children}</>;
   const invitationPage =
     pathname === "/invitations" || pathname.startsWith("/invite/");
-  if (!projects.workspaceId && !invitationPage && pathname !== "/notifications")
+  if (
+    !projects.workspaceId &&
+    !invitationPage &&
+    !pathname.startsWith("/notifications")
+  )
     return (
       <WorkspaceGate
         openingProject={openingProject}
@@ -131,7 +135,10 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
             "/people": "People",
             "/invitations": "Invitations",
           } as Record<string, string>
-        )[pathname] ?? "Account");
+        )[pathname] ??
+        (pathname.startsWith("/notifications/assignments/")
+          ? "Assignment offer"
+          : "Account"));
   const active = (href: string) =>
     pathname === href ||
     (href.endsWith("/tasks") && pathname.startsWith(`${href}/`));

@@ -49,8 +49,16 @@ function ParentWindow({
     const request = dispatch(loadTask({ projectId, taskId }));
     return () => request.abort();
   }, [dispatch, projectId, taskId]);
-  const start = parent?.manualStartDate ?? summary?.schedule?.earlyStartDate;
-  const finish = parent?.manualFinishDate ?? summary?.schedule?.earlyFinishDate;
+  const start =
+    parent?.manualStartDate ??
+    (summary?.schedule?.status === "READY"
+      ? summary.schedule.earlyStartDate
+      : undefined);
+  const finish =
+    parent?.manualFinishDate ??
+    (summary?.schedule?.status === "READY"
+      ? summary.schedule.earlyFinishDate
+      : undefined);
   return (
     <>
       <Link href={`/projects/${projectId}/tasks/${taskId}`}>

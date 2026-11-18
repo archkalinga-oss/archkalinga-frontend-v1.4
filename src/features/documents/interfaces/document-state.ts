@@ -10,6 +10,8 @@ export type DocumentState = {
   history?: components["schemas"]["DocumentsController_history"];
   requestId?: string;
   historyRequest?: string;
+  historyLoading?: boolean;
+  historyError?: string;
   savingRequest?: string;
   loading: boolean;
   saving: boolean;

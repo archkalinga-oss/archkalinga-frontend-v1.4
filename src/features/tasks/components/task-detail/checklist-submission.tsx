@@ -11,8 +11,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/shared/ui/collapsible";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { RootState } from "@/store/store";
 export function ChecklistSubmission({
   submission,
@@ -28,11 +30,23 @@ export function ChecklistSubmission({
   actorName: (userId: string | null, fallback: string) => string;
 }) {
   const dispatch = useAppDispatch();
+  const loadingMore = useAppSelector(
+    (s) =>
+      s.tasks.submissionTarget === submission.id && !!s.tasks.submissionRequest,
+  );
+  const continuationError = useAppSelector((s) =>
+    s.tasks.submissionTarget === submission.id
+      ? s.tasks.submissionError
+      : undefined,
+  );
+  const selected = useSearchParams().get("submission") === submission.id;
+  const [open, setOpen] = useState(
+    selected || (index === 0 && (!compact || submission.outcome === "PENDING")),
+  );
   return (
     <Collapsible
-      defaultOpen={
-        index === 0 && (!compact || submission.outcome === "PENDING")
-      }
+      open={open}
+      onOpenChange={setOpen}
       className="rounded-xl border border-slate-200 bg-white"
     >
       <CollapsibleTrigger className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 rounded-xl p-4 text-left text-sm font-semibold hover:bg-slate-50">
@@ -40,7 +54,9 @@ export function ChecklistSubmission({
         {index === 0 && submission.outcome === "PENDING"
           ? " · Current submission"
           : ""}
-        <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium">
+        <span
+          className={`rounded-full px-2 py-1 text-xs font-medium ${submission.outcome === "ACCEPTED" ? "bg-emerald-50 text-emerald-800" : submission.outcome === "REJECTED" ? "bg-amber-50 text-amber-900" : "bg-slate-100 text-slate-700"}`}
+        >
           {submissionOutcome(submission.outcome)}
         </span>
       </CollapsibleTrigger>
@@ -139,10 +155,17 @@ export function ChecklistSubmission({
               </small>
             </div>
           ))}
+          {continuationError && (
+            <p role="alert" className="text-sm text-rose-700">
+              More records could not load. Your current history is still shown;
+              try again.
+            </p>
+          )}
           <div className="flex gap-2">
-            {submission.evidence.length >= 100 && (
+            {submission.evidencePage.nextOffset !== null && (
               <Button
                 variant="ghost"
+                disabled={loadingMore}
                 onClick={() =>
                   void dispatch(
                     loadSubmissionDetails({
@@ -150,7 +173,7 @@ export function ChecklistSubmission({
                       itemId: item.id,
                       submissionId: submission.id,
                       kind: "evidence",
-                      offset: submission.evidence.length,
+                      offset: submission.evidencePage.nextOffset ?? 0,
                     }),
                   )
                 }
@@ -158,9 +181,10 @@ export function ChecklistSubmission({
                 More evidence
               </Button>
             )}
-            {submission.notes.length >= 100 && (
+            {submission.notesPage.nextOffset !== null && (
               <Button
                 variant="ghost"
+                disabled={loadingMore}
                 onClick={() =>
                   void dispatch(
                     loadSubmissionDetails({
@@ -168,7 +192,7 @@ export function ChecklistSubmission({
                       itemId: item.id,
                       submissionId: submission.id,
                       kind: "notes",
-                      offset: submission.notes.length,
+                      offset: submission.notesPage.nextOffset ?? 0,
                     }),
                   )
                 }

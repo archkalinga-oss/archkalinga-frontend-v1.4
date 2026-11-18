@@ -33,7 +33,7 @@ export function NotificationRow({
     (s) => !!s.collaboration.notificationMutations?.[item.id],
   );
   const assignmentRequest = item.kind === "TASK_ASSIGNMENT_REQUESTED";
-  const target = assignmentRequest ? null : notificationTarget(item);
+  const target = notificationTarget(item);
   const title = notificationTitle(item);
   const Icon = /INVIT/.test(item.kind)
     ? Mail
@@ -83,12 +83,15 @@ export function NotificationRow({
           )}
         </h2>
         {item.body && <p>{item.body}</p>}
-        {assignmentRequest && item.projectId && item.taskId && (
-          <NotificationAssignment
-            projectId={item.projectId}
-            taskId={item.taskId}
-          />
-        )}
+        {assignmentRequest &&
+          item.destination.kind !== "ASSIGNMENT_OFFER" &&
+          item.projectId &&
+          item.taskId && (
+            <NotificationAssignment
+              projectId={item.projectId}
+              taskId={item.taskId}
+            />
+          )}
         {!compact && (
           <div className="inbox-row-footer">
             {target && (

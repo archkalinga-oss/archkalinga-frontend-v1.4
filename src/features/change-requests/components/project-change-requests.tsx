@@ -5,6 +5,8 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TaskSelect } from "@/features/tasks/components/dependencies/dependency-fields";
+import { useChangeRequestForm } from "../hooks/use-change-request-form";
+import { ChangeRequestForm } from "./change-request-form";
 import { loadChangeRequests } from "../thunks/request-thunks";
 export function ProjectChangeRequests({ projectId }: { projectId: string }) {
   const [taskId, setTaskId] = useState("");
@@ -33,12 +35,7 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
           label="Task to change"
         />
         {taskId && (
-          <Link
-            className="text-sm font-medium text-emerald-800 underline"
-            href={`/projects/${projectId}/tasks/${taskId}?section=change-requests`}
-          >
-            Propose a change for this task →
-          </Link>
+          <TaskProposal key={taskId} projectId={projectId} taskId={taskId} />
         )}
       </section>
       {state.error && (
@@ -60,7 +57,8 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
               {request.title}
             </Link>
             <span className="ml-3 text-sm">
-              {request.status.replaceAll("_", " ")}
+              {request.status.charAt(0) +
+                request.status.slice(1).toLowerCase().replaceAll("_", " ")}
             </span>
             <Link
               className="ml-3 text-sm"
@@ -90,5 +88,24 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
         </Button>
       )}
     </section>
+  );
+}
+
+function TaskProposal({
+  projectId,
+  taskId,
+}: {
+  projectId: string;
+  taskId: string;
+}) {
+  const draft = useChangeRequestForm(projectId, taskId);
+  return (
+    <div className="grid gap-3">
+      <Button onClick={draft.toggleForm}>
+        {draft.isFormOpen ? "Close proposal draft" : "Propose a change"}
+      </Button>
+      {draft.isFormOpen && <ChangeRequestForm draft={draft} />}
+      {draft.inputError && <p role="alert">{draft.inputError}</p>}
+    </div>
   );
 }

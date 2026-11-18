@@ -18,7 +18,7 @@ export function SectionTabs({
           variant="unstyled"
           key={item}
           type="button"
-          aria-pressed={value === item}
+          aria-current={value === item ? "page" : undefined}
           onClick={() => onChange(item)}
         >
           {item}

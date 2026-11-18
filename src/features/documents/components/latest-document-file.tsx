@@ -27,11 +27,12 @@ export function LatestDocumentFile({
     (s) => s.documents.currentVersionsByDocumentId[documentId],
   );
   useEffect(() => {
+    if (file !== undefined) return;
     const request = dispatch(
       loadCurrentDocumentVersion({ projectId, id: documentId }),
     );
     return () => request.abort();
-  }, [dispatch, projectId, documentId, version]);
+  }, [dispatch, projectId, documentId, version, file]);
   const {
     isOpen,
     onOpenChange,
