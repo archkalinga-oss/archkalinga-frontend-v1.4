@@ -55,7 +55,7 @@ export function ScheduleHistory({ projectId }: { projectId: string }) {
                 <TableRow key={run.id}>
                   <TableCell>
                     <a
-                      href={`/projects/${projectId}/tasks?view=gantt&runId=${run.id}`}
+                      href={`/projects/${projectId}?runId=${run.id}#timeline`}
                       className="text-blue-600"
                     >
                       {run.id.slice(0, 8)}…

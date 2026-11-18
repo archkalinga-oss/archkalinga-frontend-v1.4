@@ -9,14 +9,7 @@ import {
 
 import { Feedback } from "@/shared/components/feedback";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-  ChartNoAxesGantt,
-  Columns3,
-  List,
-  Network,
-  Plus,
-  Search,
-} from "lucide-react";
+import { Columns3, List, Network, Plus, Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -31,15 +24,10 @@ const TaskMindmap = dynamic(() => import("./task-mindmap"), {
   ssr: false,
   loading: () => <p>Loading mindmap…</p>,
 });
-const GanttWorkspace = dynamic(
-  () => import("@/features/scheduling/components/gantt-workspace"),
-  { ssr: false, loading: () => <p>Loading schedule…</p> },
-);
 const views = [
-  ["list", "Task list", List],
-  ["board", "Checklist board", Columns3],
-  ["gantt", "Work schedule", ChartNoAxesGantt],
-  ["mindmap", "Task hierarchy", Network],
+  ["list", "List", List],
+  ["board", "Kanban", Columns3],
+  ["mindmap", "Mindmap", Network],
 ] as const;
 export function TaskWorkspace({ projectId }: { projectId: string }) {
   const params = useSearchParams();
@@ -64,6 +52,13 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
     return `/projects/${projectId}/tasks?${next.toString()}`;
   }
   const router = useRouter();
+  useEffect(() => {
+    if (view === "gantt") {
+      const next = new URLSearchParams(params.toString());
+      next.delete("view");
+      router.replace(`/projects/${projectId}?${next.toString()}#timeline`);
+    }
+  }, [params, projectId, router, view]);
   function openWork(target: PreviewTarget) {
     const origin = window.location.pathname + window.location.search;
     sessionStorage.setItem(`work-scroll:${origin}`, String(window.scrollY));
@@ -111,7 +106,7 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
     >
       <div className="page-heading flex justify-between items-center [gap:18px] [margin-bottom:26px] [&_p]:[margin-bottom:0] [@media(max-width:760px)]:[align-items:flex-start]">
         <div>
-          <h1>Tasks</h1>
+          <h1>Information</h1>
           <p className="muted [color:var(--muted)]">
             Plan, organize, and follow your team’s work.
           </p>
@@ -128,7 +123,7 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
       <div
         className="workspace-viewbar"
         role="navigation"
-        aria-label="Task views"
+        aria-label="Information views"
       >
         {views.map(([key, label, Icon]) => (
           <Link
@@ -195,9 +190,7 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
           {successMessage(state.notice)}
         </p>
       )}
-      {view === "gantt" ? (
-        <GanttWorkspace projectId={projectId} />
-      ) : view === "board" ? (
+      {view === "board" ? (
         <ChecklistBoard onOpenWork={openWork} projectId={projectId} />
       ) : (
         <>

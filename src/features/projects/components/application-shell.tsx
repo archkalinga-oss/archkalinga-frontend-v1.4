@@ -110,7 +110,7 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
       ? pathname.includes("/tasks/")
         ? "Task details"
         : pathname.endsWith("/tasks")
-          ? "Tasks"
+          ? "Information"
           : pathname.endsWith("/documents")
             ? "Documents"
             : pathname.includes("/change-requests/")
@@ -123,7 +123,7 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
                     ? "Activity"
                     : pathname.endsWith("/settings")
                       ? "Settings"
-                      : "Overview"
+                      : "Dashboard"
       : ((
           {
             "/": "Projects",

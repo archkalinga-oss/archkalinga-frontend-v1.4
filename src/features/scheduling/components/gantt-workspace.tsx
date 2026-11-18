@@ -1,6 +1,13 @@
 "use client";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverTitle,
+} from "@/shared/ui/popover";
+import styles from "./gantt-workspace.module.css";
 import { SelectField } from "@/shared/ui/select-field";
 
 import {
@@ -13,8 +20,8 @@ import {
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  CalendarDays,
-  ChartNoAxesGantt,
+  SlidersHorizontal,
+  Settings2,
   RefreshCw,
   ChevronRight,
   ChevronDown,
@@ -67,7 +74,6 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
 
   const [highlightCritical, setHighlightCritical] = useState(true);
   const [showDates, setShowDates] = useState(false);
-  const [detailId, setDetailId] = useState("");
   const params = useSearchParams();
   const runId = params.get("runId") ?? undefined;
   const [selected, setSelected] = useState<{
@@ -110,7 +116,6 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
     () => toGanttLinks(visibleItems, state.projection?.dependencies ?? []),
     [visibleItems, state.projection?.dependencies],
   );
-  const criticalCount = items.filter((item) => item.critical).length;
   const dateFormat = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
@@ -154,7 +159,6 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
   const fitCellWidth = Math.max(1, (chartWidth - 2) / bounds.days);
   function focusTask(id: string) {
     setFocusedId(id);
-    setDetailId(id);
     const item = items.find((entry) => entry.id === id);
     if (item) setNavigationDate(parseLocalDate(item.earlyStart));
   }
@@ -164,7 +168,7 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
     if (item && taskId) setSelected({ kind: item.kind, id: item.id, taskId });
   }
   return (
-    <>
+    <div className={styles.workspace}>
       {state.error && (
         <p
           role="alert"
@@ -176,171 +180,185 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
           )}
         </p>
       )}
-      <section className="gantt-toolbar" aria-label="Timeline controls">
-        <div className="gantt-heading">
-          <span className="gantt-heading-icon">
-            <ChartNoAxesGantt size={20} aria-hidden="true" />
-          </span>
-          <div>
-            <h2>Project timeline</h2>
-            {state.projection?.calendar && (
-              <p className="text-xs text-slate-600">
-                Working-day dates · {state.projection.calendar.timezone}
-                {runId ? " · Historical timing with current work titles" : ""}
-              </p>
-            )}
-            <p>
-              {items.length} scheduled {items.length === 1 ? "item" : "items"} ·{" "}
-              {links.length}{" "}
-              {links.length === 1 ? "dependency" : "dependencies"}
-            </p>
-          </div>
+      <section className={styles.toolbar} aria-label="Timeline controls">
+        <div className={styles.heading}>
+          <h2>Project timeline</h2>
+          <p>
+            {start && finish
+              ? `${dateFormat.format(parseLocalDate(start))} – ${dateFormat.format(parseLocalDate(finish))}`
+              : "Scheduled work"}
+            {runId ? " · Historical schedule" : ""}
+          </p>
         </div>
-        <div className="gantt-controls">
-          <label className="timeline-scale">
-            View
-            <SelectField
-              aria-label="Timeline scale"
-              value={scale}
-              onValueChange={setScale}
-              options={[
-                { value: "fit", label: "Fit schedule" },
-                { value: "day", label: "Days" },
-                { value: "week", label: "Weeks" },
-                { value: "month", label: "Months" },
-              ]}
-            />
-          </label>
+        <div className={styles.controls}>
           <Button
-            type="button"
-            variant="secondary"
-            aria-pressed={highlightCritical}
-            onClick={() => setHighlightCritical(!highlightCritical)}
+            variant="ghost"
+            onClick={() => {
+              setScale("day");
+              setNavigationDate(new Date());
+            }}
           >
-            <span className="gantt-critical-symbol" aria-hidden="true">
-              ◆
-            </span>{" "}
-            Critical path
+            Today
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            aria-pressed={showDates}
-            onClick={() => setShowDates(!showDates)}
-          >
-            <CalendarDays size={15} aria-hidden="true" />{" "}
-            {showDates ? "Hide dates" : "Show dates"}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={state.loading}
-            onClick={() => void dispatch(loadSchedule({ projectId, runId }))}
-          >
-            <RefreshCw
-              size={14}
-              aria-hidden="true"
-              className={state.loading ? "animate-spin" : undefined}
-            />
-            {state.loading ? "Refreshing…" : "Refresh"}
-          </Button>
+          <SelectField
+            aria-label="Timeline scale"
+            value={scale}
+            onValueChange={setScale}
+            options={[
+              { value: "fit", label: "Fit schedule" },
+              { value: "day", label: "Days" },
+              { value: "week", label: "Weeks" },
+              { value: "month", label: "Months" },
+            ]}
+          />
+          <Popover>
+            <PopoverTrigger
+              aria-label={query.trim() ? "Filters · 1" : "Filters"}
+              render={<Button variant="secondary" />}
+            >
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              <span className={styles.filtersLabel}>
+                Filters{query.trim() ? " · 1" : ""}
+              </span>
+            </PopoverTrigger>
+            <PopoverContent align="end" className={styles.panel}>
+              <PopoverTitle className={styles.panelTitle}>
+                Filter timeline
+              </PopoverTitle>
+              <label className={styles.field}>
+                Search scheduled work
+                <input
+                  type="search"
+                  placeholder="Search tasks and checklists…"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+              <p role="status">
+                {visibleItems.length} of {items.length} scheduled items shown
+              </p>
+              <Button
+                variant="ghost"
+                disabled={!query}
+                onClick={() => setQuery("")}
+              >
+                Clear filters
+              </Button>
+            </PopoverContent>
+          </Popover>
+          <Popover>
+            <PopoverTrigger
+              aria-label="Timeline settings"
+              render={<Button variant="secondary" />}
+            >
+              <Settings2 size={15} aria-hidden="true" />
+              <span className={styles.settingsLabel}>Settings</span>
+            </PopoverTrigger>
+            <PopoverContent align="end" className={styles.panel}>
+              <PopoverTitle className={styles.panelTitle}>
+                Timeline settings
+              </PopoverTitle>
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={highlightCritical}
+                  onChange={(event) =>
+                    setHighlightCritical(event.target.checked)
+                  }
+                />
+                Highlight critical path
+              </label>
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={showDates}
+                  onChange={(event) => setShowDates(event.target.checked)}
+                />
+                Show work dates
+              </label>
+              <div className={styles.actions}>
+                <Button
+                  variant="secondary"
+                  onClick={() => setCollapsed(new Set())}
+                >
+                  Expand all
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setCollapsed(new Set(items.map((item) => item.id)))
+                  }
+                >
+                  Collapse all
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={!start}
+                  onClick={() => {
+                    if (start) {
+                      setNavigationDate(parseLocalDate(start));
+                    }
+                  }}
+                >
+                  Jump to start
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={state.loading}
+                  onClick={() =>
+                    void dispatch(loadSchedule({ projectId, runId }))
+                  }
+                >
+                  <RefreshCw size={14} aria-hidden="true" />
+                  {state.loading ? "Refreshing…" : "Refresh"}
+                </Button>
+              </div>
+              <p>
+                Working-day dates
+                {state.projection?.calendar
+                  ? ` · ${state.projection.calendar.timezone}`
+                  : ""}
+              </p>
+              <p>
+                Select a work name or double-click a bar for schedule details.
+                Drag the calendar to pan.
+              </p>
+              <div className={styles.legend}>
+                <span>
+                  <span className="gantt-critical-symbol">◆</span> Critical work
+                </span>
+                <span>
+                  <span className="gantt-standard-symbol">▬</span> Other work
+                </span>
+                <span>↳ Dependency</span>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </section>
-      <div className="gantt-search-row">
-        <input
-          type="search"
-          aria-label="Search scheduled work"
-          placeholder="Search tasks and checklists…"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        {query && (
+      {query.trim() && (
+        <div className={styles.filterStatus}>
           <span role="status">
-            {visibleItems.length} of {items.length} items
+            Search: “{query}” · {visibleItems.length} items shown
           </span>
-        )}
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={!start}
-          onClick={() =>
-            start &&
-            api.current?.exec("scroll-chart", { date: parseLocalDate(start) })
-          }
-        >
-          Jump to start
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            setScale("day");
-            setNavigationDate(new Date());
-          }}
-        >
-          Today
-        </Button>
-      </div>
-      <div className="gantt-tree-controls">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setCollapsed(new Set())}
-        >
-          Expand all
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setCollapsed(new Set(items.map((item) => item.id)))}
-        >
-          Collapse all
-        </Button>
-        <span>Click a task name to find its bar</span>
-      </div>
-      {start && finish && (
-        <div className="gantt-context">
-          <span>
-            {dateFormat.format(parseLocalDate(start))} –{" "}
-            {dateFormat.format(parseLocalDate(finish))}
-          </span>
-          <span>
-            Drag the calendar to pan · Double-click a task for details
-          </span>
+          <Button variant="ghost" onClick={() => setQuery("")}>
+            Clear
+          </Button>
         </div>
       )}
-      {!!items.length && (
-        <aside className="gantt-guide" aria-label="Critical path guide">
-          <div className="gantt-legend">
-            <span>
-              <span className="gantt-critical-symbol" aria-hidden="true">
-                ◆
-              </span>{" "}
-              {criticalCount} critical {criticalCount === 1 ? "item" : "items"}
-              {state.projection?.hasMore ? " loaded" : ""}
-            </span>
-            <span>
-              <span className="gantt-standard-symbol" aria-hidden="true">
-                ▬
-              </span>{" "}
-              Non-critical work
-            </span>
-            <span>↳ Dependency</span>
-          </div>
-          <p>
-            <strong>Pro tip:</strong> Focus on critical work first: delays can
-            push the project finish. Open schedule details to see float,
-            constraints, and driving inputs.
-          </p>
-          {state.projection?.hasMore && (
-            <p>
-              Showing part of the schedule. Load more work to see additional
-              critical items and dependencies.
-            </p>
-          )}
-        </aside>
+      {state.projection?.hasMore && (
+        <p role="status" className={styles.partial}>
+          Partial schedule shown. Load more scheduled work below to see
+          additional items and dependencies.
+        </p>
       )}
       {state.loading && <p role="status">Loading schedule…</p>}
+      {!!items.length && !visibleItems.length && (
+        <p role="status" className={styles.noResults}>
+          No scheduled work matches “{query}”. Clear the search to see the full
+          schedule.
+        </p>
+      )}
       {!items.length && state.error ? null : !items.length && !state.loading ? (
         <div className="empty-state [border:1px_dashed_#dce2eb] [border-radius:10px] [background:#ffffff80] text-center [padding:65px_24px] [color:var(--muted)] [grid-column:1/-1] [&_svg]:[margin:auto] [&_svg]:[color:#8fa2bd] [&_h2]:[color:var(--ink)]">
           <h2>Your timeline is taking shape</h2>
@@ -348,7 +366,7 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
         </div>
       ) : (
         <div
-          className="gantt-split"
+          className={`gantt-split ${styles.canvas}`}
           data-highlight-critical={highlightCritical}
         >
           <div className="gantt-task-panel">
@@ -367,7 +385,9 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                   key={item.id}
                   className="gantt-task-row"
                   data-selected={focusedId === item.id}
-                  style={{ paddingLeft: 8 + Math.min(depth, 6) * 14 }}
+                  style={{
+                    paddingLeft: `calc(8px + ${Math.min(depth, 6)} * var(--gantt-indent, 14px))`,
+                  }}
                 >
                   {expandable ? (
                     <button
@@ -396,19 +416,30 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                   )}
                   <button
                     type="button"
-                    className="gantt-task-name"
-                    title={title}
-                    onClick={() => focusTask(item.id)}
+                    className={`gantt-task-name ${styles.workName}`}
+                    data-show-dates={showDates}
+                    title={
+                      showDates
+                        ? `${title} · ${dateFormat.format(parseLocalDate(item.earlyStart))} – ${dateFormat.format(parseLocalDate(item.earlyFinish))}`
+                        : title
+                    }
+                    onClick={() => {
+                      focusTask(item.id);
+                      inspect(item.id);
+                    }}
+                    onDoubleClick={() => inspect(item.id)}
                   >
-                    {item.critical && (
-                      <span
-                        className="gantt-critical-symbol"
-                        aria-label="Critical path"
-                      >
-                        ◆{" "}
-                      </span>
-                    )}
-                    {title}
+                    <span className={styles.rowTitle}>
+                      {item.critical && (
+                        <span
+                          className="gantt-critical-symbol"
+                          aria-label="Critical path"
+                        >
+                          ◆{" "}
+                        </span>
+                      )}
+                      {title}
+                    </span>
                     {showDates && (
                       <span className="gantt-row-dates">
                         {dateFormat.format(parseLocalDate(item.earlyStart))} –{" "}
@@ -423,7 +454,7 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
           <div
             ref={chartPanel}
             data-highlight-critical={highlightCritical}
-            className="gantt [height:550px] [border:1px_solid_var(--border)] [border-radius:10px] overflow-hidden bg-white [&_>_div]:h-full"
+            className={`gantt ${styles.chart}`}
             aria-label="Read-only project schedule"
             aria-busy={state.loading}
             onPointerDown={(event) => {
@@ -466,7 +497,6 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
               const located = locateTask(event.nativeEvent);
               if (located) {
                 setFocusedId(String(located.id));
-                setDetailId(String(located.id));
               }
             }}
             onDoubleClick={(event) => {
@@ -495,6 +525,9 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                           14 * 86400000,
                       )
                 }
+                markers={[
+                  { start: today, text: "Today", css: styles.todayMarker },
+                ]}
                 columns={false}
                 displayMode="chart"
                 onscrollchart={({ top }) => {
@@ -531,48 +564,23 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                           ? "week"
                           : "day",
                     step: 1,
-                    format: (date: Date) =>
-                      scale === "fit" && fitCellWidth < 28
-                        ? ""
-                        : date.toLocaleDateString("en-GB", {
-                            day: scale === "month" ? undefined : "numeric",
-                            month: "short",
-                          }),
+                    format: (date: Date) => {
+                      if (scale === "fit" && fitCellWidth < 28) return "";
+                      if (
+                        chartWidth < 360 &&
+                        (scale === "fit" || scale === "day")
+                      )
+                        return String(date.getDate());
+                      return date.toLocaleDateString("en-GB", {
+                        day: scale === "month" ? undefined : "numeric",
+                        month: "short",
+                      });
+                    },
                   },
                 ]}
               />
             </Willow>
           </div>
-        </div>
-      )}
-      {!!items.length && !visibleItems.length && (
-        <p role="status">
-          No scheduled work matches “{query}”. Clear the search to see the full
-          schedule.
-        </p>
-      )}
-      {!!items.length && (
-        <div className="gantt-details-control">
-          <SelectField
-            aria-label="Task to inspect"
-            value={items.some((item) => item.id === detailId) ? detailId : ""}
-            onValueChange={setDetailId}
-            options={[
-              { value: "", label: "Choose scheduled work…" },
-              ...tasks.map((task) => ({
-                value: String(task.id),
-                label: `${task.scheduleCritical ? "◆ Critical · " : ""}${task.text}`,
-              })),
-            ]}
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={!items.some((item) => item.id === detailId)}
-            onClick={() => inspect(detailId)}
-          >
-            View schedule details
-          </Button>
         </div>
       )}
       {state.projection?.hasMore && "nextOffset" in state.projection && (
@@ -593,6 +601,25 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
           Load more scheduled work
         </Button>
       )}
+      {!!items.length && (
+        <footer className={styles.footer}>
+          <span>
+            {items.length} scheduled {items.length === 1 ? "item" : "items"} ·{" "}
+            {state.projection?.dependencies.length ?? 0} dependencies
+            {state.projection?.hasMore ? " · Partial schedule" : ""}
+          </span>
+          <span className={styles.footerLegend}>
+            <span className="gantt-critical-symbol" aria-hidden="true">
+              ◆
+            </span>{" "}
+            Critical work
+            <span className="gantt-standard-symbol" aria-hidden="true">
+              ▬
+            </span>{" "}
+            Other work
+          </span>
+        </footer>
+      )}
       {selected && (
         <ScheduleInspector
           projectId={projectId}
@@ -601,6 +628,6 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
           onClose={() => setSelected(undefined)}
         />
       )}
-    </>
+    </div>
   );
 }

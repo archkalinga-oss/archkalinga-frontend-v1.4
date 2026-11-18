@@ -18,8 +18,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { loadWorkspaceProjects } from "../thunks/project-thunks";
 
 const sections = [
-  { suffix: "", label: "Overview", Icon: Info },
-  { suffix: "/tasks", label: "Tasks", Icon: ListTodo },
+  { suffix: "", label: "Dashboard", Icon: Info },
+  { suffix: "/tasks", label: "Information", Icon: ListTodo },
   { suffix: "/documents", label: "Documents", Icon: FileText },
   {
     suffix: "/change-requests",

@@ -129,6 +129,9 @@
 }
 
 /* Shared application shell */
+html {
+  scroll-padding-top: 76px;
+}
 .app-shell {
   min-height: 100dvh;
 }
@@ -269,6 +272,10 @@
   margin-left: 232px;
 }
 .app-shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(12px);
   height: 60px;
   padding: 0 30px;
   background: #ffffffed;
