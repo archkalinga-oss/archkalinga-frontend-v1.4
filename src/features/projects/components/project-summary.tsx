@@ -1,12 +1,27 @@
 "use client";
 import { userMessage } from "@/shared/lib/user-message";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { ChartNoAxesCombined, ListChecks } from "lucide-react";
+import {
+  ChartNoAxesCombined,
+  ListChecks,
+  CalendarDays,
+  GitBranch,
+} from "lucide-react";
+import { parseLocalDate } from "@/features/scheduling/utils/gantt-adapter";
+import styles from "./project-summary.module.css";
 import { useEffect } from "react";
 import { loadProjectSummary } from "../thunks/project-thunks";
 export function ProjectSummary({ projectId }: { projectId: string }) {
   const dispatch = useAppDispatch();
   const summary = useAppSelector((s) => s.projects.summary);
+  const schedule = useAppSelector((s) => s.scheduling);
+  const projection = schedule.projection;
+  const items = projection?.items ?? [];
+  const finish = items.reduce<string | undefined>(
+    (latest, item) =>
+      !latest || item.earlyFinish > latest ? item.earlyFinish : latest,
+    undefined,
+  );
   const error = useAppSelector((s) => s.projects.error);
   const taskVersion = useAppSelector((s) => s.tasks.version);
   useEffect(() => {
@@ -19,27 +34,24 @@ export function ProjectSummary({ projectId }: { projectId: string }) {
         {error
           ? userMessage(
               error,
-              "Your project overview couldn’t be loaded. Please try again.",
+              "Your project summary couldn’t be loaded. Please try again.",
             )
-          : "Loading project overview…"}
+          : "Loading project summary…"}
       </p>
     );
   const progress = summary.projectPercent;
   return (
-    <section
-      className="connected-summary grid grid-cols-2 gap-4.5 [@media(max-width:650px)]:grid-cols-[1fr] [@media(max-width:650px)]:gap-3"
-      aria-label="Project overview"
-    >
-      <article className="project-metric bg-white bg-none border border-solid border-(--border) rounded-[10px] pt-5.75 pr-6 pb-5.75 pl-6 min-w-0 [&_strong]:block [&_strong]:mt-4 [&_strong]:text-[30px] [&_strong]:font-[650] [&_strong]:tracking-[-1px] [&_strong]:text-[#233044] [&_p]:mt-2 [&_p]:text-[12px] [&_p]:text-(--muted) [&_.progress-track]:mt-3.5 [&_.progress-track]:h-1.25 [&_.progress-track_span]:bg-[#537f70] [&_.progress-track_span]:bg-none [@media(max-width:650px)]:p-4.5">
-        <div className="project-metric-heading flex items-center gap-2 text-(--muted) text-[12px]">
+    <section className={styles.cards} aria-label="Project summary">
+      <article className={styles.card}>
+        <div className={styles.label}>
           <ListChecks size={16} aria-hidden="true" />
           <span>Visible tasks</span>
         </div>
         <strong>{summary.total}</strong>
-        <p>Tasks you can access in this project.</p>
+        <p>Accessible project tasks</p>
       </article>
-      <article className="project-metric bg-white bg-none border border-solid border-(--border) rounded-[10px] pt-5.75 pr-6 pb-5.75 pl-6 min-w-0 [&_strong]:block [&_strong]:mt-4 [&_strong]:text-[30px] [&_strong]:font-[650] [&_strong]:tracking-[-1px] [&_strong]:text-[#233044] [&_p]:mt-2 [&_p]:text-[12px] [&_p]:text-(--muted) [&_.progress-track]:mt-3.5 [&_.progress-track]:h-1.25 [&_.progress-track_span]:bg-[#537f70] [&_.progress-track_span]:bg-none [@media(max-width:650px)]:p-4.5">
-        <div className="project-metric-heading flex items-center gap-2 text-(--muted) text-[12px]">
+      <article className={styles.card}>
+        <div className={styles.label}>
           <ChartNoAxesCombined size={16} aria-hidden="true" />
           <span>Overall progress</span>
         </div>
@@ -51,10 +63,50 @@ export function ProjectSummary({ projectId }: { projectId: string }) {
             aria-label="Overall project progress"
             value={progress}
             max={100}
-            className="block h-1.25 w-full overflow-hidden rounded-lg border-0 bg-[#eceef2] appearance-none [&::-webkit-progress-bar]:rounded-lg [&::-webkit-progress-bar]:bg-[#eceef2] [&::-webkit-progress-value]:rounded-lg [&::-webkit-progress-value]:bg-[#45bf80] [&::-moz-progress-bar]:rounded-lg [&::-moz-progress-bar]:bg-[#45bf80]"
+            className={styles.progress}
           />
         )}
-        <p>Includes all work contributing to this project.</p>
+        <p>Across all contributing work</p>
+      </article>
+      <article className={styles.card}>
+        <div className={styles.label}>
+          <CalendarDays size={16} aria-hidden="true" />
+          Scheduled finish
+        </div>
+        <strong className={styles.date}>
+          {finish
+            ? new Intl.DateTimeFormat("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              }).format(parseLocalDate(finish))
+            : schedule.loading
+              ? "Loading…"
+              : "Unavailable"}
+        </strong>
+        <p className={projection?.hasMore ? styles.caveat : undefined}>
+          {projection?.hasMore
+            ? "Latest finish in loaded work · partial schedule"
+            : "Across scheduled work"}
+        </p>
+      </article>
+      <article className={styles.card}>
+        <div className={styles.label}>
+          <GitBranch size={16} aria-hidden="true" />
+          Critical work
+        </div>
+        <strong>
+          {projection
+            ? items.filter((item) => item.critical).length
+            : schedule.loading
+              ? "…"
+              : "—"}
+        </strong>
+        <p className={projection?.hasMore ? styles.caveat : undefined}>
+          {projection?.hasMore
+            ? "Critical items loaded · partial schedule"
+            : "Items on the critical path"}
+        </p>
       </article>
     </section>
   );

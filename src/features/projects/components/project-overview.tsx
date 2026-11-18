@@ -1,16 +1,27 @@
 "use client";
 import { userMessage } from "@/shared/lib/user-message";
 
-import { useAppSelector } from "@/store/hooks";
-import Link from "next/link";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import dynamic from "next/dynamic";
+import { Suspense, useEffect } from "react";
+import { loadProjectTasks } from "@/features/tasks/thunks/task-thunks";
+import styles from "./project-overview.module.css";
 import { ProjectSummary } from "./project-summary";
+const GanttWorkspace = dynamic(
+  () => import("@/features/scheduling/components/gantt-workspace"),
+  { ssr: false, loading: () => <p>Loading timeline…</p> },
+);
+
 export function ProjectOverview({ projectId }: { projectId: string }) {
+  const dispatch = useAppDispatch();
+  const taskVersion = useAppSelector((s) => s.tasks.version);
+  useEffect(() => {
+    const request = dispatch(loadProjectTasks({ projectId }));
+    return () => request.abort();
+  }, [dispatch, projectId, taskVersion]);
   const { current, error } = useAppSelector((s) => s.projects);
   return (
-    <>
-      <div className="eyebrow [font-size:10px] [letter-spacing:1.4px] font-semibold [color:#8b93a1] [text-transform:uppercase]">
-        PROJECT OVERVIEW
-      </div>
+    <div className={styles.dashboard}>
       {error && (
         <p
           role="alert"
@@ -22,30 +33,28 @@ export function ProjectOverview({ projectId }: { projectId: string }) {
           )}
         </p>
       )}
-      <h1>{current?.name ?? "Project workspace"}</h1>
-      <p className="muted [color:var(--muted)]">
-        {current?.description ||
-          "Keep your team aligned, from the first plan to final review."}
-      </p>
-      <ProjectSummary projectId={projectId} />
-      <div className="overview-grid grid [grid-template-columns:1fr_1fr] [gap:20px] [margin-top:32px] [@media(max-width:760px)]:[grid-template-columns:1fr]">
-        <Link
-          href={`/projects/${projectId}/tasks`}
-          className="project-card [border:1px_solid_var(--border)] bg-white [border-radius:var(--radius)] [padding:24px] [transition:box-shadow_0.2s] [&:hover]:[box-shadow:0_8px_25px_#2632470a] [&:hover]:[border-color:#ced8e6] [&_h2]:[font-size:15px] [&_h2]:[margin:20px_0_7px] [&_p]:[color:var(--muted)] [&_p]:[font-size:12px] [&_p]:[min-height:38px] [&_footer]:[border-top:1px_solid_#f0f1f4] [&_footer]:[margin-top:25px] [&_footer]:[padding-top:16px] [&_footer]:flex [&_footer]:justify-between [&_footer]:[gap:15px] [&_footer]:[color:#858f9f] [&_footer]:[font-size:10px]"
-        >
-          <h2>Tasks & checklists</h2>
-          <p>Plan the work, see the details and move through review.</p>
-          <footer>Open task workspace →</footer>
-        </Link>
-        <Link
-          href={`/projects/${projectId}/team`}
-          className="project-card [border:1px_solid_var(--border)] bg-white [border-radius:var(--radius)] [padding:24px] [transition:box-shadow_0.2s] [&:hover]:[box-shadow:0_8px_25px_#2632470a] [&:hover]:[border-color:#ced8e6] [&_h2]:[font-size:15px] [&_h2]:[margin:20px_0_7px] [&_p]:[color:var(--muted)] [&_p]:[font-size:12px] [&_p]:[min-height:38px] [&_footer]:[border-top:1px_solid_#f0f1f4] [&_footer]:[margin-top:25px] [&_footer]:[padding-top:16px] [&_footer]:flex [&_footer]:justify-between [&_footer]:[gap:15px] [&_footer]:[color:#858f9f] [&_footer]:[font-size:10px]"
-        >
-          <h2>Project team</h2>
-          <p>Find the people and responsibilities behind your project.</p>
-          <footer>View team →</footer>
-        </Link>
-      </div>
-    </>
+      <header className={styles.header}>
+        <p className={styles.eyebrow}>Project dashboard</p>
+        <h1>{current?.name ?? "Project workspace"}</h1>
+        {current?.description && (
+          <p className={styles.description}>{current.description}</p>
+        )}
+      </header>
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading" className="sr-only">
+          Project summary
+        </h2>
+        <ProjectSummary projectId={projectId} />
+      </section>
+      <section
+        id="timeline"
+        aria-label="Project timeline"
+        className={styles.timeline}
+      >
+        <Suspense fallback={<p>Loading timeline…</p>}>
+          <GanttWorkspace key={projectId} projectId={projectId} />
+        </Suspense>
+      </section>
+    </div>
   );
 }

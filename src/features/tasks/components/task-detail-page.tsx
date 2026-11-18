@@ -303,7 +303,7 @@ export function TaskDetailPage({
                 />
                 <Link
                   className="mt-4 inline-block text-xs text-emerald-800 underline"
-                  href={`/projects/${projectId}/tasks?view=gantt`}
+                  href={`/projects/${projectId}#timeline`}
                 >
                   View project schedule
                 </Link>
