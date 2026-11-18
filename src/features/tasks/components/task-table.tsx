@@ -41,7 +41,7 @@ export function TaskTable({
               <TableHead>Progress</TableHead>
               <TableHead>Reportee</TableHead>
               <TableHead>Assignees</TableHead>
-              <TableHead>Schedule</TableHead>
+              <TableHead>Planned start</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -108,13 +108,25 @@ export function TaskTable({
                 </TableCell>
                 <TableCell>
                   {task.reportee?.displayName ? (
-                    <PersonAvatar name={task.reportee.displayName} reviewer />
+                    <span className="inline-flex items-center gap-2">
+                      <PersonAvatar name={task.reportee.displayName} reviewer />
+                      {task.reportee.displayName}
+                    </span>
                   ) : (
                     "—"
                   )}
                 </TableCell>
                 <TableCell>
                   <div className="min-w-24 max-w-36">
+                    <span className="text-xs">
+                      {task.assignees
+                        ?.filter(
+                          (person) =>
+                            task.assigneeUserIds?.includes(person.id) ?? true,
+                        )
+                        .map((person) => person.displayName)
+                        .join(", ") || "Unassigned"}
+                    </span>
                     <AssigneeAvatars
                       assignees={(task.assignees ?? [])
                         .filter(

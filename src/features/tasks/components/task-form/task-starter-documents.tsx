@@ -199,7 +199,7 @@ export function TaskStarterDocuments({
           onClick={() => setSource((v) => !v)}
         >
           <FolderOpen size={16} />{" "}
-          {source ? "Close picker" : "Choose from project"}
+          {source ? "Close picker" : "Use an existing output version"}
         </Button>
       </div>
       {source && (

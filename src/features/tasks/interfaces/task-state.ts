@@ -6,14 +6,16 @@ import type {
 export type TaskState = {
   /** View preferences survive project navigation, but never sign-out. */
   mindmapExpandedByProject: Record<string, string[]>;
-  choices: Record<number, QueryState>;
+  choices: Record<string, QueryState>;
   history: import("@/shared/api/schema").components["schemas"]["ChecklistController_history"];
   historyRequest?: string;
   historyItemId?: string;
   historyLoading: boolean;
+  historyHasMore: boolean;
   historyError?: string;
   submissionRequest?: string;
-  submissionDetails?: import("@/shared/api/schema").components["schemas"]["ChecklistController_historyPage"];
+  submissionTarget?: string;
+  submissionError?: string;
   memberRequest?: string;
   memberError?: string;
   members:

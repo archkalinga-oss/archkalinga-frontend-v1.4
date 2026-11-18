@@ -183,6 +183,12 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
           </span>
           <div>
             <h2>Project timeline</h2>
+            {state.projection?.calendar && (
+              <p className="text-xs text-slate-600">
+                Working-day dates · {state.projection.calendar.timezone}
+                {runId ? " · Historical timing with current work titles" : ""}
+              </p>
+            )}
             <p>
               {items.length} scheduled {items.length === 1 ? "item" : "items"} ·{" "}
               {links.length}{" "}

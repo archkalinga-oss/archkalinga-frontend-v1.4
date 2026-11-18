@@ -44,7 +44,8 @@ const slice = createSlice({
     builder.addCase(loadTaskDocuments.pending, (state, action) => {
       if (!action.meta.arg.offset) {
         state.list = [];
-        state.history = undefined;
+        if (state.history?.document.taskId !== action.meta.arg.taskId)
+          state.history = undefined;
       }
       state.requestId = action.meta.requestId;
       state.loading = true;
@@ -55,6 +56,8 @@ const slice = createSlice({
       state.list = action.meta.arg.offset
         ? [...state.list, ...action.payload]
         : action.payload;
+      for (const row of action.payload)
+        state.currentVersionsByDocumentId[row.document.id] = row.latestFile;
       state.loading = false;
     });
     builder.addCase(loadTaskDocuments.rejected, (state, action) => {
@@ -84,17 +87,25 @@ const slice = createSlice({
         state.currentVersionErrors[action.meta.arg.id] = true;
     });
     builder.addCase(loadDocumentHistory.pending, (state, action) => {
-      state.history = undefined;
-      state.error = undefined;
+      if (state.history?.document.id !== action.meta.arg.id)
+        state.history = undefined;
+      state.historyLoading = true;
+      state.historyError = undefined;
       state.historyRequest = action.meta.requestId;
     });
     builder.addCase(loadDocumentHistory.fulfilled, (state, action) => {
-      if (state.historyRequest === action.meta.requestId)
+      if (state.historyRequest === action.meta.requestId) {
         state.history = action.payload;
+        state.historyLoading = false;
+      }
     });
     builder.addCase(loadDocumentHistory.rejected, (state, action) => {
-      if (state.historyRequest === action.meta.requestId)
-        state.error = action.meta.aborted ? undefined : action.error.message;
+      if (state.historyRequest === action.meta.requestId) {
+        state.historyLoading = false;
+        state.historyError = action.meta.aborted
+          ? undefined
+          : action.error.message;
+      }
     });
     builder.addMatcher(
       isAnyOf(

@@ -4,7 +4,6 @@ import { useDetailTab } from "@/features/tasks/hooks/task-detail/use-detail-tab"
 import { richEditorValue } from "@/shared/components/rich-value";
 import { successMessage, userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
-import { Modal } from "@/shared/ui/dialog";
 import { Progress } from "@/shared/ui/progress";
 import { useTaskDetailSummary } from "../hooks/task-detail/use-task-detail-summary";
 import { ActivityPanel } from "./task-detail/activity-panel";
@@ -27,6 +26,7 @@ import { RichContent } from "@/shared/components/rich-content";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { selectTaskChecklists } from "../selectors/task-selectors";
 import { loadTask } from "../thunks/task-thunks";
@@ -40,6 +40,12 @@ export function TaskDetailPage({
   taskId: string;
 }) {
   const dispatch = useAppDispatch();
+  const returnTo = useSearchParams().get("returnTo");
+  const safeReturn =
+    returnTo?.startsWith(`/projects/${projectId}/tasks?`) ||
+    returnTo === `/projects/${projectId}/tasks`
+      ? returnTo
+      : `/projects/${projectId}/tasks`;
   const state = useAppSelector((s) => s.tasks);
   const task = state.entities[taskId];
   const documents = useAppSelector((s) => s.documents.list);
@@ -84,8 +90,23 @@ export function TaskDetailPage({
         </p>
       </>
     );
+  if (editing && task.capabilities?.canManage)
+    return (
+      <TaskFormDialog
+        inline
+        projectId={projectId}
+        taskId={taskId}
+        onClose={() => setEditing(false)}
+      />
+    );
   return (
     <div className="work-detail">
+      <Link
+        href={safeReturn}
+        className="mb-4 inline-block text-sm text-emerald-800 underline"
+      >
+        ← Back to work
+      </Link>
       <TaskBreadcrumbs projectId={projectId} taskId={taskId} />
       <header
         className={`mb-6 flex flex-wrap items-start justify-between gap-4 ${activity ? "xl:mr-[420px]" : ""}`}
@@ -125,7 +146,7 @@ export function TaskDetailPage({
         </div>
         <div className="work-header-actions flex flex-wrap items-center gap-2">
           {task.capabilities?.canManage && (
-            <Button onClick={() => setEditing(true)}>Edit task</Button>
+            <Button onClick={() => setEditing(true)}>Edit all details</Button>
           )}
           <Button
             variant="ghost"
@@ -321,28 +342,25 @@ export function TaskDetailPage({
           />
         )}
       </section>
-      <Modal
-        open={requests}
-        onOpenChange={setRequests}
-        title="Change requests"
-        wide
-      >
-        {requests && (
+      {requests && (
+        <section
+          className="my-6 grid gap-4 rounded-xl border bg-white p-5"
+          aria-label="Task change requests"
+        >
+          <header className="flex justify-between">
+            <h2>Change requests</h2>
+            <Button variant="ghost" onClick={() => setRequests(false)}>
+              Close proposals
+            </Button>
+          </header>
           <TaskChangeRequests projectId={projectId} taskId={taskId} />
-        )}
-      </Modal>
+        </section>
+      )}
       {activity && (
         <ActivityPanel
           projectId={projectId}
           taskId={taskId}
           onClose={() => setActivity(false)}
-        />
-      )}
-      {editing && task.capabilities?.canManage && (
-        <TaskFormDialog
-          projectId={projectId}
-          taskId={taskId}
-          onClose={() => setEditing(false)}
         />
       )}
     </div>

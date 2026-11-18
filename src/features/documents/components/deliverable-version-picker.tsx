@@ -47,7 +47,7 @@ export function DeliverableVersionPicker({
   const selected = state.list.find((d) => d.document.id === documentId);
   return (
     <fieldset className="grid gap-4 rounded-lg border border-slate-200 p-4">
-      <legend>Pin an existing deliverable version</legend>
+      <legend>Choose an exact output version</legend>
       <TaskSelect
         projectId={projectId}
         value={taskId}

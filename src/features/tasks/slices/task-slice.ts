@@ -41,6 +41,7 @@ export const initialTaskState: TaskState = {
   choices: {},
   history: [],
   historyLoading: false,
+  historyHasMore: false,
   members: null,
   entities: {},
   checklists: {},
@@ -88,6 +89,7 @@ const taskSlice = createSlice({
     builder.addCase(loadChecklistHistory.fulfilled, (state, action) => {
       if (state.historyRequest !== action.meta.requestId) return;
       state.historyLoading = false;
+      state.historyHasMore = action.payload.length === 30;
       state.history = action.meta.arg.offset
         ? [...state.history, ...action.payload]
         : action.payload;
@@ -99,15 +101,44 @@ const taskSlice = createSlice({
     });
     builder.addCase(loadSubmissionDetails.pending, (state, action) => {
       state.submissionRequest = action.meta.requestId;
-      state.submissionDetails = undefined;
+      state.submissionTarget = action.meta.arg.submissionId;
+      state.submissionError = undefined;
     });
     builder.addCase(loadSubmissionDetails.fulfilled, (state, action) => {
-      if (state.submissionRequest === action.meta.requestId)
-        state.submissionDetails = action.payload;
+      if (state.submissionRequest !== action.meta.requestId) return;
+      state.submissionRequest = undefined;
+      const submission = state.history.find(
+        (row) => row.id === action.meta.arg.submissionId,
+      );
+      if (!submission) return;
+      const next =
+        action.payload.length === 100
+          ? (action.meta.arg.offset ?? 0) + 100
+          : null;
+      if (action.meta.arg.kind === "evidence") {
+        for (const row of action.payload) {
+          if (
+            "displayName" in row &&
+            !submission.evidence.some((file) => file.id === row.id)
+          )
+            submission.evidence.push(row);
+        }
+        submission.evidencePage.nextOffset = next;
+      } else {
+        for (const row of action.payload) {
+          if (
+            "body" in row &&
+            !submission.notes.some((note) => note.id === row.id)
+          )
+            submission.notes.push(row);
+        }
+        submission.notesPage.nextOffset = next;
+      }
     });
     builder.addCase(loadSubmissionDetails.rejected, (state, action) => {
-      if (state.submissionRequest === action.meta.requestId)
-        state.error = action.error.message;
+      if (state.submissionRequest !== action.meta.requestId) return;
+      state.submissionRequest = undefined;
+      if (!action.meta.aborted) state.submissionError = action.error.message;
     });
     builder.addCase(updateScheduleInputs.fulfilled, (state) => {
       state.version++;
@@ -157,15 +188,18 @@ const taskSlice = createSlice({
       }
     });
     builder.addCase(loadTaskChoices.pending, (state, action) => {
-      const offset = action.meta.arg.offset ?? 0;
-      state.choices[offset] = {
+      const key = `${action.meta.arg.offset ?? 0}:${action.meta.arg.search ?? ""}`;
+      state.choices[key] = {
         ...emptyQuery(),
         requestId: action.meta.requestId,
         loading: true,
       };
     });
     builder.addCase(loadTaskChoices.fulfilled, (state, action) => {
-      const query = state.choices[action.meta.arg.offset ?? 0];
+      const query =
+        state.choices[
+          `${action.meta.arg.offset ?? 0}:${action.meta.arg.search ?? ""}`
+        ];
       if (query?.requestId !== action.meta.requestId) return;
       for (const item of action.payload.items) {
         const old = state.entities[item.id];
@@ -177,7 +211,10 @@ const taskSlice = createSlice({
       query.loading = false;
     });
     builder.addCase(loadTaskChoices.rejected, (state, action) => {
-      const query = state.choices[action.meta.arg.offset ?? 0];
+      const query =
+        state.choices[
+          `${action.meta.arg.offset ?? 0}:${action.meta.arg.search ?? ""}`
+        ];
       if (query?.requestId !== action.meta.requestId) return;
       query.loading = false;
       query.error = action.error.message;
@@ -290,6 +327,11 @@ const taskSlice = createSlice({
       const old = state.checklists[current.id];
       if (old)
         state.checklists[current.id] = { ...old, ...current, capabilities: [] };
+      const progress = action.payload.taskProgress;
+      if (progress && state.entities[current.taskId]) {
+        state.entities[current.taskId].stage = progress.stage;
+        state.entities[current.taskId].percent = progress.percent;
+      }
       state.saving = false;
       state.version++;
       state.notice = checklistActionMessage(action.meta.arg.body.action);

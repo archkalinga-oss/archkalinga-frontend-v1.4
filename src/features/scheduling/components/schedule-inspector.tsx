@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/shared/ui/button";
+import { displayDate } from "@/shared/lib/display-format";
 import { userMessage } from "@/shared/lib/user-message";
 import { Modal } from "@/shared/ui/dialog";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -19,13 +21,14 @@ export function ScheduleInspector({
 }) {
   const dispatch = useAppDispatch();
   const item = useAppSelector((s) => s.scheduling.inspected);
+  const version = useAppSelector((s) => s.scheduling.version);
   const error = useAppSelector((s) => s.scheduling.error);
   useEffect(() => {
     const pending = dispatch(
       loadScheduleItem({ projectId, id: target.id, kind: target.kind, runId }),
     );
     return () => pending.abort();
-  }, [dispatch, projectId, target.id, target.kind, runId]);
+  }, [dispatch, projectId, target.id, target.kind, runId, version]);
   return (
     <Modal
       open
@@ -37,24 +40,48 @@ export function ScheduleInspector({
     >
       <div className="grid gap-4">
         {error && (
-          <p role="alert" className="text-red-700">
+          <div
+            role="alert"
+            className="grid justify-items-start gap-2 text-red-700"
+          >
             {userMessage(
               error,
               "We couldn’t load the latest schedule. Please try again.",
             )}
-          </p>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                void dispatch(
+                  loadScheduleItem({
+                    projectId,
+                    id: target.id,
+                    kind: target.kind,
+                    runId,
+                  }),
+                )
+              }
+            >
+              Retry schedule details
+            </Button>
+          </div>
         )}
-        {item ? (
+        {item?.status === "READY" ? (
           <>
             <div className="grid gap-4 rounded-lg bg-slate-50 p-4 text-xs sm:grid-cols-2">
-              <p>Early start: {item.earlyStartDate}</p>
-              <p>Early finish: {item.earlyFinishDate}</p>
-              <p>Late start: {item.lateStartDate}</p>
-              <p>Late finish: {item.lateFinishDate}</p>
+              <p>Early start: {displayDate(item.earlyStartDate)}</p>
+              <p>Early finish: {displayDate(item.earlyFinishDate)}</p>
+              <p>Late start: {displayDate(item.lateStartDate)}</p>
+              <p>Late finish: {displayDate(item.lateFinishDate)}</p>
               <p>Total float: {item.totalFloat} days</p>
               <p>Free float: {item.freeFloat} days</p>
               <p>Critical path: {item.critical ? "Yes" : "No"}</p>
             </div>
+            {item.calendar && (
+              <p className="text-sm text-slate-600">
+                Working calendar · {item.calendar.timezone} ·{" "}
+                {item.calendar.hoursPerDay} hours per day
+              </p>
+            )}
             <h3 className="text-sm">Driving inputs and constraints</h3>
             <ScheduleFields value={item.explanation} />
             {target.taskId && (
@@ -70,11 +97,15 @@ export function ScheduleInspector({
               </Link>
             )}
           </>
-        ) : item === null ? (
-          <p>No computed schedule record is available for this item.</p>
-        ) : (
+        ) : item ? (
+          <p>
+            {item.status === "NOT_CALCULATED"
+              ? "The project schedule has not been calculated yet."
+              : "This work is not included in the selected schedule run."}
+          </p>
+        ) : !error ? (
           <p role="status">Loading schedule details…</p>
-        )}
+        ) : null}
       </div>
     </Modal>
   );

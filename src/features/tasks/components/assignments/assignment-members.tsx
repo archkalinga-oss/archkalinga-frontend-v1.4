@@ -67,9 +67,8 @@ export function AssignmentFields({
         />
       </label>
       <p className="text-sm text-slate-600">
-        New selections receive a request marked Pending acceptance, including
-        when you select yourself. Membership invitations are separate and must
-        be accepted before saving an assignment.
+        People you select receive an offer when you save. Accepting gives them
+        responsibility for this task and access to its workspace and project.
       </p>
       <div className="flex flex-wrap gap-2" aria-label="Selected people">
         {value.map((id) => {
@@ -179,11 +178,6 @@ export function AssignmentFields({
           More people
         </Button>
       )}
-      <p className="text-sm text-slate-600">
-        If membership is required, ask a project manager to send the appropriate
-        workspace and project invitations. Selecting a person does not invite
-        them or accept responsibility on their behalf.
-      </p>
     </section>
   );
 }
@@ -220,7 +214,8 @@ export function ReporteeField({
         ))}
       </select>
       <span className="text-xs text-slate-500">
-        Changing ownership is validated by the backend when you save.
+        The owning reportee reviews submissions and is the only person who can
+        reopen accepted work.
       </span>
     </label>
   );

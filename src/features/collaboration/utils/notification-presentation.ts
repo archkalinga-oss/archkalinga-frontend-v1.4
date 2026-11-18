@@ -3,15 +3,18 @@ export type InboxNotification =
   components["schemas"]["NotificationsController_list"]["items"][number];
 export function notificationTarget(item: InboxNotification) {
   const target = item.destination;
-  if (
-    (target.kind === "ASSIGNMENT_REQUEST" ||
-      item.kind === "TASK_ASSIGNMENT_REQUESTED") &&
-    item.projectId
-  )
+  if (target.kind === "ASSIGNMENT_OFFER")
     return {
-      href: "/notifications",
-      label: "Review assignment request",
+      href: `/notifications/assignments/${target.projectId}/${target.id}`,
+      label: "Review assignment offer",
     };
+  if (target.kind === "CHECKLIST")
+    return {
+      href: `/projects/${target.projectId}/tasks/${target.taskId}/checklists/${target.id}${target.submissionId ? `?submission=${target.submissionId}` : ""}`,
+      label: target.submissionId ? "View submission" : "View checklist",
+    };
+  if (item.kind === "TASK_ASSIGNMENT_REQUESTED")
+    return { href: "/notifications", label: "Review assignment request" };
   if (target.kind === "ACCOUNT_SECURITY")
     return { href: "/account?section=security", label: "View account" };
   if (target.kind === "PROJECT" && "id" in target && target.id)
@@ -50,6 +53,8 @@ export function notificationTitle(item: InboxNotification) {
   if (item.title.toLowerCase() !== item.kind.toLowerCase().replaceAll("_", " "))
     return item.title;
   const titles: Record<string, string> = {
+    CHECKLIST_MOVE: "Checklist progress updated",
+    CHECKLIST_PLACE: "Checklist order updated",
     CHECKLIST_SUBMIT: "Checklist submitted for review",
     CHECKLIST_ACCEPT: "Checklist accepted",
     CHECKLIST_REJECT: "Checklist needs changes",

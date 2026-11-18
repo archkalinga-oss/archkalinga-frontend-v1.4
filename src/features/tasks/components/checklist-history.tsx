@@ -8,7 +8,8 @@ import {
 } from "@/shared/ui/collapsible";
 import { Textarea } from "@/shared/ui/textarea";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import type { ChecklistItem } from "../interfaces/task-types";
 import {
   loadChecklistHistory,
@@ -32,7 +33,44 @@ export function ChecklistHistory({
     (entry) => entry.checklistItemId === item.id,
   );
   const ordered = history.toSorted((a, b) => b.attemptNumber - a.attemptNumber);
-  const visible = compact ? ordered.slice(0, 1) : ordered;
+  const selectedId = useSearchParams().get("submission");
+  const selected = selectedId
+    ? ordered.find((row) => row.id === selectedId)
+    : undefined;
+  const visible = compact
+    ? selected
+      ? [selected]
+      : ordered.slice(0, 1)
+    : ordered;
+  useEffect(() => {
+    if (
+      selectedId &&
+      !selected &&
+      state.historyItemId === item.id &&
+      state.historyHasMore &&
+      !state.historyLoading &&
+      !state.historyError
+    ) {
+      void dispatch(
+        loadChecklistHistory({
+          projectId: item.projectId,
+          itemId: item.id,
+          offset: history.length,
+        }),
+      );
+    }
+  }, [
+    dispatch,
+    selectedId,
+    selected,
+    item.id,
+    item.projectId,
+    state.historyItemId,
+    state.historyHasMore,
+    state.historyLoading,
+    state.historyError,
+    history.length,
+  ]);
   const task = state.entities[item.taskId];
   const actorName = (userId: string | null, fallback: string) =>
     task?.assignees?.find((person) => person.id === userId)?.displayName ??
@@ -49,11 +87,13 @@ export function ChecklistHistory({
   return (
     <section className="grid gap-4">
       <h2 className="m-0 text-base">
-        {compact
-          ? ordered[0]?.outcome === "REJECTED"
-            ? "Returned submission"
-            : "Latest submission"
-          : "Submission and review history"}
+        {compact && selected
+          ? "Selected submission"
+          : compact
+            ? ordered[0]?.outcome === "REJECTED"
+              ? "Returned submission"
+              : "Latest submission"
+            : "Submission and review history"}
       </h2>
       {loading && (
         <p role="status" className="text-sm text-slate-500">
@@ -83,7 +123,7 @@ export function ChecklistHistory({
       )}
       {visible.map((submission, index) => (
         <ChecklistSubmission
-          key={submission.id}
+          key={`${submission.id}:${selectedId ?? ""}`}
           submission={submission}
           index={index}
           compact={compact}
@@ -142,9 +182,10 @@ export function ChecklistHistory({
           No submissions yet. Submit completed work to start its review history.
         </p>
       )}
-      {!compact && history.length > 0 && history.length % 30 === 0 && (
+      {!compact && state.historyHasMore && (
         <Button
           variant="secondary"
+          disabled={loading}
           onClick={() =>
             void dispatch(
               loadChecklistHistory({
@@ -157,25 +198,6 @@ export function ChecklistHistory({
         >
           More attempts
         </Button>
-      )}
-      {state.submissionDetails && (
-        <div className="rounded-lg border border-slate-200 p-4">
-          <h3 className="text-sm">Additional captured records</h3>
-          {state.submissionDetails.length === 0 && (
-            <p className="text-xs text-slate-500">
-              No additional records returned.
-            </p>
-          )}
-          {state.submissionDetails.map((row) => (
-            <p key={row.id} className="text-xs">
-              {"displayName" in row
-                ? `${row.displayName} · ${row.fileName ?? "No file"}`
-                : row.deleted
-                  ? "Note removed"
-                  : row.body}
-            </p>
-          ))}
-        </div>
       )}
     </section>
   );

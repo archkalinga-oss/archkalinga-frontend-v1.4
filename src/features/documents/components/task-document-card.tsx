@@ -4,16 +4,14 @@ import {
   DocumentKind,
   type InputDocumentKind,
 } from "@/features/documents/enums/document-kind";
-import {
-  loadDocumentHistory,
-  uploadDocumentVersion,
-} from "@/features/documents/thunks/document-thunks";
 import { ActionMenu, ActionMenuItem } from "@/shared/ui/action-menu";
 import { Button } from "@/shared/ui/button";
 import { FileUploadButton } from "@/shared/ui/file-upload-button";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppSelector } from "@/store/hooks";
 import { FileText } from "lucide-react";
 
+import { useDocumentUpload } from "../hooks/use-document-upload";
+import { userMessage } from "@/shared/lib/user-message";
 import type { RootState } from "@/store/store";
 export function TaskDocumentCard({
   projectId,
@@ -41,8 +39,9 @@ export function TaskDocumentCard({
   onDelete: (id: string) => void;
 }) {
   const { document: doc, definition } = row;
-  const dispatch = useAppDispatch();
   const state = useAppSelector((s) => s.documents);
+  const { attempt, upload } = useDocumentUpload(projectId, doc.id);
+  const uploadFailed = attempt?.status === "uncertain";
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex items-start justify-between gap-3">
@@ -63,7 +62,7 @@ export function TaskDocumentCard({
       </div>
       <LatestDocumentFile projectId={projectId} documentId={doc.id} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {canUpload && (
+        {canUpload && row.capabilities.upload.allowed && (
           <FileUploadButton
             label={
               state.currentVersionsByDocumentId[doc.id]
@@ -71,29 +70,61 @@ export function TaskDocumentCard({
                 : "Upload file"
             }
             name={definition.name}
-            disabled={state.saving}
+            busy={attempt?.status === "pending"}
+            disabled={
+              state.saving || uploadFailed || attempt?.status === "pending"
+            }
             onFile={(file) => {
               if (file.size > 10 * 1024 * 1024) {
                 setInputError("Each file must be at most 10 MiB.");
                 return;
               }
               setInputError("");
-              void dispatch(
-                uploadDocumentVersion({ projectId, id: doc.id, file }),
-              );
+              void upload(file);
             }}
           />
+        )}
+        {attempt?.status === "pending" && (
+          <p
+            role="status"
+            className="min-w-0 break-words text-sm text-slate-600"
+          >
+            Uploading {attempt.file.name}…
+          </p>
+        )}
+        {attempt?.status === "failed" && (
+          <p role="alert" className="text-sm text-rose-700">
+            {userMessage(
+              attempt.message,
+              "This file could not be uploaded. Choose a file and try again.",
+            )}
+          </p>
+        )}
+        {uploadFailed && (
+          <div role="alert" className="grid min-w-0 gap-2 break-words text-sm">
+            <p>
+              We couldn’t confirm this upload. Retry {attempt?.file.name} before
+              choosing another file.
+            </p>
+            <Button
+              disabled={state.saving}
+              onClick={() => {
+                if (attempt) void upload(attempt.file);
+              }}
+            >
+              Retry original upload
+            </Button>
+          </div>
         )}
         <Button
           variant="ghost"
           onClick={() => {
             onHistory({ id: doc.id, name: definition.name });
-            void dispatch(loadDocumentHistory({ projectId, id: doc.id }));
           }}
         >
           Version history
         </Button>
-        {canManage && (
+        {canManage && row.capabilities.editDefinition.allowed && (
           <ActionMenu
             label="Document options"
             compact
@@ -102,16 +133,18 @@ export function TaskDocumentCard({
             <ActionMenuItem onClick={() => onEdit(doc.id)}>
               Edit requirement
             </ActionMenuItem>
-            <ActionMenuItem
-              onClick={() => {
-                onReference({
-                  id: doc.id,
-                  revision: doc.revision,
-                });
-              }}
-            >
-              Use an existing file
-            </ActionMenuItem>
+            {row.capabilities.pinOutput.allowed && (
+              <ActionMenuItem
+                onClick={() => {
+                  onReference({
+                    id: doc.id,
+                    revision: doc.revision,
+                  });
+                }}
+              >
+                Use an existing output version
+              </ActionMenuItem>
+            )}
             <div className="my-1 border-t border-slate-100" />
             <ActionMenuItem danger onClick={() => onDelete(doc.id)}>
               Delete requirement

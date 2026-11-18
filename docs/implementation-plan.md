@@ -34,3 +34,11 @@ Use Next App Router with server route/layout entrypoints, a client Redux provide
 | Exclusions        | current user scope                                      | no imports, reports, templates or backend rewrites                                    | enforced                                    |
 
 Figma: repository contains archived design-audit screenshots, inspected projects screenshot. Live Figma document has not been accessed; do not claim exact fidelity. 1.3 rendered QA captures provide additional reference. Reference completeness is not assumed: its own plan says full wizard parity is incomplete. Final implemented/unverified coverage belongs in verification.md, not inferred from this plan.
+
+## Workflow simplification — 16 November 2026
+
+Completed frontend adoption of the six backend workflow packages: assignment offer context, submission identity/progress, document idempotency, document history/summary contracts, explicit schedule states and precise notification destinations. Removed the task preview drawer from primary workflows, made task editing inline/direct, and kept guided creation and prior Gantt/mindmap behavior. See [verified work and remaining regression scenarios](qa/workflow-simplification-2026-11-16/verification.md).
+
+## Workflow verification and refinement — 16 November 2026
+
+Verified assignment/submission/review/document handoffs with synthetic users and a disposable backend. Added upload recovery across live invalidation, contextual history continuation, independent history failure recovery and schedule inspector refresh/retry. Replaced numbered edit navigation with named sections and reduced repeated guidance. Fixed the backend populated-override query to satisfy its existing privacy contract. [Actual checks and remaining browser boundaries](qa/workflow-verification-2026-11-16/verification.md) distinguish API/test results from unverified responsive and final visual checks.

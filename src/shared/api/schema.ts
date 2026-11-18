@@ -313,7 +313,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Reference */
+    /**
+     * Pin Output Version
+     * @description Pin an exact deliverable file version as a STARTER input; this does not create a REFERENCE-kind definition.
+     */
     post: operations["DocumentsController_reference"];
     delete?: never;
     options?: never;
@@ -943,6 +946,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/projects/{projectId}/assignment-requests/{assignmentId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Offer
+     * @description Recipient-only minimal offer context. Does not grant task or file access.
+     */
+    get: operations["TaskAssignmentConsentController_offer"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/projects/{projectId}/assignment-requests": {
     parameters: {
       query?: never;
@@ -950,7 +973,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List */
+    /**
+     * List
+     * @description Recipients can list their pending offers without project membership. Filtering by taskId requires task-manager access.
+     */
     get: operations["TaskAssignmentConsentController_list"];
     put?: never;
     post?: never;
@@ -969,7 +995,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Decide */
+    /**
+     * Decide
+     * @description Only the recipient can decide. Accepting a pending assignment atomically joins its workspace and project with standard Member roles where membership is missing or inactive. Active roles are preserved. Declining does not grant membership. Acceptance retries require current access.
+     */
     post: operations["TaskAssignmentConsentController_decide"];
     delete?: never;
     options?: never;
@@ -2031,6 +2060,14 @@ export interface components {
       decisionReason: null | string;
       /** Format: date-time */
       createdAt: string;
+      evidencePage: {
+        limit: number;
+        nextOffset: null | number;
+      };
+      notesPage: {
+        limit: number;
+        nextOffset: null | number;
+      };
     }[];
     ChecklistController_historyPage:
       | {
@@ -2209,6 +2246,7 @@ export interface components {
                 | "PLACE";
               allowed: boolean;
               reason: null | string;
+              requiredFields?: string[];
             }[];
             id: string;
             projectId: string;
@@ -2547,6 +2585,16 @@ export interface components {
       };
       offset: number;
       limit: number;
+      versionsPage: {
+        offset: number;
+        limit: number;
+        nextOffset: null | number;
+      };
+      revisionsPage: {
+        offset: number;
+        limit: number;
+        nextOffset: null | number;
+      };
     };
     DocumentsController_list: {
       document: {
@@ -2576,6 +2624,34 @@ export interface components {
         authorUserId: string;
         /** Format: date-time */
         createdAt: string;
+      };
+      latestFile: null | {
+        id: string;
+        version: number;
+        fileName: string;
+        contentType: string;
+        byteSize: number;
+        tombstonedAt: null | string;
+        /** Format: date-time */
+        createdAt: string;
+      };
+      capabilities: {
+        editDefinition: {
+          allowed: boolean;
+          reason: null | string;
+        };
+        upload: {
+          allowed: boolean;
+          reason: null | string;
+        };
+        pinOutput: {
+          allowed: boolean;
+          reason: null | string;
+        };
+        removeDefinition: {
+          allowed: boolean;
+          reason: null | string;
+        };
       };
     }[];
     DocumentsController_reference: {
@@ -2616,16 +2692,40 @@ export interface components {
         };
         destination:
           | {
-              kind: string;
+              /** @enum {string} */
+              kind: "INVITATION" | "PROJECT";
               id: null | string;
             }
           | {
-              kind: string;
+              /** @enum {string} */
+              kind: "TASK" | "CHANGE_REQUEST";
               projectId: null | string;
               id: null | string;
             }
           | {
-              kind: string;
+              /** @enum {string} */
+              kind: "ACCOUNT_SECURITY";
+            }
+          | {
+              /** @enum {string} */
+              kind: "ASSIGNMENT_OFFER";
+              /** Format: uuid */
+              projectId: string;
+              /** Format: uuid */
+              taskId: string;
+              /** Format: uuid */
+              id: string;
+            }
+          | {
+              /** @enum {string} */
+              kind: "CHECKLIST";
+              /** Format: uuid */
+              projectId: string;
+              /** Format: uuid */
+              taskId: string;
+              /** Format: uuid */
+              id: string;
+              submissionId: null | string;
             };
         id: string;
         userId: string;
@@ -2687,6 +2787,7 @@ export interface components {
               | "PLACE";
             allowed: boolean;
             reason: null | string;
+            requiredFields?: string[];
           }[];
           linkedChildTaskId: null | string;
           id: string;
@@ -3025,26 +3126,153 @@ export interface components {
       runId: string;
       inputRevision: number;
       dependencyId: string;
+      receipt: {
+        runId: string;
+        inputRevision: number;
+        dependencyId: string;
+      };
+      replayed: boolean;
+      current: {
+        runId: null | string;
+        inputRevision: number;
+        projectRevision: number;
+        target: null | {
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          kind: "task" | "checklist";
+          revision: number;
+          durationDays: number;
+          earliestStartDate: null | string;
+          manualStartDate: null | string;
+          manualFinishDate: null | string;
+        };
+      };
     };
     ScheduleItemsController_override: {
       runId: string;
       inputRevision: number;
+      receipt: {
+        runId: string;
+        inputRevision: number;
+      };
+      replayed: boolean;
+      current: {
+        runId: null | string;
+        inputRevision: number;
+        projectRevision: number;
+        target: null | {
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          kind: "task" | "checklist";
+          revision: number;
+          durationDays: number;
+          earliestStartDate: null | string;
+          manualStartDate: null | string;
+          manualFinishDate: null | string;
+        };
+      };
     };
     ScheduleItemsController_removeDependency: {
       runId: string;
       inputRevision: number;
+      receipt: {
+        runId: string;
+        inputRevision: number;
+      };
+      replayed: boolean;
+      current: {
+        runId: null | string;
+        inputRevision: number;
+        projectRevision: number;
+        target: null | {
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          kind: "task" | "checklist";
+          revision: number;
+          durationDays: number;
+          earliestStartDate: null | string;
+          manualStartDate: null | string;
+          manualFinishDate: null | string;
+        };
+      };
     };
     ScheduleItemsController_restore: {
       runId: string;
       inputRevision: number;
+      receipt: {
+        runId: string;
+        inputRevision: number;
+      };
+      replayed: boolean;
+      current: {
+        runId: null | string;
+        inputRevision: number;
+        projectRevision: number;
+        target: null | {
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          kind: "task" | "checklist";
+          revision: number;
+          durationDays: number;
+          earliestStartDate: null | string;
+          manualStartDate: null | string;
+          manualFinishDate: null | string;
+        };
+      };
     };
     SchedulePlanningController_calculate: {
       runId: string;
       inputRevision: number;
+      receipt: {
+        runId: string;
+        inputRevision: number;
+      };
+      replayed: boolean;
+      current: {
+        runId: null | string;
+        inputRevision: number;
+        projectRevision: number;
+        target: null | {
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          kind: "task" | "checklist";
+          revision: number;
+          durationDays: number;
+          earliestStartDate: null | string;
+          manualStartDate: null | string;
+          manualFinishDate: null | string;
+        };
+      };
     };
     SchedulePlanningController_calendar: {
       runId: string;
       inputRevision: number;
+      receipt: {
+        runId: string;
+        inputRevision: number;
+      };
+      replayed: boolean;
+      current: {
+        runId: null | string;
+        inputRevision: number;
+        projectRevision: number;
+        target: null | {
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          kind: "task" | "checklist";
+          revision: number;
+          durationDays: number;
+          earliestStartDate: null | string;
+          manualStartDate: null | string;
+          manualFinishDate: null | string;
+        };
+      };
     };
     SchedulePlanningController_currentCalendar: {
       calendarId: null | string;
@@ -3063,6 +3291,28 @@ export interface components {
       runId: string;
       inputRevision: number;
       projectRevision: number;
+      receipt: {
+        runId: string;
+        inputRevision: number;
+        projectRevision: number;
+      };
+      replayed: boolean;
+      current: {
+        runId: null | string;
+        inputRevision: number;
+        projectRevision: number;
+        target: null | {
+          /** Format: uuid */
+          id: string;
+          /** @enum {string} */
+          kind: "task" | "checklist";
+          revision: number;
+          durationDays: number;
+          earliestStartDate: null | string;
+          manualStartDate: null | string;
+          manualFinishDate: null | string;
+        };
+      };
     };
     SchedulingController_gantt:
       | {
@@ -3070,6 +3320,19 @@ export interface components {
           items: unknown[];
           dependencies: unknown[];
           hasMore: boolean;
+          /** @enum {string} */
+          status: "NOT_CALCULATED";
+          calendar: null | {
+            timezone: string;
+            workingWeekdays: number[];
+            hoursPerDay: number;
+            /** @enum {string} */
+            dateBasis: "WORKING_DAYS";
+            datesAreInstants: boolean;
+          };
+          /** @enum {string} */
+          titleSource: "CURRENT";
+          nextOffset: null | number;
         }
       | {
           runId: string;
@@ -3099,28 +3362,64 @@ export interface components {
           }[];
           hasMore: boolean;
           nextOffset: null | number;
+          /** @enum {string} */
+          status: "READY";
+          calendar: null | {
+            timezone: string;
+            workingWeekdays: number[];
+            hoursPerDay: number;
+            /** @enum {string} */
+            dateBasis: "WORKING_DAYS";
+            datesAreInstants: boolean;
+          };
+          /** @enum {string} */
+          titleSource: "CURRENT";
         };
-    SchedulingController_item: null | {
-      checklistItemId: null | string;
-      explanation: components["schemas"]["JsonValue"];
-      id: string;
-      projectId: string;
-      runId: string;
-      taskId: null | string;
-      earlyStartDate: string;
-      earlyFinishDate: string;
-      lateStartDate: string;
-      lateFinishDate: string;
-      earlyStartOffset: string;
-      earlyFinishOffset: string;
-      lateStartOffset: string;
-      lateFinishOffset: string;
-      totalFloat: string;
-      freeFloat: string;
-      critical: boolean;
-      /** Format: date-time */
-      createdAt: string;
-    };
+    SchedulingController_item:
+      | {
+          /** @enum {string} */
+          status: "NOT_CALCULATED" | "NOT_IN_RUN";
+          runId: null | string;
+          calendar: null | {
+            timezone: string;
+            workingWeekdays: number[];
+            hoursPerDay: number;
+            /** @enum {string} */
+            dateBasis: "WORKING_DAYS";
+            datesAreInstants: boolean;
+          };
+        }
+      | {
+          checklistItemId: null | string;
+          explanation: components["schemas"]["JsonValue"];
+          id: string;
+          projectId: string;
+          runId: string;
+          taskId: null | string;
+          earlyStartDate: string;
+          earlyFinishDate: string;
+          lateStartDate: string;
+          lateFinishDate: string;
+          earlyStartOffset: string;
+          earlyFinishOffset: string;
+          lateStartOffset: string;
+          lateFinishOffset: string;
+          totalFloat: string;
+          freeFloat: string;
+          critical: boolean;
+          /** Format: date-time */
+          createdAt: string;
+          /** @enum {string} */
+          status: "READY";
+          calendar: null | {
+            timezone: string;
+            workingWeekdays: number[];
+            hoursPerDay: number;
+            /** @enum {string} */
+            dateBasis: "WORKING_DAYS";
+            datesAreInstants: boolean;
+          };
+        };
     SchedulingController_overrides: {
       id: string;
       workspaceId: null | string;
@@ -3252,6 +3551,7 @@ export interface components {
               | "PLACE";
             allowed: boolean;
             reason: null | string;
+            requiredFields?: string[];
           }[];
           linkedChildTaskId: null | string;
           id: string;
@@ -3364,6 +3664,7 @@ export interface components {
               | "PLACE";
             allowed: boolean;
             reason: null | string;
+            requiredFields?: string[];
           }[];
           linkedChildTaskId: null | string;
           id: string;
@@ -3475,6 +3776,7 @@ export interface components {
             | "PLACE";
           allowed: boolean;
           reason: null | string;
+          requiredFields?: string[];
         }[];
         linkedChildTaskId: null | string;
         id: string;
@@ -3577,6 +3879,7 @@ export interface components {
               | "PLACE";
             allowed: boolean;
             reason: null | string;
+            requiredFields?: string[];
           }[];
           linkedChildTaskId: null | string;
           id: string;
@@ -3727,6 +4030,11 @@ export interface components {
             | "PLANNED_FINISH_PASSED"
             | "DEADLINE_RISK"
           )[];
+          taskProgress?: {
+            /** @enum {string} */
+            stage: "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+            percent: number;
+          };
         }
       | {
           advisories: (
@@ -4037,6 +4345,37 @@ export interface components {
       revision: number;
       /** Format: date-time */
       decidedAt: string;
+      receipt: {
+        /** Format: uuid */
+        id: string;
+        /** Format: uuid */
+        taskId: string;
+        /** @enum {string} */
+        status: "ACCEPTED" | "DECLINED";
+        revision: number;
+        /** Format: date-time */
+        decidedAt: string;
+      };
+      replayed: boolean;
+      current: components["schemas"]["TaskAssignmentConsentController_offer"];
+    };
+    TaskAssignmentConsentController_offer: {
+      /** Format: uuid */
+      id: string;
+      revision: number;
+      /** @enum {string} */
+      status: "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED";
+      decidedAt: null | string;
+      /** Format: uuid */
+      taskId: string;
+      title: string;
+      /** Format: uuid */
+      projectId: string;
+      projectName: string;
+      /** Format: uuid */
+      workspaceId: string;
+      workspaceName: string;
+      canDecide: boolean;
     };
     RequestUploadRequestFileDto: {
       expectedRevision: number;
@@ -4099,6 +4438,7 @@ export interface components {
       body: string | null;
     };
     RequestDefineDocumentDto: {
+      idempotencyKey: string;
       /** @enum {unknown} */
       kind: "STARTER" | "REFERENCE" | "DELIVERABLE";
       /** Format: uuid */
@@ -4108,12 +4448,12 @@ export interface components {
       description: string;
     };
     RequestReviseDocumentDto: {
-      name: string;
-      /** @default  */
-      description: string;
+      name?: string;
+      description?: string;
       expectedRevision: number;
     };
     RequestReferenceDocumentDto: {
+      idempotencyKey: string;
       /** Format: uuid */
       sourceAttachmentId: string;
       expectedRevision: number;
@@ -4255,6 +4595,7 @@ export interface components {
         | "WITHDRAW"
         | "REOPEN"
         | "PLACE";
+      /** @description Revision of the executable checklist item. */
       expectedRevision: number;
       idempotencyKey: string;
       note?: string;
@@ -4275,8 +4616,9 @@ export interface components {
       expectedRevision: number;
     };
     RequestChangePlanningDto: {
-      expectedRevision: number;
       idempotencyKey: string;
+      /** @description Project revision, not the project schedule input revision. */
+      expectedRevision: number;
       plannedStartDate: string;
       requiredFinishDate: string | null;
       reason: string;
@@ -4287,8 +4629,9 @@ export interface components {
       reason?: string;
     };
     RequestChangeCalendarDto: {
-      expectedRevision: number;
       idempotencyKey: string;
+      /** @description Project schedule input revision for dependencies and explicit recalculation. */
+      expectedRevision: number;
       timezone: string;
       workingWeekdays: number[];
       hoursPerDay: number;
@@ -4296,17 +4639,20 @@ export interface components {
       reason: string;
     };
     RequestScheduleRevisionDto: {
-      expectedRevision: number;
       idempotencyKey: string;
+      /** @description Project schedule input revision for dependencies and explicit recalculation. */
+      expectedRevision: number;
     };
     RequestRestoreScheduleOverrideDto: {
       idempotencyKey: string;
+      /** @description Current revision of the task/checklist targeted by the override event, not the event or schedule input revision. */
       expectedRevision: number;
       reason: string;
     };
     RequestScheduleOverrideDto: {
-      expectedRevision: number;
       idempotencyKey: string;
+      /** @description Target task or checklist revision, not the project schedule input revision. Read it from task/checklist detail or the previous write current.target. */
+      expectedRevision: number;
       durationDays: number;
       earliestStartDate: string | null;
       manualStartDate: string | null;
@@ -4314,8 +4660,9 @@ export interface components {
       reason: string;
     };
     RequestAddDependencyDto: {
-      expectedRevision: number;
       idempotencyKey: string;
+      /** @description Project schedule input revision for dependencies and explicit recalculation. */
+      expectedRevision: number;
       /** Format: uuid */
       predecessorId: string;
       /** Format: uuid */
@@ -4327,6 +4674,7 @@ export interface components {
     RequestTaskAssignmentDecisionDto: {
       /** @enum {unknown} */
       decision: "ACCEPT" | "DECLINE";
+      /** @description Revision of the recipient assignment offer, not the task. */
       expectedRevision: number;
       idempotencyKey: string;
     };
@@ -6181,6 +6529,7 @@ export interface operations {
         "multipart/form-data": {
           /** Format: binary */
           file: string;
+          idempotencyKey: string;
         };
       };
     };
@@ -6751,6 +7100,10 @@ export interface operations {
         search?: string | null;
         sortBy?: "createdAt" | "name";
         sortOrder?: "asc" | "desc";
+        versionsOffset?: number | null;
+        versionsLimit?: number | null;
+        revisionsOffset?: number | null;
+        revisionsLimit?: number | null;
       };
       header?: never;
       path: {
@@ -12503,6 +12856,29 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  TaskAssignmentConsentController_offer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        projectId: string;
+        assignmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Task assignment acknowledgement */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskAssignmentConsentController_offer"];
         };
       };
     };

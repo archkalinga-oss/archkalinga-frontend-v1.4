@@ -293,6 +293,15 @@ export function contractOperations(client: Transport["client"]) {
         "/projects/{projectId}/schedule/dependencies/{kind}/{id}",
         options,
       ),
+    TaskAssignmentConsentController_offer: (
+      options: FetchOptions<
+        operations["TaskAssignmentConsentController_offer"]
+      >,
+    ) =>
+      client.GET(
+        "/projects/{projectId}/assignment-requests/{assignmentId}",
+        options,
+      ),
     TaskAssignmentConsentController_list: (
       options: FetchOptions<operations["TaskAssignmentConsentController_list"]>,
     ) => client.GET("/projects/{projectId}/assignment-requests", options),

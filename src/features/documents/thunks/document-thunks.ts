@@ -1,3 +1,4 @@
+import { serializeCommandError } from "@/shared/api/request-outcome";
 import { apiData } from "@/shared/api/client";
 import type { operations } from "@/shared/api/schema";
 import { createAppThunk } from "@/store/createAppThunk";
@@ -46,12 +47,29 @@ export const loadDocumentHistory = createAppThunk(
       projectId,
       id,
       offset = 0,
-    }: { projectId: string; id: string; offset?: number },
+      versionsOffset,
+      revisionsOffset,
+    }: {
+      projectId: string;
+      id: string;
+      offset?: number;
+      versionsOffset?: number;
+      revisionsOffset?: number;
+    },
     { extra, signal },
   ) =>
     apiData(
       await extra.client.GET("/projects/{projectId}/documents/{id}", {
-        params: { path: { projectId, id }, query: { offset } },
+        params: {
+          path: { projectId, id },
+          query: {
+            offset,
+            versionsOffset,
+            revisionsOffset,
+            versionsLimit: 30,
+            revisionsLimit: 30,
+          },
+        },
         signal,
       }),
     ),
@@ -59,20 +77,27 @@ export const loadDocumentHistory = createAppThunk(
 export const uploadDocumentVersion = createAppThunk(
   "documents/uploadDocumentVersion",
   async (
-    { projectId, id, file }: { projectId: string; id: string; file: File },
+    {
+      projectId,
+      id,
+      file,
+      idempotencyKey,
+    }: { projectId: string; id: string; file: File; idempotencyKey: string },
     { extra },
   ) =>
     apiData(
       await extra.client.POST("/projects/{projectId}/documents/{id}/files", {
         params: { path: { projectId, id } },
-        body: { file: file.name },
+        body: { file: file.name, idempotencyKey },
         bodySerializer: () => {
           const form = new FormData();
           form.set("file", file);
+          form.set("idempotencyKey", idempotencyKey);
           return form;
         },
       }),
     ),
+  { serializeError: serializeCommandError },
 );
 export const downloadDocumentVersion = createAppThunk(
   "documents/downloadDocumentVersion",
@@ -144,11 +169,13 @@ export const referenceDocumentVersion = createAppThunk(
       id,
       sourceAttachmentId,
       expectedRevision,
+      idempotencyKey,
     }: {
       projectId: string;
       id: string;
       sourceAttachmentId: string;
       expectedRevision: number;
+      idempotencyKey: string;
     },
     { extra },
   ) =>
@@ -157,7 +184,7 @@ export const referenceDocumentVersion = createAppThunk(
         "/projects/{projectId}/documents/{id}/references",
         {
           params: { path: { projectId, id } },
-          body: { sourceAttachmentId, expectedRevision },
+          body: { sourceAttachmentId, expectedRevision, idempotencyKey },
         },
       ),
     ),

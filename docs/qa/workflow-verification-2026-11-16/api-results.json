@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "Reopen returns progress to zero and preserves all three prior immutable attempts.",
+    "Only the recipient reads an offer; decline replays safely and grants no task access.",
+    "105 review notes page without loss; an assignee cannot accept their own submission.",
+    "Current reportee acceptance/reopening stays separate from assignee permissions.",
+    "35 file versions and 35 definition revisions have independent end-of-page metadata.",
+    "Retrying the same multipart file/key produces one file version.",
+    "Starter reference can deliberately pin an immutable submitted output.",
+    "Schedule input edits and calendar exceptions recalculate current dates while historic run timing/calendar and replay receipts stay immutable.",
+    "A new task is explicitly absent from an older run; FS dependencies recalculate and circular dependencies are rejected.",
+    "Explicit recalculation returns a current run and remains a manager-only action."
+  ],
+  "passed": 10
+}

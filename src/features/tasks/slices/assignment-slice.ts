@@ -8,13 +8,16 @@ import { createSlice, isAnyOf, type PayloadAction } from "@reduxjs/toolkit";
 import type { AssignmentState } from "../interfaces/assignment-state";
 import {
   assignmentScope,
+  loadAssignmentOffer,
   loadAssignmentRequests,
   searchAssignmentCandidates,
   type AssignmentRequest,
 } from "../thunks/assignment-thunks";
 
 const initialState: AssignmentState = {
+  generation: 0,
   decisions: {},
+  offers: {},
   names: {},
   candidates: [],
   loading: false,
@@ -39,6 +42,26 @@ const slice = createSlice({
     },
   },
   extraReducers: (builder) => {
+    builder.addCase(loadAssignmentOffer.pending, (state, action) => {
+      state.offers[action.meta.arg.assignmentId] = {
+        loading: true,
+        requestId: action.meta.requestId,
+      };
+    });
+    builder.addCase(loadAssignmentOffer.fulfilled, (state, action) => {
+      const entry = state.offers[action.meta.arg.assignmentId];
+      if (entry?.requestId === action.meta.requestId) {
+        entry.loading = false;
+        entry.data = action.payload;
+      }
+    });
+    builder.addCase(loadAssignmentOffer.rejected, (state, action) => {
+      const entry = state.offers[action.meta.arg.assignmentId];
+      if (entry?.requestId === action.meta.requestId) {
+        entry.loading = false;
+        entry.error = action.meta.aborted ? undefined : action.error.message;
+      }
+    });
     builder.addCase(searchAssignmentCandidates.pending, (state, action) => {
       state.searchRequest = action.meta.requestId;
       state.searchKey = `${action.meta.arg.workspaceId}:${action.meta.arg.search.trim()}`;
@@ -99,7 +122,7 @@ const slice = createSlice({
         changeWorkspace,
         changeProject,
       ),
-      () => initialState,
+      (state) => ({ ...initialState, generation: state.generation + 1 }),
     );
   },
 });

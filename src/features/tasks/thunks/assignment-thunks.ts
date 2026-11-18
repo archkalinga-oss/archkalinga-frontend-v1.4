@@ -1,3 +1,4 @@
+import { serializeCommandError } from "@/shared/api/request-outcome";
 import { apiData } from "@/shared/api/client";
 import type { components } from "@/shared/api/schema";
 import { peopleSearchQuery } from "@/shared/lib/people-search";
@@ -79,6 +80,21 @@ export const decideAssignment = createAppThunk(
           params: { path: { projectId, taskId } },
           body,
         },
+      ),
+    ),
+  { serializeError: serializeCommandError },
+);
+
+export const loadAssignmentOffer = createAppThunk(
+  "assignments/loadOffer",
+  async (
+    { projectId, assignmentId }: { projectId: string; assignmentId: string },
+    { extra, signal },
+  ) =>
+    apiData(
+      await extra.client.GET(
+        "/projects/{projectId}/assignment-requests/{assignmentId}",
+        { params: { path: { projectId, assignmentId } }, signal },
       ),
     ),
 );

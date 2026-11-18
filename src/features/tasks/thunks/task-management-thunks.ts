@@ -111,7 +111,10 @@ export const loadChecklistHistory = createAppThunk(
     apiData(
       await extra.client.GET(
         "/projects/{projectId}/checklist/{itemId}/history",
-        { params: { path: { projectId, itemId }, query: { offset } }, signal },
+        {
+          params: { path: { projectId, itemId }, query: { offset, limit: 30 } },
+          signal,
+        },
       ),
     ),
 );
@@ -139,7 +142,7 @@ export const loadSubmissionDetails = createAppThunk(
         {
           params: {
             path: { projectId, itemId, submissionId, kind },
-            query: { offset },
+            query: { offset, limit: 100 },
           },
           signal,
         },

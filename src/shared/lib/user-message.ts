@@ -21,7 +21,7 @@ export function userMessage(
   if (/REOPEN REASON REQUIRED/.test(code))
     return "Explain why the accepted work needs to reopen before continuing.";
   if (/ASSIGNEE MEMBERSHIP REQUIRED/.test(code))
-    return "A selected person must first accept the required workspace and project invitations. Ask a member manager to invite them, then retry saving after they join. Your draft is retained.";
+    return "A selected person’s membership is unavailable. Refresh the task’s assignments and try again. Your draft is retained.";
   if (/DISCOVERY UNAVAILABLE/.test(code))
     return "People discovery is disabled for this workspace. Ask a workspace owner to enable it.";
   if (/WORKSPACE MEMBERSHIP REQUIRED/.test(code))

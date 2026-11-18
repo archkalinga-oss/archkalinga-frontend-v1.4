@@ -286,6 +286,7 @@ test("document uploads include the required file body rather than an empty POST"
       uploadDocumentVersion({
         projectId: "project",
         id: "document",
+        idempotencyKey: "document-upload-original-key",
         file: new File(["synthetic notes"], "notes.txt", {
           type: "text/plain",
         }),
@@ -298,6 +299,7 @@ test("document uploads include the required file body rather than an empty POST"
     /multipart\/form-data; boundary=/,
   );
   const form = await uploaded.formData();
+  assert.equal(form.get("idempotencyKey"), "document-upload-original-key");
   assert.equal((form.get("file") as File).name, "notes.txt");
   assert.equal(await (form.get("file") as File).text(), "synthetic notes");
 });

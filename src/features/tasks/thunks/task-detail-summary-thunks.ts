@@ -26,7 +26,10 @@ export const loadTaskDetailSummary = createAppThunk(
           await extra.client.GET(
             "/projects/{projectId}/tasks/{taskId}/documents",
             {
-              params: { path: { projectId, taskId }, query: { offset } },
+              params: {
+                path: { projectId, taskId },
+                query: { offset, limit: 30 },
+              },
               signal,
             },
           ),
@@ -43,37 +46,14 @@ export const loadTaskDetailSummary = createAppThunk(
             : !row.document.checklistItemId),
       );
       const deliverables = itemId
-        ? await Promise.all(
-            relevant.map(async (row) => {
-              try {
-                const detail = apiData(
-                  await extra.client.GET(
-                    "/projects/{projectId}/documents/{id}",
-                    {
-                      params: { path: { projectId, id: row.document.id } },
-                      signal,
-                    },
-                  ),
-                );
-                return {
-                  id: row.document.id,
-                  name: row.definition.name,
-                  attachmentId: detail.currentVersion?.tombstonedAt
-                    ? null
-                    : (detail.currentVersion?.id ?? null),
-                  uploaded:
-                    !!detail.currentVersion &&
-                    !detail.currentVersion.tombstonedAt,
-                };
-              } catch {
-                return {
-                  id: row.document.id,
-                  name: row.definition.name,
-                  uploaded: null,
-                };
-              }
-            }),
-          )
+        ? relevant.map((row) => ({
+            id: row.document.id,
+            name: row.definition.name,
+            attachmentId: row.latestFile?.tombstonedAt
+              ? null
+              : (row.latestFile?.id ?? null),
+            uploaded: !!row.latestFile && !row.latestFile.tombstonedAt,
+          }))
         : [];
       return { count: relevant.length, deliverables };
     }

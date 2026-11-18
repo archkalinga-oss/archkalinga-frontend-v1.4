@@ -12,6 +12,7 @@ import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { ArrowUpRight, GitBranch } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { loadChecklistHistory } from "../thunks/task-management-thunks";
 import { loadTask } from "../thunks/task-thunks";
@@ -37,6 +38,12 @@ export function ChecklistDetailPage({
   itemId: string;
 }) {
   const dispatch = useAppDispatch();
+  const returnTo = useSearchParams().get("returnTo");
+  const safeReturn =
+    returnTo?.startsWith(`/projects/${projectId}/tasks?`) ||
+    returnTo === `/projects/${projectId}/tasks`
+      ? returnTo
+      : `/projects/${projectId}/tasks`;
   const state = useAppSelector((s) => s.tasks);
   const item = state.checklists[itemId];
   const task = state.entities[taskId];
@@ -100,6 +107,12 @@ export function ChecklistDetailPage({
   );
   return (
     <div className="work-detail">
+      <Link
+        href={safeReturn}
+        className="mb-4 inline-block text-sm text-emerald-800 underline"
+      >
+        ← Back to work
+      </Link>
       <TaskBreadcrumbs projectId={projectId} taskId={taskId} includeCurrent />
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">

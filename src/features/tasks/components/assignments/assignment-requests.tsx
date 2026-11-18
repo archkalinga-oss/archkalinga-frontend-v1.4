@@ -1,10 +1,15 @@
 "use client";
+import { outcomeIsUnknown } from "@/shared/api/request-outcome";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { clearAuthorizedViews } from "@/store/events";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import {
+  loadWorkspaces,
+  loadWorkspaceProjects,
+} from "@/features/projects/thunks/project-thunks";
+import { useEffect, useRef, useState } from "react";
 import { useAssignmentRequests } from "../../hooks/assignments/use-assignment-members";
 import {
   assignmentStatusLabel,
@@ -12,16 +17,17 @@ import {
 } from "../../slices/assignment-slice";
 import {
   decideAssignment,
+  loadAssignmentOffer,
   loadAssignmentRequests,
   type AssignmentDecision,
   type AssignmentRequest,
 } from "../../thunks/assignment-thunks";
-function RequestDecision({
+export function RequestDecision({
   projectId,
   request,
 }: {
   projectId: string;
-  request: AssignmentRequest;
+  request: Pick<AssignmentRequest, "id" | "taskId" | "revision">;
 }) {
   const dispatch = useAppDispatch();
   const [busy, setBusy] = useState(false);
@@ -53,12 +59,15 @@ function RequestDecision({
       // Read capabilities again; a selected identity is never an optimistic grant.
       dispatch(clearAuthorizedViews());
       dispatch(recordAssignmentDecision({ projectId, ...result }));
+      void dispatch(
+        loadAssignmentOffer({ projectId, assignmentId: result.current.id }),
+      );
+      if (result.current.status === "ACCEPTED") {
+        void dispatch(loadWorkspaces());
+        void dispatch(loadWorkspaceProjects(result.current.workspaceId));
+      }
     } catch (failure) {
-      const code =
-        typeof failure === "object" && failure && "code" in failure
-          ? String(failure.code)
-          : "";
-      const ambiguous = !code || /^HTTP_5/.test(code);
+      const ambiguous = outcomeIsUnknown(failure);
       setUncertain(ambiguous);
       if (!ambiguous) setCommand(undefined);
       setError(
@@ -186,7 +195,8 @@ export function NotificationAssignment({
     <div className="mt-3 grid gap-2">
       <p>{request.title} · Pending acceptance</p>
       <p className="text-sm text-slate-600">
-        Accepting responsibility is separate from joining the project.
+        Accepting this task also joins its workspace and project. Declining
+        grants no access.
       </p>
       <RequestDecision
         key={`${request.id}:${request.revision}`}
@@ -216,6 +226,79 @@ export function TaskAssignmentStatus({
           {request.displayName} · {assignmentStatusLabel(request.status)}
         </p>
       ))}
+    </section>
+  );
+}
+
+export function AssignmentOfferPage({
+  projectId,
+  assignmentId,
+}: {
+  projectId: string;
+  assignmentId: string;
+}) {
+  const dispatch = useAppDispatch();
+  const entry = useAppSelector((s) => s.assignments.offers[assignmentId]);
+  const generation = useAppSelector((s) => s.assignments.generation);
+  useEffect(() => {
+    const pending = dispatch(loadAssignmentOffer({ projectId, assignmentId }));
+    return () => pending.abort();
+  }, [dispatch, projectId, assignmentId, generation]);
+  const offer = entry?.data;
+  return (
+    <section className="mx-auto grid max-w-2xl gap-5 rounded-xl border bg-white p-6">
+      <Link
+        href="/notifications"
+        className="text-sm text-emerald-800 underline"
+      >
+        ← Back to inbox
+      </Link>
+      <h1>Task responsibility</h1>
+      {(!entry || entry.loading) && (
+        <p role="status">Loading assignment offer…</p>
+      )}
+      {entry?.error && (
+        <div role="alert">
+          <p>{userMessage(entry.error, "This offer is unavailable.")}</p>
+          <Button
+            onClick={() =>
+              void dispatch(loadAssignmentOffer({ projectId, assignmentId }))
+            }
+          >
+            Retry offer
+          </Button>
+        </div>
+      )}
+      {offer && (
+        <>
+          <h2>{offer.title}</h2>
+          <p>
+            {offer.workspaceName} · {offer.projectName}
+          </p>
+          <p>
+            Accepting joins this workspace and project and makes you responsible
+            for the task’s checklist work. Declining grants no access.
+          </p>
+          {offer.canDecide ? (
+            <RequestDecision projectId={projectId} request={offer} />
+          ) : (
+            <div>
+              <p>
+                This offer is{" "}
+                {assignmentStatusLabel(offer.status).toLowerCase()}.
+              </p>
+              {offer.status === "ACCEPTED" && (
+                <Link
+                  href={`/projects/${projectId}/tasks/${offer.taskId}`}
+                  className="text-emerald-800 underline"
+                >
+                  Open task
+                </Link>
+              )}
+            </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

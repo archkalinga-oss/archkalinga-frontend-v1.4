@@ -20,8 +20,9 @@ export function TaskSelect({
   required?: boolean;
 }) {
   const [offset, setOffset] = useState(0);
+  const [search, setSearch] = useState("");
   const dispatch = useAppDispatch();
-  const query = useAppSelector((s) => s.tasks.choices[offset]);
+  const query = useAppSelector((s) => s.tasks.choices[`${offset}:${search}`]);
   const version = useAppSelector((s) => s.tasks.version);
   const entities = useAppSelector((s) => s.tasks.entities);
   const data = useMemo(
@@ -29,12 +30,24 @@ export function TaskSelect({
     [query?.ids, entities],
   );
   useEffect(() => {
-    const pending = dispatch(loadTaskChoices({ projectId, offset }));
+    const pending = dispatch(loadTaskChoices({ projectId, offset, search }));
     return () => pending.abort();
-  }, [dispatch, projectId, offset, version]);
+  }, [dispatch, projectId, offset, version, search]);
 
   return (
     <div className="stack grid gap-4 min-w-0 *:min-w-0">
+      <label className="grid gap-2 text-sm">
+        Search tasks
+        <Input
+          type="search"
+          aria-label={`Search ${label.toLowerCase()}`}
+          value={search}
+          onChange={(event) => {
+            setOffset(0);
+            setSearch(event.target.value);
+          }}
+        />
+      </label>
       <label>
         {label}
         <SelectField
@@ -61,31 +74,36 @@ export function TaskSelect({
           <Button
             type="button"
             onClick={() =>
-              void dispatch(loadTaskChoices({ projectId, offset }))
+              void dispatch(loadTaskChoices({ projectId, offset, search }))
             }
           >
             Retry choices
           </Button>
         </p>
       )}
-      <div className="actions flex gap-2 items-center flex-wrap [@media(max-width:600px)]:gap-1.5">
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={!offset}
-          onClick={() => setOffset((v) => Math.max(0, v - 100))}
-        >
-          Previous choices
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={!query || offset + 100 >= (query?.total ?? 0)}
-          onClick={() => setOffset((v) => v + 100)}
-        >
-          More choices
-        </Button>
-      </div>
+      {!query?.loading && !query?.error && data.length === 0 && (
+        <p className="text-sm text-slate-600">No matching tasks.</p>
+      )}
+      {(offset > 0 || (query?.total ?? 0) > 100) && (
+        <div className="actions flex gap-2 items-center flex-wrap [@media(max-width:600px)]:gap-1.5">
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={!offset}
+            onClick={() => setOffset((v) => Math.max(0, v - 100))}
+          >
+            Previous choices
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={!query || offset + 100 >= (query?.total ?? 0)}
+            onClick={() => setOffset((v) => v + 100)}
+          >
+            More choices
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
