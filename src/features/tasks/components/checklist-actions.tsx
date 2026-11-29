@@ -1,4 +1,5 @@
 "use client";
+import { isBranchedSource } from "../utils/branched-source";
 import { stageLabel } from "@/shared/lib/display-format";
 import { ActionMenu, ActionMenuItem } from "@/shared/ui/action-menu";
 import { Button } from "@/shared/ui/button";
@@ -44,13 +45,15 @@ export function ChecklistActions({
     onDraftChange,
     onCompleted,
   });
-  if (item.linkedChildTaskId)
-    return (
+  if (isBranchedSource(item))
+    return item.linkedChildTaskId ? (
       <Link
         href={`/projects/${item.projectId}/tasks/${item.linkedChildTaskId}`}
       >
         Continue in linked child task →
       </Link>
+    ) : (
+      <p>This checklist summarizes linked child work and is read-only.</p>
     );
   return (
     <>
@@ -219,7 +222,7 @@ export function ChecklistActions({
                 : action === "ACCEPT"
                   ? "Accept the captured submission and mark this checklist done. Its submitted evidence remains in history."
                   : action === "REOPEN"
-                    ? "Explain why this work needs to reopen. It returns to In progress; the earlier acceptance and submitted evidence remain in history."
+                    ? "Explain why this work needs to reopen. It returns to In progress; the earlier acceptance and submitted evidence remain in history. After reopening, an accepted assignee can use Add child task to branch this checklist."
                     : action === "SUBMIT"
                       ? resubmitting
                         ? "Send the corrected work back to the reportee. The previous submission and requested corrections remain in history."

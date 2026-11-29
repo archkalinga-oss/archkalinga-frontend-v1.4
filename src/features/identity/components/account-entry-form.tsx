@@ -1,5 +1,4 @@
 "use client";
-import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { InputOTP } from "@/shared/ui/input-otp";
@@ -170,10 +169,7 @@ function AccountEntrySession({
         )}
         {state.error && (
           <p role="alert" className="auth-error">
-            {userMessage(
-              state.error,
-              "We couldn’t complete that just now. Please try again.",
-            )}
+            {state.error}
           </p>
         )}
         {state.notice && !(isCompleted && mode === "verify") && (

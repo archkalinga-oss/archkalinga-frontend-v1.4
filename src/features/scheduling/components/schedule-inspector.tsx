@@ -21,7 +21,10 @@ export function ScheduleInspector({
 }) {
   const dispatch = useAppDispatch();
   const item = useAppSelector((s) => s.scheduling.inspected);
-  const version = useAppSelector((s) => s.scheduling.version);
+  const version = useAppSelector(
+    (s) =>
+      `${s.scheduling.version}:${s.projects.current?.currentScheduleRunId ?? ""}`,
+  );
   const error = useAppSelector((s) => s.scheduling.error);
   useEffect(() => {
     const pending = dispatch(
@@ -74,7 +77,7 @@ export function ScheduleInspector({
               <p>Late finish: {displayDate(item.lateFinishDate)}</p>
               <p>Total float: {item.totalFloat} days</p>
               <p>Free float: {item.freeFloat} days</p>
-              <p>Critical path: {item.critical ? "Yes" : "No"}</p>
+              <p>Contains critical work: {item.critical ? "Yes" : "No"}</p>
             </div>
             {item.calendar && (
               <p className="text-sm text-slate-600">

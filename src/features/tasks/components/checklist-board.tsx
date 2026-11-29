@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskCreateDialog } from "./task-create-dialog";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { DragDropProvider } from "@dnd-kit/react";
@@ -48,6 +49,8 @@ export function ChecklistBoard({
   const router = useRouter();
   const state = useAppSelector((s) => s.tasks);
   const rows = useAppSelector(selectBoardItems);
+  const userId = useAppSelector((s) => s.identity.profile?.id);
+  const [branching, setBranching] = useState<ChecklistItem>();
   const project = useAppSelector((s) => s.projects.current);
   const [workflow, setWorkflow] = useState<BoardWorkflow>();
   const [workflowDraft, setWorkflowDraft] =
@@ -146,7 +149,10 @@ export function ChecklistBoard({
   }
 
   return (
-    <section aria-label="Checklist Kanban" className="grid min-w-0 gap-4">
+    <section
+      aria-label="Checklist Kanban"
+      className="checklist-board grid min-w-0 gap-4"
+    >
       <BoardFilterBar
         filters={filters}
         tasks={taskChoices}
@@ -180,9 +186,8 @@ export function ChecklistBoard({
         }
       />
       <p className="m-0 text-xs text-slate-600">
-        Cards are checklist work within a task. Move forward to submit and
-        review; only the reviewer can mark work Done. Moving accepted work back
-        reopens it with a reason and keeps its acceptance history.
+        Each card is a checklist. Submit completed work for review; the reviewer
+        accepts it to mark it done.
       </p>
       <BoardColumnsDialog
         projectId={projectId}
@@ -200,8 +205,8 @@ export function ChecklistBoard({
         clearFilters={() => updateFilters(clearFilters)}
       />
       <p id={navigationHelpId} className="sr-only">
-        Drag empty space to pan. Use horizontal scrolling or Shift plus the
-        mouse wheel. Drag card grips to reorder cards.
+        Drag card grips to reorder. Scroll horizontally or drag empty space to
+        see more columns.
       </p>
       <DragDropProvider
         plugins={plugins}
@@ -218,7 +223,7 @@ export function ChecklistBoard({
             aria-describedby={navigationHelpId}
             tabIndex={0}
             aria-busy={state.board.loading}
-            className="relative grid cursor-grab data-panning:cursor-grabbing data-panning:select-none auto-cols-[min(19rem,85vw)] grid-flow-col items-start gap-3 overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200/80 bg-slate-100/70 p-2.5 sm:p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            className="checklist-board-canvas relative grid cursor-grab data-panning:cursor-grabbing data-panning:select-none auto-cols-[min(19rem,85vw)] grid-flow-col items-start gap-3 overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200/80 bg-slate-100/70 p-2.5 sm:p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
           >
             {visibleColumns.map((column) => {
               const cards = cardsByColumn.get(column.id) ?? [];
@@ -263,6 +268,14 @@ export function ChecklistBoard({
                         )
                       }
                       onMove={(destination) => void move(row, destination)}
+                      onBranch={
+                        userId &&
+                        state.entities[row.taskId]?.assigneeUserIds?.includes(
+                          userId,
+                        )
+                          ? () => setBranching(row)
+                          : undefined
+                      }
                       onOpen={() => openWork(row.taskId, row.id)}
                       onOpenTask={() => openWork(row.taskId)}
                       onWorkflow={() => {
@@ -294,6 +307,16 @@ export function ChecklistBoard({
         >
           Load more checklists
         </Button>
+      )}
+      {branching && (
+        <TaskCreateDialog
+          projectId={projectId}
+          branchFrom={{
+            checklistItemId: branching.id,
+            expectedRevision: branching.revision,
+          }}
+          onClose={() => setBranching(undefined)}
+        />
       )}
       <BoardWorkflowDialog
         projectId={projectId}

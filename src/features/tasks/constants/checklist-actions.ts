@@ -4,6 +4,6 @@ export const checklistActionLabels = {
   ACCEPT: "Accept and mark done",
   REJECT: "Request changes",
   WITHDRAW: "Withdraw submission",
-  REOPEN: "Reopen for work",
+  REOPEN: "Reopen",
   PLACE: "Reorder",
 };

@@ -1,3 +1,4 @@
+import { isBranchedSource } from "../branched-source";
 import type {
   BoardColumnModel,
   BoardDestination,
@@ -28,9 +29,12 @@ export function buildChecklistCardView({
   busy: boolean;
   columnFor: (item: ChecklistItem) => string;
 }): ChecklistCardView {
-  const canPlace = item.capabilities.some(
-    (capability) => capability.action === "PLACE" && capability.allowed,
-  );
+  const isSource = isBranchedSource(item);
+  const canPlace =
+    !isSource &&
+    item.capabilities.some(
+      (capability) => capability.action === "PLACE" && capability.allowed,
+    );
   return {
     item,
     taskTitle: task?.title ?? "Task",
@@ -49,13 +53,16 @@ export function buildChecklistCardView({
     canPlace,
     busy,
     canDropBefore:
+      !isSource &&
       !!dragged &&
+      !isBranchedSource(dragged) &&
       dragged.id !== item.id &&
       columnFor(dragged) === columnId &&
       dragged.capabilities.some(
         (capability) => capability.action === "PLACE" && capability.allowed,
       ),
     disabled:
+      isSource ||
       busy ||
       (!canPlace &&
         !destinations.some((target) =>
@@ -111,6 +118,7 @@ export function buildChecklistColumnView({
         : "No checklists",
     canDropAtEnd:
       !!dragged &&
+      !isBranchedSource(dragged) &&
       columnFor(dragged) === column.id &&
       dragged.capabilities.some(
         (capability) => capability.action === "PLACE" && capability.allowed,

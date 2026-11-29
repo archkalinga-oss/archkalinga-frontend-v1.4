@@ -9,9 +9,11 @@ export type TaskFormEdit =
 export function createTaskDraftFromSnapshot(
   snapshot: TaskFormSnapshot,
 ): TaskBundleInput {
+  const { parentTaskId, ...writableTask } = snapshot.task;
+  void parentTaskId;
   return {
     idempotencyKey: "",
-    task: structuredClone(snapshot.task),
+    task: structuredClone(writableTask),
     checklists: structuredClone(snapshot.checklists),
     starterDocuments: snapshot.starterDocuments.map((doc) => ({
       ...doc,

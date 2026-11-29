@@ -1,0 +1,83 @@
+{
+  "passed": true,
+  "root": "a16d7723-126d-47a6-9380-81b650ff18cb",
+  "child": "e98f0265-4987-494f-91bd-c9387d9548c5",
+  "grandchild": "15d98c24-5f7b-4c8c-b6b9-d7a7cfdade7c",
+  "writes": [
+    {
+      "method": "POST",
+      "body": {
+        "idempotencyKey": "59b2f587-753e-4186-b087-5b12d9ef16dd",
+        "task": {
+          "title": "Branching E2E child",
+          "description": "",
+          "assigneeUserIds": ["d6d879d0-44f5-4611-94ae-a30e6dcedda7"]
+        },
+        "checklists": [
+          {
+            "localId": "d54dccd1-86cc-49d9-8154-b109a02b02be",
+            "title": "Child source checklist 54c5bd55-816a-4d73-990b-ed4a6a4b5b3f",
+            "description": "",
+            "deliverables": []
+          }
+        ],
+        "starterDocuments": [],
+        "dependencies": [],
+        "taskDependencies": [],
+        "branchFrom": {
+          "checklistItemId": "e96d1916-6a53-4220-8a48-bec5e63c9b2e",
+          "expectedRevision": 1
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "body": {
+        "idempotencyKey": "f3559089-f026-428f-85f0-64e5b33c5d82",
+        "task": {
+          "title": "Branching E2E grandchild",
+          "description": "",
+          "assigneeUserIds": ["d6d879d0-44f5-4611-94ae-a30e6dcedda7"]
+        },
+        "checklists": [
+          {
+            "localId": "648b229c-6fba-4bc6-b2b9-26281a39ad06",
+            "title": "Grandchild executable work",
+            "description": "",
+            "deliverables": []
+          }
+        ],
+        "starterDocuments": [],
+        "dependencies": [],
+        "taskDependencies": [],
+        "branchFrom": {
+          "checklistItemId": "53d38db5-fda1-4c03-8c54-583310c8eb18",
+          "expectedRevision": 1
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "body": {
+        "idempotencyKey": "68cb7750-56d5-41ea-b53c-03fe36f40f89",
+        "expectedRevision": 1,
+        "branchFrom": {
+          "checklistItemId": "53d38db5-fda1-4c03-8c54-583310c8eb18",
+          "expectedRevision": 2
+        },
+        "task": {
+          "title": "Branching E2E grandchild edited"
+        }
+      }
+    }
+  ],
+  "checks": [
+    "root checklist creates linked child",
+    "child checklist creates linked grandchild",
+    "blank branch metadata",
+    "editable payload omits ancestry",
+    "grandchild edit retains parent and source",
+    "branched source cannot branch twice",
+    "no browser errors"
+  ]
+}

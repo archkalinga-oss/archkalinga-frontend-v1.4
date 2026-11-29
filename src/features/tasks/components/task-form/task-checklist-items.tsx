@@ -8,12 +8,16 @@ export function TaskChecklistItems({
   onChange,
   limit,
   onEdit,
+  lockedIds = [],
 }: {
   items: Item[];
   onChange: (items: Item[]) => void;
   limit: number;
   onEdit: (item: Item) => void;
+  lockedIds?: string[];
 }) {
+  const locked = (item: Item) => !!item.id && lockedIds.includes(item.id);
+  const hasLocked = items.some(locked);
   return (
     <section className="stack grid gap-4 min-w-0 *:min-w-0">
       <div className="package-section-heading flex items-center justify-between gap-3 pb-4 border-b border-b-[#e4e7ec] [&_h3]:m-0 [&_p]:mr-0 [&_p]:mb-0 [&_p]:ml-0 [&_p]:mt-1.5 [&_p]:text-[13px] [@media(max-width:600px)]:flex-wrap">
@@ -62,6 +66,7 @@ export function TaskChecklistItems({
             </span>
             <div className="package-item-copy [&_p]:mr-0 [&_p]:mb-0 [&_p]:ml-0 [&_p]:text-[#687386] [&_p]:text-[12px] [&_p]:mt-1 [&_p]:wrap-anywhere min-w-0 flex-1 [&_strong]:block [&_strong]:wrap-anywhere [&_strong]:text-[14px] [&_.package-description]:[-webkit-line-clamp:1]">
               <strong>{item.title || "Untitled checklist"}</strong>
+              {locked(item) && <p>Linked child work · read-only</p>}
               <p className="package-description overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">
                 {item.description || "No description added."}
               </p>
@@ -81,7 +86,12 @@ export function TaskChecklistItems({
                 Needs title
               </span>
             )}
-            <Button type="button" variant="ghost" onClick={() => onEdit(item)}>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={locked(item)}
+              onClick={() => onEdit(item)}
+            >
               Edit
             </Button>
           </div>
@@ -90,7 +100,7 @@ export function TaskChecklistItems({
               type="button"
               variant="ghost"
               aria-label={`Move checklist ${index + 1} up`}
-              disabled={index === 0}
+              disabled={hasLocked || index === 0}
               onClick={() => {
                 const reordered = [...items];
                 reordered.splice(index - 1, 0, ...reordered.splice(index, 1));
@@ -103,7 +113,7 @@ export function TaskChecklistItems({
               type="button"
               variant="ghost"
               aria-label={`Move checklist ${index + 1} down`}
-              disabled={index === items.length - 1}
+              disabled={hasLocked || index === items.length - 1}
               onClick={() => {
                 const reordered = [...items];
                 reordered.splice(index + 1, 0, ...reordered.splice(index, 1));
@@ -116,6 +126,7 @@ export function TaskChecklistItems({
               type="button"
               variant="ghost"
               aria-label={`Remove checklist ${index + 1}`}
+              disabled={locked(item) || items.slice(index + 1).some(locked)}
               onClick={() => onChange(items.filter((_, i) => i !== index))}
             >
               <Trash2 size={16} />

@@ -3,7 +3,6 @@ import {
   ChecklistActions,
   type ChecklistActionDraft,
 } from "@/features/tasks/components/checklist-actions";
-import { workDetailTabs } from "@/features/tasks/constants/detail-tabs";
 import {
   checklistNextAction,
   correctionFileState,
@@ -28,7 +27,7 @@ export function ChecklistWorkflowPanel({
   task: TaskSummary | undefined;
   summary: TaskDetailSummary | undefined;
   tab: string;
-  setTab: (value: (typeof workDetailTabs)[number]) => void;
+  setTab: (value: string) => void;
   workflowDraft: Partial<ChecklistActionDraft> | undefined;
   setWorkflowDraft: Dispatch<
     SetStateAction<Partial<ChecklistActionDraft> | undefined>
@@ -69,7 +68,7 @@ export function ChecklistWorkflowPanel({
       (changesRequested && correctionFiles === "unchanged")) &&
     !!task?.capabilities?.canExecute;
   return (
-    <section className="work-handoff mb-5 rounded-2xl border p-4 sm:p-5">
+    <section className="work-handoff rounded-2xl border p-4 sm:p-5">
       <h2 className="mb-2 text-sm font-semibold">
         {changesRequested ? "Changes requested" : checklistNextAction(item)}
       </h2>
@@ -121,9 +120,9 @@ export function ChecklistWorkflowPanel({
                 : `${uploadedDeliverables} of ${summary.documents} ${summary.documents === 1 ? "output" : "outputs"} uploaded${uncheckedDeliverables ? ` · ${uncheckedDeliverables} could not be checked` : ""}`}
         </p>
       )}
-      {tab !== "Task Resources" && (
+      {tab !== "Expected outputs" && (
         <p className="mt-2 text-xs text-slate-500">
-          Inputs and expected outputs are together in Files & deliverables.
+          Upload and review deliverables in Expected outputs.
         </p>
       )}
       <ChecklistActions
@@ -139,18 +138,18 @@ export function ChecklistWorkflowPanel({
         missingDeliverables={preparing ? missingDeliverables : 0}
         preferDeliverables={preferDeliverables}
         deliverablesAction={
-          tab !== "Task Resources" &&
+          tab !== "Expected outputs" &&
           preparing &&
           summary?.documents !== 0 && (
             <Button
               variant={preferDeliverables ? "primary" : "secondary"}
-              onClick={() => setTab("Task Resources")}
+              onClick={() => setTab("Expected outputs")}
             >
               {preferDeliverables
                 ? changesRequested && missingDeliverables === 0
                   ? "Review and update files"
                   : "Add missing files"
-                : "View deliverables"}
+                : "View expected outputs"}
             </Button>
           )
         }

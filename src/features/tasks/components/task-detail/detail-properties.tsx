@@ -107,7 +107,7 @@ export function ScheduleProperties({
   schedule: TaskDetailSummary | undefined;
 }) {
   return (
-    <dl className="grid gap-3 text-sm">
+    <dl className="work-schedule-properties grid gap-3 text-sm">
       {[
         ["Duration", displayDuration(duration)],
         [

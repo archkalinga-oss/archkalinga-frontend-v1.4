@@ -24,10 +24,14 @@ export function RequestDetailPage({
   return (
     <>
       <Link
-        href={`/projects/${projectId}/change-requests`}
+        href={
+          state.detail?.id === requestId
+            ? `/projects/${projectId}/tasks/${state.detail.taskId}?section=change-requests`
+            : `/projects/${projectId}/tasks`
+        }
         className="mb-5 inline-block text-xs text-slate-500"
       >
-        ← All change requests
+        ← Back to task change requests
       </Link>
       <PageHeading
         title="Change request"

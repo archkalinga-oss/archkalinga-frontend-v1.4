@@ -27,7 +27,6 @@ test("wizard rejects fractional durations/lags and ambiguous upload references",
     task: {
       title: "Drawing",
       description: "",
-      parentTaskId: null,
       assigneeUserIds: [],
     },
     checklists: [],

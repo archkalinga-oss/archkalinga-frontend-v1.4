@@ -15,8 +15,8 @@ export const boardStages = [
   {
     id: ChecklistStage.InReview,
     label: "In review",
-    dot: "bg-violet-600",
-    badge: "bg-violet-100 text-violet-900",
+    dot: "bg-amber-600",
+    badge: "bg-amber-100 text-amber-900",
   },
   {
     id: ChecklistStage.Done,

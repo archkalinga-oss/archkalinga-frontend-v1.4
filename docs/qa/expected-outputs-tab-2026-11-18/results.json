@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "dedicated output tab",
+    "input files separated",
+    "Add missing files opens outputs",
+    "upload control available for assignee",
+    "deliverables deep link and reload",
+    "four tabs fit mobile viewport",
+    "branch source remains read-only"
+  ],
+  "errors": []
+}

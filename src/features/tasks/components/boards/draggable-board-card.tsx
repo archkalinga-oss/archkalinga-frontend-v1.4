@@ -12,7 +12,12 @@ import {
   TooltipTrigger,
 } from "@/shared/ui/tooltip";
 import { useDraggable } from "@dnd-kit/react";
-import { CalendarDays, GripVertical, ShieldCheck } from "lucide-react";
+import {
+  CalendarDays,
+  GripVertical,
+  ShieldCheck,
+  CornerUpLeft,
+} from "lucide-react";
 import type { ReactNode } from "react";
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
   month: "short",
@@ -30,9 +35,18 @@ function CardPeople({
 }) {
   return (
     <TooltipProvider delay={200}>
-      <dl className="m-0 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
-        <div>
-          <dt className="text-[10px] font-semibold text-slate-600">Reportee</dt>
+      <dl className="board-card-people">
+        <div className="min-w-0">
+          <dt>Assignees</dt>
+          <dd className="m-0 mt-1 min-h-7">
+            <AssigneeAvatars
+              assignees={assignees}
+              assigneeCount={assigneeCount}
+            />
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt>Reportee</dt>
           <dd className="m-0 mt-1 flex min-h-7 items-center">
             {reportee ? (
               <PersonAvatar name={reportee} reviewer />
@@ -46,17 +60,6 @@ function CardPeople({
                 <ShieldCheck size={13} aria-hidden="true" />
               </span>
             )}
-          </dd>
-        </div>
-        <div className="min-w-0 border-l border-slate-100 pl-3">
-          <dt className="text-[10px] font-semibold text-slate-600">
-            Assignees
-          </dt>
-          <dd className="m-0 mt-1 min-w-0">
-            <AssigneeAvatars
-              assignees={assignees}
-              assigneeCount={assigneeCount}
-            />
           </dd>
         </div>
       </dl>
@@ -75,6 +78,7 @@ export function DraggableBoardCard({
   assigneeCount,
   endDate,
   done,
+  stage,
   onOpenTask,
   actions,
   onOpen,
@@ -90,6 +94,7 @@ export function DraggableBoardCard({
   assigneeCount: number;
   endDate?: string | null;
   done: boolean;
+  stage?: string | null;
   onOpenTask: () => void;
   actions: ReactNode;
   onOpen: () => void;
@@ -109,65 +114,64 @@ export function DraggableBoardCard({
   return (
     <article
       ref={ref}
-      className="min-w-0 cursor-auto rounded-lg border border-slate-200 bg-white p-3 shadow-xs transition-colors hover:border-slate-400 data-dragging:opacity-60 motion-reduce:transition-none"
+      className="board-card"
+      data-stage={stage}
       data-dragging={isDragging || undefined}
     >
-      <div className="flex items-start gap-0.5">
-        <TooltipProvider delay={250}>
-          <Tooltip>
-            <TooltipTrigger
-              render={<Button variant="unstyled" />}
-              data-board-card-title={id}
-              className="min-h-9 min-w-0 flex-1 justify-start border-0 bg-transparent p-0 text-left text-sm font-semibold text-slate-900 hover:bg-transparent hover:text-emerald-800 hover:underline"
-              onClick={() => {
-                if (!isDragging) onOpen();
-              }}
-            >
-              <span className="wrap-anywhere">{title}</span>
-            </TooltipTrigger>
-            <TooltipContent role="tooltip" className="wrap-anywhere">
-              Checklist: {title}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+      <div className="board-card-toolbar">
         <Button
-          variant="ghost"
-          className={cn(
-            "size-9 shrink-0 cursor-grab touch-none p-0 active:cursor-grabbing",
-            disabled && "invisible",
-          )}
-          ref={handleRef}
-          disabled={disabled}
-          tabIndex={disabled ? -1 : undefined}
-          aria-label={`Drag ${title}`}
+          variant="unstyled"
+          className="board-card-parent"
+          onClick={() => {
+            if (!isDragging) onOpenTask();
+          }}
+          aria-label={`Open parent task: ${taskTitle}`}
+          title={`Task: ${taskTitle}`}
         >
-          <GripVertical size={17} aria-hidden="true" />
+          <CornerUpLeft size={12} className="shrink-0" aria-hidden="true" />
+          <span className="sr-only">Task:</span>
+          <span className="min-w-0 truncate">{taskTitle}</span>
         </Button>
-        {actions}
+        <div className="board-card-controls">
+          <Button
+            variant="ghost"
+            className={cn(
+              "size-9 shrink-0 cursor-grab touch-none p-0 active:cursor-grabbing",
+              disabled && "invisible",
+            )}
+            ref={handleRef}
+            disabled={disabled}
+            tabIndex={disabled ? -1 : undefined}
+            aria-label={`Drag ${title}`}
+          >
+            <GripVertical size={17} aria-hidden="true" />
+          </Button>
+          {actions}
+        </div>
       </div>
-      <Button
-        variant="unstyled"
-        className="inline-flex max-w-full items-center gap-1 justify-start border-0 bg-slate-100 px-2 py-1 text-left text-xs text-slate-700 hover:bg-slate-200"
-        onClick={() => {
-          if (!isDragging) onOpenTask();
-        }}
-        aria-label={`Open parent task: ${taskTitle}`}
-        title={`Task: ${taskTitle}`}
-      >
-        <span className="shrink-0 font-medium text-slate-500">Task:</span>
-        <span className="min-w-0 truncate">{taskTitle}</span>
-      </Button>
+      <TooltipProvider delay={250}>
+        <Tooltip>
+          <TooltipTrigger
+            render={<Button variant="unstyled" />}
+            data-board-card-title={id}
+            className="board-card-title"
+            onClick={() => {
+              if (!isDragging) onOpen();
+            }}
+          >
+            <span className="wrap-anywhere">{title}</span>
+          </TooltipTrigger>
+          <TooltipContent role="tooltip" className="wrap-anywhere">
+            Checklist: {title}
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
       {description?.trim() && (
-        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
-          {description.trim()}
-        </p>
+        <p className="board-card-description">{description.trim()}</p>
       )}
-      <div className="mt-3 grid gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
-        {handoff && (
-          <p className="m-0 text-[11px] font-medium text-slate-600">
-            {handoff}
-          </p>
-        )}
+      <div className="board-card-footer">
+        {handoff && <p className="board-card-handoff">{handoff}</p>}
         <CardPeople
           reportee={reportee}
           assignees={assignees}

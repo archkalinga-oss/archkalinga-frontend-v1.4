@@ -18,7 +18,7 @@ export type TaskSummary = Partial<Omit<TaskDetail, "checklist" | "children">> &
   Partial<
     Pick<TaskTreeItem, "assignees" | "reportee" | "startDate" | "endDate">
   >;
-export type ChecklistItem = Omit<TaskDetail["checklist"][number], "progress">;
+export type ChecklistItem = TaskDetail["checklist"][number];
 export type ChecklistCommand =
   operations["WorkController_workflow"]["requestBody"]["content"]["application/json"];
 export type TaskEdit =

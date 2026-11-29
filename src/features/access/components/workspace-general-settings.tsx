@@ -13,7 +13,7 @@ export function WorkspaceGeneralSettings({ detail }: { detail: ScopeDetail }) {
   return (
     <form
       key={`${detail.id}:${detail.revision}`}
-      className="grid max-w-2xl gap-4 rounded-xl border border-slate-200 bg-white p-6"
+      className="access-general grid gap-4 rounded-xl border border-slate-200 bg-white p-6"
       onSubmit={(e) => {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
@@ -31,6 +31,9 @@ export function WorkspaceGeneralSettings({ detail }: { detail: ScopeDetail }) {
       }}
     >
       <h2 className="m-0 text-base">Workspace settings</h2>
+      <p className="-mt-2 text-xs text-slate-500">
+        Your workspace identity and availability.
+      </p>
       <label className="grid gap-2 text-xs">
         Workspace name
         <Input
@@ -40,21 +43,27 @@ export function WorkspaceGeneralSettings({ detail }: { detail: ScopeDetail }) {
           defaultValue={detail.name}
         />
       </label>
-      <label className="flex items-center gap-2 text-xs">
+      <label className="access-option flex items-center gap-3 text-xs">
         <Checkbox
           value="on"
           name="discovery"
           defaultChecked={detail.discoveryEnabled}
         />
-        Enable people discovery in this workspace
+        <span>
+          <strong>People discovery</strong>
+          <small>Let people discover teammates in this workspace.</small>
+        </span>
       </label>
-      <label className="flex items-center gap-2 text-xs">
+      <label className="access-option flex items-center gap-3 text-xs">
         <Checkbox
           value="on"
           name="archived"
           defaultChecked={!!detail.archivedAt}
         />
-        Archived
+        <span>
+          <strong>Archive workspace</strong>
+          <small>Mark this workspace as archived when work is complete.</small>
+        </span>
       </label>
       {state.error && (
         <p role="alert" className="text-xs text-red-700">

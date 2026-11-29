@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": [
+    "five cards across four stages",
+    "desktop and mobile layout",
+    "menu within mobile viewport",
+    "open checklist navigation",
+    "last-card reorder disabled",
+    "completed branching disabled",
+    "reopen available",
+    "no browser errors",
+    "no page overflow"
+  ],
+  "errors": []
+}

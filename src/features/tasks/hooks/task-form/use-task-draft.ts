@@ -8,17 +8,12 @@ import type { DependencyDraft } from "../../schemas/dependency.schema";
 type ChecklistDraft = TaskBundleInput["checklists"][number];
 
 /** The editable collections belong to the wizard; nested forms commit only on Save. */
-export function useTaskDraft(
-  parentTaskId?: string,
-  branchFrom?: TaskBundleInput["branchFrom"],
-  initialDraft?: TaskBundleInput,
-) {
+export function useTaskDraft(initialDraft?: TaskBundleInput) {
   const [task, setTask] = useState<TaskBundleInput["task"]>(
     () =>
       initialDraft?.task ?? {
         title: "",
         description: "",
-        ...(branchFrom ? {} : { parentTaskId: parentTaskId ?? null }),
         assigneeUserIds: [],
       },
   );

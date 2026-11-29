@@ -43,6 +43,7 @@ export function InvitationSettings({
           <Input
             required
             type="email"
+            placeholder="teammate@company.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -96,6 +97,7 @@ export function InvitationSettings({
           Invitation ID
           <Input
             required
+            placeholder="Enter invitation reference"
             value={inviteId}
             onChange={(e) => setInviteId(e.target.value)}
           />

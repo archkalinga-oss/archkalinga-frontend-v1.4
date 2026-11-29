@@ -58,7 +58,7 @@ export function BoardColumn({
       data-board-column={id}
       aria-label={label}
       className={cn(
-        "flex min-h-72 min-w-0 flex-col rounded-xl border border-slate-200 bg-slate-50/90 transition-colors motion-reduce:transition-none",
+        "checklist-board-column flex min-h-72 min-w-0 flex-col rounded-xl border border-slate-200 bg-slate-50/90 transition-colors motion-reduce:transition-none",
         columnIsDragging && "opacity-50",
         dropState === "allowed" && "border-emerald-600 bg-emerald-50",
         dropState === "allowed" &&
@@ -67,7 +67,7 @@ export function BoardColumn({
         dropState === "blocked" && "border-dashed",
       )}
     >
-      <header className="flex min-h-12 shrink-0 items-center gap-2 border-b border-slate-200/80 px-3 py-2">
+      <header className="checklist-board-column-heading flex min-h-12 shrink-0 items-center gap-2 border-b border-slate-200/80 px-3 py-2">
         <Button
           ref={columnHandleRef}
           variant="ghost"
@@ -105,7 +105,7 @@ export function BoardColumn({
         </span>
         {actions}
       </header>
-      <div className="max-h-[min(58dvh,42rem)] min-h-52 overflow-y-auto overscroll-y-contain p-2.5">
+      <div className="checklist-board-column-body max-h-[min(58dvh,42rem)] min-h-52 overflow-y-auto overscroll-y-contain p-2.5">
         {count ? (
           <div className="grid gap-2.5">{children}</div>
         ) : (

@@ -1,4 +1,6 @@
 "use client";
+import { useAppSelector } from "@/store/hooks";
+import { isBranchedSource } from "../../utils/branched-source";
 import {
   AssignmentFields,
   ReporteeField,
@@ -26,6 +28,11 @@ export function TaskFormSteps({
   snapshot,
   setStep,
 }: TaskFormStepsProps) {
+  const sourceIds = useAppSelector((s) =>
+    Object.values(s.tasks.checklists)
+      .filter(isBranchedSource)
+      .map((item) => item.id),
+  );
   const {
     task,
     setTask,
@@ -141,6 +148,7 @@ export function TaskFormSteps({
       >
         <TaskChecklistItems
           items={checklists}
+          lockedIds={sourceIds}
           limit={limits.checklists}
           onChange={setChecklists}
           onEdit={setChecklistDraft}

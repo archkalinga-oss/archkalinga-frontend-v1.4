@@ -1,5 +1,4 @@
 "use client";
-import { userMessage } from "@/shared/lib/user-message";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { SelectField } from "@/shared/ui/select-field";
 
@@ -10,8 +9,6 @@ import { Modal } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
 import { useTaskManagement } from "../hooks/use-task-management";
 import type { TaskSummary } from "../interfaces/task-types";
-import { TaskSelect } from "./dependencies/dependency-fields";
-import { TaskCreateDialog } from "./task-create-dialog";
 type TaskManagementProps = {
   task: TaskSummary;
   projectId: string;
@@ -34,10 +31,6 @@ function TaskManagementSession({
     state,
     action,
     setAction,
-    child,
-    setChild,
-    parent,
-    setParent,
     membership,
     setMembership,
     selected,
@@ -51,9 +44,6 @@ function TaskManagementSession({
         {task.capabilities?.canManage && (
           <ActionMenu label="Add work" variant="primary">
             <ActionMenuItem onClick={onEditTask}>Checklist item</ActionMenuItem>
-            <ActionMenuItem onClick={() => setChild(true)}>
-              Child task
-            </ActionMenuItem>
           </ActionMenu>
         )}
         {(task.capabilities?.canManage || allowedItems.length > 0) && (
@@ -61,7 +51,7 @@ function TaskManagementSession({
             {task.capabilities?.canManage && (
               <>
                 <ActionMenuItem onClick={() => setAction("move")}>
-                  Move task
+                  Reorder task
                 </ActionMenuItem>
                 <ActionMenuItem onClick={() => setAction("reportee")}>
                   Change reportee
@@ -89,13 +79,6 @@ function TaskManagementSession({
           </ActionMenu>
         )}
       </div>
-      {child && (
-        <TaskCreateDialog
-          projectId={projectId}
-          parentTaskId={task.id}
-          onClose={() => setChild(false)}
-        />
-      )}
       <Modal
         open={!!action}
         onOpenChange={(open) => {
@@ -103,7 +86,7 @@ function TaskManagementSession({
         }}
         title={
           {
-            move: "Move task",
+            move: "Reorder task",
             reportee: "Change reportee",
             fallback: "Use parent reportee",
             delete: "Delete task",
@@ -114,20 +97,6 @@ function TaskManagementSession({
         <form className="grid gap-4" onSubmit={submit}>
           {action === "move" && (
             <>
-              <TaskSelect
-                required={false}
-                projectId={projectId}
-                value={parent}
-                onChange={setParent}
-                label="New parent task"
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setParent("")}
-              >
-                Move to project root
-              </Button>
               <label className="grid gap-2 text-xs">
                 Position
                 <Input
@@ -201,10 +170,7 @@ function TaskManagementSession({
           )}
           {state.error && (
             <p role="alert" className="text-red-700">
-              {userMessage(
-                state.error,
-                "We couldn’t complete that just now. Please try again.",
-              )}
+              {state.error}
             </p>
           )}
           <Button
@@ -213,7 +179,7 @@ function TaskManagementSession({
           >
             {(
               {
-                move: "Move task",
+                move: "Reorder task",
                 reportee: "Change reportee",
                 fallback: "Use parent reportee",
                 reopen: "Reopen selected work",

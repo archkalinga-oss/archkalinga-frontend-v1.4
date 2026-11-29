@@ -1,4 +1,6 @@
 "use client";
+import styles from "./access-page.module.css";
+import { Users, ShieldCheck, Mail, Settings2, RefreshCw } from "lucide-react";
 import { SectionTabs } from "@/shared/components/section-tabs";
 import { successMessage, userMessage } from "@/shared/lib/user-message";
 
@@ -78,19 +80,77 @@ function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
       </>
     );
   return (
-    <>
+    <div className={styles.page}>
       <PageHeading
         title={providedScope ? "Project team" : "Workspace access"}
-        description={state.detail?.name ?? "Members, roles and invitations"}
+        description={`Manage the people and permissions in ${state.detail?.name ?? "your workspace"}.`}
       >
         <Button
           variant="secondary"
           onClick={() => void dispatch(loadAccess(scope))}
         >
-          Refresh access
+          <RefreshCw size={14} /> Refresh access
         </Button>
       </PageHeading>
-      <SectionTabs items={tabs} value={activeTab ?? ""} onChange={setTab} />
+      <div className={styles.overview}>
+        <div className={styles.overviewIcon}>
+          <ShieldCheck size={23} />
+        </div>
+        <div>
+          <span className={styles.eyebrow}>
+            {providedScope ? "PROJECT ACCESS" : "WORKSPACE ACCESS"}
+          </span>
+          <h2>{state.detail?.name}</h2>
+          <p>A shared space. The right access for everyone.</p>
+        </div>
+        <div className={styles.metrics}>
+          <span>
+            <strong>{state.members.length}</strong> Members
+          </span>
+          <span>
+            <strong>{state.detail?.roles.length ?? 0}</strong> Roles
+          </span>
+        </div>
+      </div>
+      <SectionTabs
+        items={tabs}
+        value={activeTab ?? ""}
+        onChange={setTab}
+        label="Access settings"
+      />
+      <div className={styles.sectionIntro}>
+        <span className={styles.sectionIcon}>
+          {activeTab === "Members" ? (
+            <Users size={19} />
+          ) : activeTab === "Roles" ? (
+            <ShieldCheck size={19} />
+          ) : activeTab === "Invitations" ? (
+            <Mail size={19} />
+          ) : (
+            <Settings2 size={19} />
+          )}
+        </span>
+        <div>
+          <h2>
+            {activeTab === "Members"
+              ? "People with access"
+              : activeTab === "Roles"
+                ? "Roles & permissions"
+                : activeTab === "Invitations"
+                  ? "Bring your team together"
+                  : "Workspace preferences"}
+          </h2>
+          <p>
+            {activeTab === "Members"
+              ? "Manage team membership, roles and account status."
+              : activeTab === "Roles"
+                ? "Define what each role can see and do."
+                : activeTab === "Invitations"
+                  ? "Invite collaborators and manage their invitation access."
+                  : "Make this workspace work for your team."}
+          </p>
+        </div>
+      </div>
       {state.error && (
         <p
           role="alert"
@@ -136,6 +196,6 @@ function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
         ) : (
           <InvitationSettings scope={scope} detail={state.detail} />
         ))}
-    </>
+    </div>
   );
 }

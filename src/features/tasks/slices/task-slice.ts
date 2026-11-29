@@ -1,4 +1,12 @@
-import { updateScheduleInputs } from "@/features/scheduling/thunks/schedule-thunks";
+import {
+  updateScheduleInputs,
+  updateProjectCalendar,
+  updateProjectPlanning,
+  addScheduleDependency,
+  deleteScheduleDependency,
+  restoreScheduleInputs,
+  calculateSchedule,
+} from "@/features/scheduling/thunks/schedule-thunks";
 import {
   changeProject,
   changeWorkspace,
@@ -140,9 +148,7 @@ const taskSlice = createSlice({
       state.submissionRequest = undefined;
       if (!action.meta.aborted) state.submissionError = action.error.message;
     });
-    builder.addCase(updateScheduleInputs.fulfilled, (state) => {
-      state.version++;
-    });
+
     builder
       .addCase(clearUserData, () => initialTaskState)
       .addCase(clearAuthorizedViews, (state) => ({
@@ -341,6 +347,20 @@ const taskSlice = createSlice({
       state.saving = false;
       state.error = action.error.message;
     });
+    builder.addMatcher(
+      isAnyOf(
+        updateScheduleInputs.fulfilled,
+        updateProjectCalendar.fulfilled,
+        updateProjectPlanning.fulfilled,
+        addScheduleDependency.fulfilled,
+        deleteScheduleDependency.fulfilled,
+        restoreScheduleInputs.fulfilled,
+        calculateSchedule.fulfilled,
+      ),
+      (state) => {
+        state.version++;
+      },
+    );
     builder.addMatcher(
       isAnyOf(
         moveTask.pending,

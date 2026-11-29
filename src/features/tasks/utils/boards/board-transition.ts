@@ -1,3 +1,4 @@
+import { isBranchedSource } from "../branched-source";
 import type {
   ChecklistBoardItem,
   ChecklistCommand,
@@ -34,7 +35,7 @@ export function boardTransition(
             ? (reviewActions[0] ?? "WITHDRAW")
             : "MOVE";
   const capability = item.capabilities.find((cap) => cap.action === action);
-  if (item.linkedChildTaskId)
+  if (isBranchedSource(item))
     return { reason: "Continue this work in its linked child task." };
   if (!capability?.allowed)
     return {

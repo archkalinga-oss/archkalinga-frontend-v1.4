@@ -1,0 +1,22 @@
+[
+  {
+    "mobile": false,
+    "passed": true,
+    "checks": [
+      "all ten assignees listed",
+      "popover fits viewport",
+      "scroll to final assignee",
+      "click, Enter, Escape and restored focus"
+    ]
+  },
+  {
+    "mobile": true,
+    "passed": true,
+    "checks": [
+      "all ten assignees listed",
+      "popover fits viewport",
+      "scroll to final assignee",
+      "tap, close and outside dismiss"
+    ]
+  }
+]

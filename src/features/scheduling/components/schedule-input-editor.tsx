@@ -1,4 +1,5 @@
 "use client";
+import { isBranchedSource } from "@/features/tasks/utils/branched-source";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import {
@@ -45,6 +46,7 @@ function ScheduleInputSession({
   const [expectedRevision] = useState(task.revision);
   const dispatch = useAppDispatch();
   const state = useAppSelector((s) => s.scheduling);
+  const checklist = useAppSelector((s) => s.tasks.checklists[task.id]);
   const [duration, setDuration] = useState(task.durationDays ?? "");
   const [start, setStart] = useState(task.earliestStartDate ?? "");
   const [manualStart, setManualStart] = useState(task.manualStartDate ?? "");
@@ -55,6 +57,13 @@ function ScheduleInputSession({
     json: string;
     key: string;
   }>(undefined);
+  if (kind === "checklist" && checklist && isBranchedSource(checklist))
+    return (
+      <p>
+        This checklist summarizes linked child work. Edit schedule inputs on its
+        executable descendants.
+      </p>
+    );
   return (
     <form
       className="stack grid [gap:18px] panel bg-white [border:1px_solid_var(--border)] [border-radius:12px] [padding:28px] [margin:22px_0] [@media(max-width:760px)]:[padding:20px]"

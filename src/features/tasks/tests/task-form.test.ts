@@ -65,7 +65,7 @@ test("unchanged complete form omits every mutable section and preserves branch r
     branchFrom: snapshot.branchFrom,
   });
   draft.task.title = "Changed title";
-  draft.task.parentTaskId = "illegal move";
+  assert.equal("parentTaskId" in draft.task, false);
   draft.branchFrom = {
     checklistItemId: "illegal source",
     expectedRevision: 99,

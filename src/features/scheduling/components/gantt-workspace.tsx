@@ -89,7 +89,7 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
   useEffect(() => {
     const request = dispatch(loadSchedule({ projectId, runId }));
     return () => request.abort();
-  }, [dispatch, projectId, version, runId]);
+  }, [dispatch, projectId, version, runId, state.version]);
   const items = useMemo(
     () => state.projection?.items ?? [],
     [state.projection?.items],

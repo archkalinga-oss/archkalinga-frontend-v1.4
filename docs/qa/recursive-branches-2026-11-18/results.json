@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "root": "3dde3732-7143-4c6a-9421-dcd369b7389f",
+  "child": "b4795ebc-d513-4d18-b097-9f7fc95127e1",
+  "grandchild": "7ee71611-75d6-43b4-a729-1ee7fea61c7f",
+  "writes": [
+    {
+      "method": "POST",
+      "body": {
+        "idempotencyKey": "db3568f5-a351-4c7b-82f4-e10906054137",
+        "task": {
+          "title": "Branching E2E child",
+          "description": "",
+          "assigneeUserIds": ["44a6f40f-04df-469a-b103-c7242b52d734"]
+        },
+        "checklists": [
+          {
+            "localId": "74dc1020-67e9-4d7e-bb04-1ff73fc876ee",
+            "title": "Child source checklist 6817d63a-b28f-41af-b007-2388de979101",
+            "description": "",
+            "deliverables": []
+          }
+        ],
+        "starterDocuments": [],
+        "dependencies": [],
+        "taskDependencies": [],
+        "branchFrom": {
+          "checklistItemId": "a8861ea1-63ca-4988-a5dd-cd0c97bed43f",
+          "expectedRevision": 1
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "body": {
+        "idempotencyKey": "c5c482f0-2670-4c6b-a507-5b803e5718a2",
+        "task": {
+          "title": "Branching E2E grandchild",
+          "description": "",
+          "assigneeUserIds": ["44a6f40f-04df-469a-b103-c7242b52d734"]
+        },
+        "checklists": [
+          {
+            "localId": "692e4b1e-0ace-4b96-b8a5-abf85b9623fc",
+            "title": "Grandchild executable work",
+            "description": "",
+            "deliverables": []
+          },
+          {
+            "localId": "338fde91-f9cf-431d-8f6d-b955f3537025",
+            "title": "Second executable leaf",
+            "description": "",
+            "deliverables": []
+          }
+        ],
+        "starterDocuments": [],
+        "dependencies": [],
+        "taskDependencies": [],
+        "branchFrom": {
+          "checklistItemId": "6cf53786-020e-47f0-923b-5a841232f394",
+          "expectedRevision": 1
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "body": {
+        "idempotencyKey": "0637b836-4a37-4f40-ae99-3ddc1aed179a",
+        "expectedRevision": 1,
+        "branchFrom": {
+          "checklistItemId": "6cf53786-020e-47f0-923b-5a841232f394",
+          "expectedRevision": 2
+        },
+        "task": {
+          "title": "Branching E2E grandchild edited"
+        }
+      }
+    }
+  ],
+  "checks": [
+    "root checklist creates linked child",
+    "child checklist creates linked grandchild",
+    "blank branch metadata",
+    "editable payload omits ancestry",
+    "grandchild edit retains parent and source",
+    "branched source cannot branch twice",
+    "recursive partial progress and reopening",
+    "source workflow and placement rejected",
+    "source schedule override rejected",
+    "calculated ancestor envelope grows with leaf",
+    "critical path switches with competing path",
+    "historical Gantt remains stable",
+    "source wizard edits disabled",
+    "no browser errors"
+  ]
+}

@@ -72,8 +72,8 @@ try {
       expectedRevision: revision,
       task: {
         title: `${id} revision ${revision}`,
-        description: "",
         parentTaskId: null,
+        description: "",
         rank: 0,
         assigneeUserIds: [],
         reporteeMembershipId: null,
@@ -104,6 +104,10 @@ try {
       url.pathname.includes("/task-submissions/")
     )
       return reply(snapshot(url.pathname.split("/").at(-1)));
+    if (request.method() === "GET" && /\/tasks\/[^/]+$/.test(url.pathname)) {
+      const id = url.pathname.split("/").at(-1);
+      return reply({ id, title: id, checklist: [], children: [] });
+    }
     if (request.method() === "PATCH") {
       if (writeMode === "uncertain")
         return reply({ code: "SERVER_ERROR" }, 500);

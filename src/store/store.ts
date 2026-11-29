@@ -15,6 +15,7 @@ import tasks from "@/features/tasks/slices/task-slice";
 import { createTransport } from "@/shared/api/client";
 import { configureStore, type Middleware } from "@reduxjs/toolkit";
 import { clearUserData, sessionExpired } from "./events";
+import { createProjectionRefresh } from "./projection-refresh";
 import { scopeGuard } from "./scopeGuard";
 export function makeStore() {
   const transport = createTransport(
@@ -26,6 +27,7 @@ export function makeStore() {
       documentUploads.clear();
     return next(action);
   };
+  const projectionRefresh = createProjectionRefresh();
   const store = configureStore({
     reducer: {
       assignments,
@@ -45,7 +47,7 @@ export function makeStore() {
     middleware: (getDefault) =>
       getDefault({ thunk: { extraArgument: transport } })
         .prepend(scopeGuard)
-        .concat(clearUploadFiles),
+        .concat(clearUploadFiles, projectionRefresh.middleware),
   });
   transport.setUnauthorizedHandler(() => {
     store.dispatch(clearUserData());

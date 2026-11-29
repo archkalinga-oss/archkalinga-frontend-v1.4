@@ -24,7 +24,7 @@ import { TaskPeopleSection } from "@/features/tasks/components/task-detail/task-
 import { TaskResourcesSection } from "@/features/tasks/components/task-detail/task-resources-section";
 import { RichContent } from "@/shared/components/rich-content";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, ArrowLeft, PanelsTopLeft } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -50,9 +50,6 @@ export function TaskDetailPage({
   const task = state.entities[taskId];
   const documents = useAppSelector((s) => s.documents.list);
   const [tab, setTab, requestedSection] = useDetailTab();
-  const [requests, setRequests] = useState(
-    requestedSection === "change-requests",
-  );
   const [editing, setEditing] = useState(false);
   const [showCompleted, setShowCompleted] = useState(true);
   const [activity, setActivity] = useState(requestedSection === "discussion");
@@ -66,12 +63,7 @@ export function TaskDetailPage({
   }
   const items = useAppSelector((state) => selectTaskChecklists(state, taskId));
   const completed = items.filter(
-    (item) =>
-      item.effectiveStage === "DONE" ||
-      (item.linkedChildTaskId &&
-        (state.entities[item.linkedChildTaskId]?.stage ??
-          task?.children?.find((child) => child.id === item.linkedChildTaskId)
-            ?.stage) === "DONE"),
+    (item) => (item.progress?.stage ?? item.effectiveStage) === "DONE",
   ).length;
   if (!task)
     return (
@@ -100,16 +92,15 @@ export function TaskDetailPage({
       />
     );
   return (
-    <div className="work-detail">
-      <Link
-        href={safeReturn}
-        className="mb-4 inline-block text-sm text-emerald-800 underline"
-      >
-        ← Back to work
-      </Link>
-      <TaskBreadcrumbs projectId={projectId} taskId={taskId} />
+    <div className={`work-detail ${activity ? "work-detail--activity" : ""}`}>
+      <div className="work-navigation">
+        <Link href={safeReturn} className="work-back-link">
+          <ArrowLeft size={14} aria-hidden="true" /> Back to work
+        </Link>
+        <TaskBreadcrumbs projectId={projectId} taskId={taskId} />
+      </div>
       <header
-        className={`mb-6 flex flex-wrap items-start justify-between gap-4 ${activity ? "xl:mr-[420px]" : ""}`}
+        className={`work-detail-header mb-6 flex flex-wrap items-start justify-between gap-4 ${activity ? "xl:mr-[420px]" : ""}`}
       >
         <div className="min-w-[min(100%,280px)] flex-1">
           <p className="work-eyebrow">Task</p>
@@ -146,7 +137,9 @@ export function TaskDetailPage({
         </div>
         <div className="work-header-actions flex flex-wrap items-center gap-2">
           {task.capabilities?.canManage && (
-            <Button onClick={() => setEditing(true)}>Edit all details</Button>
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              Edit all details
+            </Button>
           )}
           <Button
             variant="ghost"
@@ -199,41 +192,24 @@ export function TaskDetailPage({
       <section
         className={`work-detail-content min-w-0 ${activity ? "xl:mr-[420px]" : ""}`}
       >
-        <nav
-          aria-label="Task workflow"
-          className="mb-5 flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm"
-        >
+        <nav aria-label="Task workflow" className="work-context-links">
           <Link
-            className="text-emerald-800 underline"
+            className="work-context-link"
             href={`/projects/${projectId}/tasks?view=board`}
           >
-            View on Kanban
+            <PanelsTopLeft size={14} aria-hidden="true" /> View on Kanban
           </Link>
-          <Link
-            className="text-emerald-800 underline"
-            href={`/projects/${projectId}/documents?task=${taskId}`}
-          >
-            Browse task documents
-          </Link>
-          <Button
-            variant="ghost"
-            className="h-auto p-0 text-sm text-emerald-800 underline"
-            onClick={() => setRequests(true)}
-          >
-            Propose or review a change
-          </Button>
         </nav>
         <DetailTabs
           tabs={workDetailTabs}
           value={tab}
           onChange={setTab}
           labels={{
-            "Task Resources": "Files & resources",
             "Task Force": "People",
           }}
         />
         {tab === "Task Information" && (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_248px]">
+          <div className="work-detail-grid">
             <div className="grid min-w-0 gap-6">
               <section className="work-section">
                 <h2 className="mb-3 text-sm font-semibold">Description</h2>
@@ -284,7 +260,7 @@ export function TaskDetailPage({
             </div>
             <aside className="work-section work-sidebar grid gap-5">
               <section>
-                <div className="mb-3 flex items-center justify-between">
+                <div className="work-section-heading">
                   <h2 className="m-0 text-sm font-semibold">Schedule</h2>
                   {task?.capabilities?.canManage && (
                     <Button
@@ -302,7 +278,7 @@ export function TaskDetailPage({
                   schedule={summary}
                 />
                 <Link
-                  className="mt-4 inline-block text-xs text-emerald-800 underline"
+                  className="work-sidebar-link"
                   href={`/projects/${projectId}#timeline`}
                 >
                   View project schedule
@@ -318,7 +294,7 @@ export function TaskDetailPage({
             </aside>
           </div>
         )}
-        {tab === "Task Resources" && (
+        {tab === "Documents" && (
           <TaskResourcesSection
             projectId={projectId}
             taskId={taskId}
@@ -326,6 +302,15 @@ export function TaskDetailPage({
             items={items}
             documents={documents}
           />
+        )}
+        {tab === "Change requests" && (
+          <section
+            className="work-section grid gap-4"
+            aria-label="Task change requests"
+          >
+            <h2 className="text-sm font-semibold">Change requests</h2>
+            <TaskChangeRequests projectId={projectId} taskId={taskId} />
+          </section>
         )}
         {tab === "Task Force" && (
           <TaskPeopleSection
@@ -342,20 +327,6 @@ export function TaskDetailPage({
           />
         )}
       </section>
-      {requests && (
-        <section
-          className="my-6 grid gap-4 rounded-xl border bg-white p-5"
-          aria-label="Task change requests"
-        >
-          <header className="flex justify-between">
-            <h2>Change requests</h2>
-            <Button variant="ghost" onClick={() => setRequests(false)}>
-              Close proposals
-            </Button>
-          </header>
-          <TaskChangeRequests projectId={projectId} taskId={taskId} />
-        </section>
-      )}
       {activity && (
         <ActivityPanel
           projectId={projectId}

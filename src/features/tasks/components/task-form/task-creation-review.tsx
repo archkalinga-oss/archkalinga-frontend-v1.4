@@ -107,7 +107,6 @@ export function TaskCreationReview({
             .map((id) => catalog[id!]?.name ?? "Current selection unavailable")
             .join(" · ") || "None"}
         </p>
-        <p>{task.parentTaskId ? "Child task" : "Root task"}</p>
       </section>
       <section className="panel stack bg-white bg-none border border-solid border-(--border) rounded-(--radius) p-5.5 grid gap-4 min-w-0 [@media(max-width:600px)]:p-4 *:min-w-0">
         <div className="page-heading flex justify-between gap-6 items-center mb-0 [&_.muted]:mt-1.75 [@media(max-width:600px)]:items-start [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:gap-4 [&_>_.actions:has(.task-view-switcher)]:ml-auto [&_>_.actions:has(.task-view-switcher)]:max-w-full">

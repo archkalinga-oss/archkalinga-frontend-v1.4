@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { apiData, ApiError, createTransport } from "./client";
+test("API errors preserve the backend message for account feedback", () => {
+  const message = "No account was found with this email address.";
+  assert.throws(
+    () =>
+      apiData({
+        response: new Response("", { status: 404 }),
+        error: { error: { code: "ACCOUNT_NOT_FOUND", message } },
+      }),
+    (error: unknown) =>
+      error instanceof ApiError &&
+      error.message === message &&
+      error.code === "ACCOUNT_NOT_FOUND" &&
+      error.status === 404,
+  );
+});
 test("API errors preserve status, code and validation details", () => {
   assert.throws(
     () =>
@@ -127,7 +142,6 @@ test("submission adapters preserve JSON, multipart boundaries and DELETE bodies"
     task: {
       title: "Draft",
       description: "",
-      parentTaskId: null,
       assigneeUserIds: [],
     },
     checklists: [],

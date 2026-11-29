@@ -1,3 +1,4 @@
+import { isBranchedSource } from "../branched-source";
 import { boardStages } from "@/features/tasks/constants/board-stages";
 import type { BoardFilters } from "@/features/tasks/interfaces/board-filters";
 import type { ChecklistItem } from "@/features/tasks/interfaces/task-types";
@@ -76,6 +77,7 @@ export function filterBoardCards(
   const taskOptions = new Map<string, string>();
   let matchCount = 0;
   for (const row of rows) {
+    if (isBranchedSource(row)) continue;
     const task = entities[row.taskId];
     const taskTitle = task?.title ?? "Task";
     taskOptions.set(row.taskId, taskTitle);

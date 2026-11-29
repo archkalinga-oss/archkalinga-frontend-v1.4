@@ -25,7 +25,6 @@ export type TaskFormDialogProps = {
   projectId: string;
   inline?: boolean;
   taskId?: string;
-  parentTaskId?: string;
   branchFrom?: TaskBundleInput["branchFrom"];
   initialTitle?: string;
   onClose: () => void;
@@ -70,7 +69,6 @@ function TaskFormSession({
   projectId,
   inline,
   taskId,
-  parentTaskId,
   branchFrom,
   initialTitle = "",
   onClose,
@@ -97,7 +95,6 @@ function TaskFormSession({
   } = useTaskForm({
     projectId,
     taskId,
-    parentTaskId,
     branchFrom,
     initialTitle,
     onClose,
@@ -141,7 +138,7 @@ function TaskFormSession({
             : taskId
               ? "Edit task"
               : branchFrom
-                ? "Create child task"
+                ? "Branch checklist"
                 : "Create task"
       }
     >
@@ -259,14 +256,7 @@ function TaskFormSession({
             setStep={setStep}
           />
           {error && <p role="alert">{error}</p>}
-          {command.message && (
-            <p role="alert">
-              {userMessage(
-                command.message,
-                "Check your details and try again.",
-              )}
-            </p>
-          )}
+          {command.message && <p role="alert">{command.message}</p>}
           {command.state === "uncertain" && (
             <Button type="button" onClick={command.retryOriginal}>
               Retry save

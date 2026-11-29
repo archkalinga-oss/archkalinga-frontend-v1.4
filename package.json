@@ -17,7 +17,8 @@
     "test:e2e": "node scripts/e2e/screenshot-flow.mjs",
     "architecture:check": "node scripts/check-feature-structure.mjs",
     "test:forms": "node scripts/e2e/form-sessions.mjs",
-    "test:access": "node scripts/e2e/access-visibility.mjs"
+    "test:access": "node scripts/e2e/access-visibility.mjs",
+    "test:e2e:branching": "node scripts/e2e/checklist-branching.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

@@ -2,7 +2,7 @@
 import { useAppDispatch } from "@/store/hooks";
 import { useEffect, useState } from "react";
 import type { TaskFormSnapshot } from "../../api/task-form-adapter";
-import { loadTaskForm } from "../../thunks/task-thunks";
+import { loadTask, loadTaskForm } from "../../thunks/task-thunks";
 
 type SnapshotState =
   | { status: "loading" }
@@ -18,9 +18,9 @@ export function useTaskFormSnapshot(projectId: string, taskId?: string) {
     if (!taskId) return;
     let active = true;
     const request = dispatch(loadTaskForm({ projectId, taskId }));
-    request
-      .unwrap()
-      .then((snapshot) => {
+    const detail = dispatch(loadTask({ projectId, taskId }));
+    Promise.all([request.unwrap(), detail.unwrap()])
+      .then(([snapshot]) => {
         if (active) setState({ status: "ready", snapshot });
       })
       .catch((failure) => {
@@ -33,6 +33,7 @@ export function useTaskFormSnapshot(projectId: string, taskId?: string) {
     return () => {
       active = false;
       request.abort();
+      detail.abort();
     };
   }, [dispatch, projectId, taskId]);
   return state;
