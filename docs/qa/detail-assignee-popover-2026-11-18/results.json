@@ -1,0 +1,46 @@
+[
+  {
+    "mobile": false,
+    "compact": false,
+    "passed": true,
+    "checks": [
+      "all ten assignees listed",
+      "popover fits viewport",
+      "scroll to final assignee",
+      "click, Enter, Escape and restored focus"
+    ]
+  },
+  {
+    "mobile": false,
+    "compact": true,
+    "passed": true,
+    "checks": [
+      "all ten assignees listed",
+      "popover fits viewport",
+      "scroll to final assignee",
+      "click, Enter, Escape and restored focus"
+    ]
+  },
+  {
+    "mobile": true,
+    "compact": false,
+    "passed": true,
+    "checks": [
+      "all ten assignees listed",
+      "popover fits viewport",
+      "scroll to final assignee",
+      "tap, close and outside dismiss"
+    ]
+  },
+  {
+    "mobile": true,
+    "compact": true,
+    "passed": true,
+    "checks": [
+      "all ten assignees listed",
+      "popover fits viewport",
+      "scroll to final assignee",
+      "tap, close and outside dismiss"
+    ]
+  }
+]

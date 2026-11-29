@@ -49,26 +49,21 @@ function ParentWindow({
     const request = dispatch(loadTask({ projectId, taskId }));
     return () => request.abort();
   }, [dispatch, projectId, taskId]);
-  const start =
-    parent?.manualStartDate ??
-    (summary?.schedule?.status === "READY"
-      ? summary.schedule.earlyStartDate
-      : undefined);
-  const finish =
-    parent?.manualFinishDate ??
-    (summary?.schedule?.status === "READY"
-      ? summary.schedule.earlyFinishDate
-      : undefined);
+  const start = parent?.manualStartDate;
+  const finish = parent?.manualFinishDate;
+  const calculated =
+    summary?.schedule?.status === "READY" ? summary.schedule : undefined;
   return (
     <>
       <Link href={`/projects/${projectId}/tasks/${taskId}`}>
         Parent task: {parent?.title ?? "Loading parent task…"}
       </Link>
       <p>
-        Permitted parent window: {start ?? "start boundary unavailable"} –{" "}
-        {finish ?? "finish boundary unavailable"}. Manual boundaries take
-        precedence over the current calculated dates. Dates are checked against
-        the project’s working calendar when you save.
+        Parent date constraints: {start ?? "no fixed start"} –{" "}
+        {finish ?? "no fixed finish"}. Only explicit manual dates constrain
+        child work. Calculated dates expand or shrink with descendants.
+        {calculated &&
+          ` Current calculated dates: ${calculated.earlyStartDate} – ${calculated.earlyFinishDate}.`}
       </p>
     </>
   );

@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "name": "task",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "task",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "checklist",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "checklist",
+      "width": 390,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

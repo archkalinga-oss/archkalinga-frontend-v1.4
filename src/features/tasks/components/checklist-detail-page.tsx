@@ -1,5 +1,7 @@
 "use client";
-import { workDetailTabs } from "@/features/tasks/constants/detail-tabs";
+import { isBranchedSource } from "../utils/branched-source";
+import { checklistBranchDisabledReason } from "../utils/checklist-branching";
+import { checklistDetailTabs } from "@/features/tasks/constants/detail-tabs";
 import { useDetailTab } from "@/features/tasks/hooks/task-detail/use-detail-tab";
 import { successMessage, userMessage } from "@/shared/lib/user-message";
 import { useTaskDetailSummary } from "../hooks/task-detail/use-task-detail-summary";
@@ -10,7 +12,7 @@ import { richEditorValue } from "@/shared/components/rich-value";
 import { ActionMenu, ActionMenuItem } from "@/shared/ui/action-menu";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { ArrowUpRight, GitBranch } from "lucide-react";
+import { ArrowUpRight, GitBranch, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -47,7 +49,7 @@ export function ChecklistDetailPage({
   const state = useAppSelector((s) => s.tasks);
   const item = state.checklists[itemId];
   const task = state.entities[taskId];
-  const [tab, setTab] = useDetailTab();
+  const [tab, setTab] = useDetailTab(checklistDetailTabs);
   const [workflowDraft, setWorkflowDraft] =
     useState<Partial<ChecklistActionDraft>>();
   const [editing, setEditing] = useState(false);
@@ -85,6 +87,13 @@ export function ChecklistDetailPage({
         </p>
       </>
     );
+  const branchDisabledReason = checklistBranchDisabledReason({
+    stage: item.effectiveStage,
+    linkedChildTaskId: item.linkedChildTaskId,
+    canExecute: !!task?.capabilities?.canExecute,
+    busy: state.saving,
+  });
+  const isSource = isBranchedSource(item);
   const preparing =
     item.effectiveStage === "TODO" || item.effectiveStage === "IN_PROGRESS";
   const latest =
@@ -107,38 +116,25 @@ export function ChecklistDetailPage({
   );
   return (
     <div className="work-detail">
-      <Link
-        href={safeReturn}
-        className="mb-4 inline-block text-sm text-emerald-800 underline"
-      >
-        ← Back to work
-      </Link>
-      <TaskBreadcrumbs projectId={projectId} taskId={taskId} includeCurrent />
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="work-navigation">
+        <Link href={safeReturn} className="work-back-link">
+          <ArrowLeft size={14} aria-hidden="true" /> Back to work
+        </Link>
+        <TaskBreadcrumbs projectId={projectId} taskId={taskId} includeCurrent />
+      </div>
+      <header className="work-detail-header mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="work-eyebrow">Checklist item</p>
           <h1>{item.title}</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Part of task:{" "}
-            <Link
-              className="font-medium text-emerald-800 hover:underline"
-              href={`/projects/${projectId}/tasks/${taskId}`}
-            >
-              {task?.title ?? "View parent task"}
-            </Link>
-          </p>
           <div className="mt-3">
-            <StageBadge
-              stage={item.effectiveStage}
-              delegated={!!item.linkedChildTaskId}
-            />
+            <StageBadge stage={item.effectiveStage} delegated={!!isSource} />
           </div>
-          {!item.linkedChildTaskId && task && (
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {!isSource && task && (
+            <div className="work-inherited-people mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
               <TaskPeople task={task} projectId={projectId} compact />
               <Button
-                variant="ghost"
-                className="min-h-7 px-1.5 py-1 text-emerald-800"
+                variant="unstyled"
+                className="work-inheritance-link"
                 onClick={() => setTab("Task Force")}
                 aria-label="View assignments inherited from parent task"
                 title="Assignments inherited from parent task"
@@ -148,26 +144,26 @@ export function ChecklistDetailPage({
             </div>
           )}
         </div>
-        {task?.capabilities?.canManage && !item.linkedChildTaskId && (
-          <ActionMenu
-            label="Checklist options"
-            compact
-            ariaLabel="Checklist definition actions"
-          >
-            <ActionMenuItem
-              onClick={() => {
-                setEditing(true);
-              }}
+        {(task?.capabilities?.canManage || task?.capabilities?.canExecute) &&
+          !isSource && (
+            <ActionMenu
+              label="Checklist options"
+              compact
+              ariaLabel="Checklist definition actions"
             >
-              Edit checklist
-            </ActionMenuItem>
-            {!["IN_REVIEW", "DONE"].includes(item.effectiveStage ?? "") && (
-              <ActionMenuItem onClick={() => setBranching(true)}>
-                Convert to child task
+              {task?.capabilities?.canManage && (
+                <ActionMenuItem onClick={() => setEditing(true)}>
+                  Edit checklist
+                </ActionMenuItem>
+              )}
+              <ActionMenuItem
+                disabled={!!branchDisabledReason}
+                onClick={() => setBranching(true)}
+              >
+                Add child task
               </ActionMenuItem>
-            )}
-          </ActionMenu>
-        )}
+            </ActionMenu>
+          )}
       </header>
       {state.error && (
         <p
@@ -190,25 +186,26 @@ export function ChecklistDetailPage({
       )}
       <section className="work-detail-content min-w-0">
         <DetailTabs
-          tabs={workDetailTabs}
+          tabs={checklistDetailTabs}
           labels={{
             "Task Information": "Checklist information",
-            "Task Resources": "Files & deliverables",
+            "Task Resources": "Inputs & references",
             "Task Force": "People",
           }}
           value={tab}
           onChange={setTab}
           counts={{
-            "Task Resources": summary?.documents
-              ? `${summary.documents} ${summary.documents === 1 ? "output" : "outputs"}`
-              : undefined,
+            "Expected outputs":
+              summary?.documents != null
+                ? `${summary.documents} ${summary.documents === 1 ? "output" : "outputs"}`
+                : undefined,
           }}
         />
         {tab === "Task Information" && (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_248px]">
-            <div className="min-w-0">
-              {!item.linkedChildTaskId && workflowPanel}
-              <section className="work-section mb-5">
+          <div className="work-detail-grid">
+            <div className="work-detail-stack">
+              {!isSource && workflowPanel}
+              <section className="work-section">
                 <h2 className="mb-2 text-sm font-semibold">Requirements</h2>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
                   {item.description ||
@@ -219,69 +216,106 @@ export function ChecklistDetailPage({
                 richEditorValue(task.description)
                   .replace(/<[^>]*>/g, "")
                   .trim() && (
-                  <details className="my-4 rounded-lg border border-slate-200 p-3">
+                  <details className="work-parent-context">
                     <summary className="cursor-pointer text-sm font-medium">
                       Parent task context
                     </summary>
-                    <div className="text-sm leading-relaxed text-slate-600">
+                    <div className="mt-3 text-sm leading-relaxed text-slate-600">
                       <RichContent value={task.description} />
                     </div>
                   </details>
                 )}
-              {item.linkedChildTaskId ? (
-                <div className="my-5 rounded-lg bg-violet-50 p-4 text-sm text-violet-900">
+              {isSource ? (
+                <div className="rounded-xl border border-violet-100 bg-violet-50 p-5 text-sm leading-relaxed text-violet-900">
                   <p className="mb-2 font-medium">
-                    This work continues in a child task.
+                    This checklist summarizes linked child work and is
+                    read-only.
                   </p>
-                  <Link
-                    className="underline underline-offset-4"
-                    href={`/projects/${projectId}/tasks/${item.linkedChildTaskId}`}
-                  >
-                    {state.entities[item.linkedChildTaskId]?.title ??
-                      "Open child task"}{" "}
-                    →
-                  </Link>
+                  {item.progress && (
+                    <p>
+                      {item.progress.percent}% complete ·{" "}
+                      {item.progress.stage.replaceAll("_", " ").toLowerCase()}
+                    </p>
+                  )}
+                  {item.linkedChildTaskId ? (
+                    <Link
+                      className="underline underline-offset-4"
+                      href={`/projects/${projectId}/tasks/${item.linkedChildTaskId}`}
+                    >
+                      {state.entities[item.linkedChildTaskId]?.title ??
+                        "Open child task"}{" "}
+                      →
+                    </Link>
+                  ) : (
+                    <p>
+                      The linked work is unavailable with your current access.
+                    </p>
+                  )}
                 </div>
               ) : (
                 <>
-                  <ChecklistHistory
-                    item={item}
-                    canReview={task?.capabilities?.canReview ?? false}
-                  />
+                  <section className="work-section work-history">
+                    <ChecklistHistory
+                      item={item}
+                      canReview={task?.capabilities?.canReview ?? false}
+                    />
+                  </section>
                 </>
               )}
               {item.advisories.length > 0 && (
-                <ul className="mb-4 rounded-lg bg-amber-50 p-4 text-xs text-amber-800">
+                <ul className="work-advisories">
                   {item.advisories.map((value) => (
-                    <li key={value}>{value.replaceAll("_", " ")}</li>
+                    <li key={value}>
+                      {{
+                        UNFINISHED_PREDECESSOR: "Waiting on predecessor work",
+                        BEFORE_PLANNED_START: "Ahead of the planned start",
+                        PLANNED_FINISH_PASSED: "Planned finish date has passed",
+                        DEADLINE_RISK: "Deadline at risk",
+                      }[value] ?? value.replaceAll("_", " ")}
+                    </li>
                   ))}
                 </ul>
               )}
             </div>
             <aside className="work-section work-sidebar">
               <section>
-                <h2 className="mb-3 text-sm font-semibold">Schedule</h2>
+                <div className="work-section-heading">
+                  <h2 className="m-0 text-sm font-semibold">Schedule</h2>
+                </div>
                 <ScheduleProperties
                   duration={item.durationDays}
                   startConstraint={item.earliestStartDate}
                   schedule={summary}
                 />
+                <Link
+                  className="work-sidebar-link"
+                  href={`/projects/${projectId}#timeline`}
+                >
+                  View project schedule{" "}
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </Link>
               </section>
             </aside>
           </div>
         )}
         {tab === "Task Resources" && (
           <div className="grid gap-6">
-            {preparing && !item.linkedChildTaskId && workflowPanel}
-            <TaskDocuments
-              projectId={projectId}
-              taskId={taskId}
-              canManage={false}
-              canUpload={false}
-              heading="Inputs from parent task"
-              description="Starter and reference files supplied for this work. These remain owned by the parent task."
-            />
-            <section className="border-t border-slate-200 pt-5">
+            <section className="work-section">
+              <TaskDocuments
+                projectId={projectId}
+                taskId={taskId}
+                canManage={false}
+                canUpload={false}
+                heading="Inputs from parent task"
+                description="Starter and reference files supplied for this work. These remain owned by the parent task."
+              />
+            </section>
+          </div>
+        )}
+        {tab === "Expected outputs" && (
+          <div className="grid gap-6">
+            {preparing && !isSource && workflowPanel}
+            <section className="work-section">
               <TaskDocuments
                 projectId={projectId}
                 taskId={taskId}
@@ -289,21 +323,17 @@ export function ChecklistDetailPage({
                 heading="Expected outputs"
                 description="Requirements defined for this checklist. Assignees upload their output files here before submitting them for review."
                 canManage={
-                  preparing &&
-                  !!task?.capabilities?.canManage &&
-                  !item.linkedChildTaskId
+                  preparing && !!task?.capabilities?.canManage && !isSource
                 }
                 canUpload={
-                  preparing &&
-                  !!task?.capabilities?.canExecute &&
-                  !item.linkedChildTaskId
+                  preparing && !!task?.capabilities?.canExecute && !isSource
                 }
               />
             </section>
-            {(!preparing || changesRequested) && !item.linkedChildTaskId && (
+            {(!preparing || changesRequested) && !isSource && (
               <ChecklistHistory item={item} canReview={false} compact />
             )}
-            {!preparing && !item.linkedChildTaskId && workflowPanel}
+            {!preparing && !isSource && workflowPanel}
           </div>
         )}
         {tab === "Task Force" && (

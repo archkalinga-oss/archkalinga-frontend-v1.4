@@ -30,7 +30,6 @@ import { useTaskFormNavigation } from "./use-task-form-navigation";
 type Options = {
   taskId?: string;
   projectId: string;
-  parentTaskId?: string;
   branchFrom?: TaskBundleInput["branchFrom"];
   initialTitle?: string;
   onClose: () => void;
@@ -40,7 +39,6 @@ type Options = {
 export function useTaskForm({
   projectId,
   taskId,
-  parentTaskId,
   branchFrom,
   initialTitle = "",
   onClose,
@@ -62,7 +60,7 @@ export function useTaskForm({
   const [initialDraft] = useState(() =>
     initialSnapshot ? createTaskDraftFromSnapshot(initialSnapshot) : undefined,
   );
-  const draft = useTaskDraft(parentTaskId, branchFrom, initialDraft);
+  const draft = useTaskDraft(initialDraft);
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [confirmClose, setConfirmClose] = useState(false);

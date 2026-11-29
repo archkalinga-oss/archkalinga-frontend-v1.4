@@ -1,4 +1,5 @@
 "use client";
+import { isBranchedSource } from "../../utils/branched-source";
 import { StageBadge } from "@/features/tasks/components/task-detail/detail-ui";
 import { Button } from "@/shared/ui/button";
 import { ChevronRight, ListChecks } from "lucide-react";
@@ -44,21 +45,15 @@ export function TaskChecklistSection({
         Assignees submit each checklist for review. This task’s progress updates
         as the reportee accepts the work.
       </p>
-      <div className="divide-y divide-slate-100">
+      <div className="grid gap-3">
         {items
           .filter(
             (item) =>
               showCompleted ||
-              !(
-                item.effectiveStage === "DONE" ||
-                (item.linkedChildTaskId &&
-                  task?.children?.find(
-                    (child) => child.id === item.linkedChildTaskId,
-                  )?.stage === "DONE")
-              ),
+              (item.progress?.stage ?? item.effectiveStage) !== "DONE",
           )
           .map((item) => (
-            <article key={item.id} className="py-1.5 first:pt-0">
+            <article key={item.id} className="min-w-0">
               <Link
                 className="work-checklist-row group flex items-center gap-3 rounded-xl border border-slate-200 p-4 hover:border-emerald-200 hover:bg-emerald-50/40 focus-visible:outline-2 focus-visible:outline-emerald-700"
                 href={`/projects/${projectId}/tasks/${taskId}/checklists/${item.id}`}
@@ -76,10 +71,15 @@ export function TaskChecklistSection({
                       {item.title}
                     </span>
                     <StageBadge
-                      stage={item.effectiveStage}
-                      delegated={!!item.linkedChildTaskId}
+                      stage={item.progress?.stage ?? item.effectiveStage}
+                      delegated={isBranchedSource(item)}
                     />
                   </div>
+                  {item.progress && (
+                    <p className="mt-1 text-xs text-violet-700">
+                      {item.progress.percent}% complete
+                    </p>
+                  )}
                   {item.description && (
                     <p className="mt-1 line-clamp-2 text-xs text-slate-600">
                       {item.description}

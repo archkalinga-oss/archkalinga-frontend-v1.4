@@ -19,22 +19,26 @@ export function TaskResourcesSection({
 }) {
   return (
     <div className="grid gap-6">
-      <TaskDocuments
-        projectId={projectId}
-        taskId={taskId}
-        kind="STARTER"
-        heading="Inputs provided"
-        description="Starter files and instructions supplied to carry out this task and its checklists."
-        canManage={task?.capabilities?.canManage ?? false}
-      />
+      <section className="work-section">
+        <TaskDocuments
+          projectId={projectId}
+          taskId={taskId}
+          kind="STARTER"
+          heading="Inputs provided"
+          description="Starter files and instructions supplied to carry out this task and its checklists."
+          canManage={task?.capabilities?.canManage ?? false}
+        />
+      </section>
 
-      <TaskDocuments
-        projectId={projectId}
-        taskId={taskId}
-        kind="REFERENCE"
-        canManage={task?.capabilities?.canManage ?? false}
-      />
-      <section className="border-t border-slate-100 pt-5">
+      <section className="work-section">
+        <TaskDocuments
+          projectId={projectId}
+          taskId={taskId}
+          kind="REFERENCE"
+          canManage={task?.capabilities?.canManage ?? false}
+        />
+      </section>
+      <section className="work-section">
         <h2 className="mb-3 text-sm font-semibold">
           Expected checklist outputs
         </h2>

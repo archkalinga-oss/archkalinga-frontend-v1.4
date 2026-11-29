@@ -20,8 +20,6 @@ export function useTaskManagement(task: TaskSummary, projectId: string) {
   const router = useRouter();
   const state = useAppSelector((s) => s.tasks);
   const [action, setAction] = useState("");
-  const [child, setChild] = useState(false);
-  const [parent, setParent] = useState(task.parentTaskId ?? "");
   const [membership, setMembership] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const allowedItems = (state.taskChecklistIds[task.id] ?? [])
@@ -47,7 +45,6 @@ export function useTaskManagement(task: TaskSummary, projectId: string) {
             projectId,
             id: task.id,
             body: {
-              parentTaskId: parent || null,
               rank: Number(form.get("rank")),
               expectedRevision: task.revision,
             },
@@ -68,7 +65,6 @@ export function useTaskManagement(task: TaskSummary, projectId: string) {
                 revision: task.revision,
                 fields: Object.fromEntries(form),
                 membership,
-                parent,
                 selected: selected.map((id) => ({
                   id,
                   revision: state.checklists[id].revision,
@@ -98,7 +94,6 @@ export function useTaskManagement(task: TaskSummary, projectId: string) {
                 revision: task.revision,
                 fields: Object.fromEntries(form),
                 membership,
-                parent,
                 selected: selected.map((id) => ({
                   id,
                   revision: state.checklists[id].revision,
@@ -131,10 +126,6 @@ export function useTaskManagement(task: TaskSummary, projectId: string) {
     state,
     action,
     setAction,
-    child,
-    setChild,
-    parent,
-    setParent,
     membership,
     setMembership,
     selected,

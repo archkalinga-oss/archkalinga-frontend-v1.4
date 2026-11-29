@@ -23,7 +23,7 @@ export function TaskPeopleSection({
   return (
     <div className="work-section grid gap-6">
       <section>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="work-section-heading">
           <h2 className="m-0 text-sm font-semibold">Task assignments</h2>
           {task?.capabilities?.canManage && (
             <Button
@@ -35,7 +35,7 @@ export function TaskPeopleSection({
             </Button>
           )}
         </div>
-        <p className="text-sm text-slate-600">
+        <p className="mb-4 text-sm leading-relaxed text-slate-600">
           Assignees carry out the checklists and submit their outputs. The
           reportee reviews submissions and manages the work definition.
         </p>

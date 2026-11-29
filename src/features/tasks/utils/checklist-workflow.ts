@@ -1,3 +1,4 @@
+import { isBranchedSource } from "./branched-source";
 import type { ChecklistItem } from "../interfaces/task-types";
 
 export const submissionOutcome = (outcome: string) =>
@@ -16,7 +17,7 @@ export function checklistNextAction(
 ) {
   const allowed = (action: string) =>
     item.capabilities.some((cap) => cap.action === action && cap.allowed);
-  if (item.linkedChildTaskId) return "Continues in child task";
+  if (isBranchedSource(item)) return "Continues in child task";
   if (item.effectiveStage === "DONE") return "Accepted";
   if (!item.capabilities.length) return "Checking next action…";
   if (item.effectiveStage === "IN_REVIEW")

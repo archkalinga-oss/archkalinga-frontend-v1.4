@@ -28,6 +28,9 @@ function TaskChangeRequestsSession({
 }) {
   const dispatch = useAppDispatch();
   const state = useAppSelector((s) => s.requests);
+  const requests = state.list.items.filter(
+    (request) => request.taskId === taskId,
+  );
   const draft = useChangeRequestForm(projectId, taskId);
   const { inputError, isFormOpen, toggleForm } = draft;
   useEffect(() => {
@@ -64,7 +67,7 @@ function TaskChangeRequestsSession({
       )}
       {isFormOpen && <ChangeRequestForm draft={draft} />}
       {state.loading && <p>Loading requests…</p>}
-      {state.list.items.map((request) => (
+      {requests.map((request) => (
         <article
           className="definition-row [border-bottom:1px_solid_#edf0f4] [padding:18px_0] [&:last-child]:border-0 [&_h3]:[margin:0_0_12px]"
           key={request.id}
@@ -84,13 +87,13 @@ function TaskChangeRequestsSession({
           </Link>
         </article>
       ))}
-      {!state.list.items.length && !state.loading && !state.error && (
+      {!requests.length && !state.loading && !state.error && (
         <div className="empty-state [border:1px_dashed_#dce2eb] [border-radius:10px] [background:#ffffff80] text-center [padding:65px_24px] [color:var(--muted)] [grid-column:1/-1] [&_svg]:[margin:auto] [&_svg]:[color:#8fa2bd] [&_h2]:[color:var(--ink)]">
           <h2>No change requests</h2>
           <p>Keep proposals and decisions connected to this task.</p>
         </div>
       )}
-      {state.list.hasMore && (
+      {state.listTaskId === taskId && state.list.hasMore && (
         <Button
           type="button"
           variant="secondary"

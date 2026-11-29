@@ -28,7 +28,17 @@ export class ApiError extends Error {
         ? [`${issue.path}: ${issue.message}`]
         : [],
     );
-    super([code.replaceAll("_", " "), ...messages].join(" · "));
+    const backendMessage =
+      typeof details === "object" &&
+      details !== null &&
+      "message" in details &&
+      typeof details.message === "string" &&
+      details.message.trim()
+        ? details.message
+        : undefined;
+    super(
+      backendMessage ?? [code.replaceAll("_", " "), ...messages].join(" · "),
+    );
   }
 }
 export function apiData<T>(result: {

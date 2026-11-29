@@ -1,3 +1,4 @@
+import { isBranchedSource } from "../utils/branched-source";
 import type { RootState } from "@/store/store";
 import { createSelector } from "@reduxjs/toolkit";
 export const selectVisibleTasks = createSelector(
@@ -9,7 +10,7 @@ export const selectBoardItems = createSelector(
   (ids, entities) =>
     ids
       .map((id) => entities[id])
-      .filter((i) => i && !i.linkedChildTaskId && !i.deletedAt),
+      .filter((i) => i && !isBranchedSource(i) && !i.deletedAt),
 );
 
 export const selectTaskChecklists = createSelector(

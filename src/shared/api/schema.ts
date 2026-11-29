@@ -1357,7 +1357,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Forgot */
+    /**
+     * Forgot
+     * @description Queues a password reset email for an existing enabled account. Returns 404 EMAIL_NOT_FOUND when the email is not registered.
+     */
     post: operations["AccountController_forgotPassword"];
     delete?: never;
     options?: never;
@@ -4696,7 +4699,6 @@ export interface components {
               [key: string]: components["schemas"]["__schema1"];
             };
           };
-      parentTaskId?: string | null;
       assigneeUserIds?: string[];
       /** @default [] */
       assigneeMembershipIds: string[];
@@ -4795,7 +4797,6 @@ export interface components {
               [key: string]: components["schemas"]["__schema1"];
             };
           };
-      parentTaskId?: string | null;
       assigneeUserIds?: string[];
       assigneeMembershipIds?: string[];
       taskTypeId?: string | null;
@@ -4873,7 +4874,6 @@ export interface components {
     };
     RequestMoveTaskDto: {
       expectedRevision: number;
-      parentTaskId: string | null;
       rank: number;
     };
     RequestClassifyTaskDto: {

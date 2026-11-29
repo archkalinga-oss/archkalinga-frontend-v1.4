@@ -1,4 +1,12 @@
 import {
+  createTaskPackage,
+  saveTaskForm,
+} from "@/features/tasks/thunks/task-thunks";
+import {
+  moveTask,
+  deleteTask,
+} from "@/features/tasks/thunks/task-management-thunks";
+import {
   changeProject,
   changeWorkspace,
   clearAuthorizedViews,
@@ -153,6 +161,20 @@ const slice = createSlice({
     });
     builder.addMatcher(
       isAnyOf(
+        updateScheduleInputs.fulfilled,
+        createTaskPackage.fulfilled,
+        saveTaskForm.fulfilled,
+        moveTask.fulfilled,
+        deleteTask.fulfilled,
+      ),
+      (state) => {
+        state.version++;
+        state.inspected = undefined;
+        state.inspectorRequest = undefined;
+      },
+    );
+    builder.addMatcher(
+      isAnyOf(
         updateProjectPlanning.pending,
         updateProjectCalendar.pending,
         calculateSchedule.pending,
@@ -179,6 +201,8 @@ const slice = createSlice({
         if (state.mutationRequest === action.meta.requestId) {
           state.saving = false;
           state.version++;
+          state.inspected = undefined;
+          state.inspectorRequest = undefined;
         }
       },
     );

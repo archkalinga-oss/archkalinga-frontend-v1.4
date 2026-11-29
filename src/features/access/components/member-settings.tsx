@@ -37,6 +37,15 @@ export function MemberSettings({
           </TableRow>
         </TableHeader>
         <TableBody>
+          {!members.length && (
+            <TableRow>
+              <TableCell colSpan={4}>
+                <div className="py-10 text-center text-slate-500">
+                  No members to display.
+                </div>
+              </TableCell>
+            </TableRow>
+          )}
           {members.map((member) => (
             <MemberRow
               key={member.membership.id}
@@ -67,8 +76,22 @@ function MemberRow({
   return (
     <TableRow>
       <TableCell>
-        <strong className="text-xs">{member.displayName}</strong>
-        <small className="block text-slate-400">{member.email}</small>
+        <div className="flex items-center gap-3">
+          <span className="access-avatar" aria-hidden="true">
+            {member.displayName
+              .split(" ")
+              .map((part) => part[0])
+              .slice(0, 2)
+              .join("")
+              .toUpperCase()}
+          </span>
+          <div>
+            <strong className="text-sm font-medium">
+              {member.displayName}
+            </strong>
+            <small className="mt-1 block text-slate-500">{member.email}</small>
+          </div>
+        </div>
       </TableCell>
       <TableCell>
         {editing ? (
@@ -95,9 +118,11 @@ function MemberRow({
             Active
           </label>
         ) : member.membership.active ? (
-          "Active"
+          <span className="access-status" data-active="true">
+            Active
+          </span>
         ) : (
-          "Inactive"
+          <span className="access-status">Inactive</span>
         )}
       </TableCell>
       <TableCell>

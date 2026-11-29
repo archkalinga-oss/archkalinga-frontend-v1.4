@@ -4,15 +4,7 @@ import { canLeaveTaskForm } from "@/shared/lib/unsaved-navigation";
 import { Button } from "@/shared/ui/button";
 import { SelectField } from "@/shared/ui/select-field";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-  Activity,
-  FileText,
-  GitPullRequest,
-  Info,
-  ListTodo,
-  Settings,
-  Users,
-} from "lucide-react";
+import { Activity, Info, ListTodo, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { loadWorkspaceProjects } from "../thunks/project-thunks";
@@ -20,12 +12,6 @@ import { loadWorkspaceProjects } from "../thunks/project-thunks";
 const sections = [
   { suffix: "", label: "Dashboard", Icon: Info },
   { suffix: "/tasks", label: "Information", Icon: ListTodo },
-  { suffix: "/documents", label: "Documents", Icon: FileText },
-  {
-    suffix: "/change-requests",
-    label: "Change requests",
-    Icon: GitPullRequest,
-  },
   { suffix: "/team", label: "Team", Icon: Users, hidden: true },
   { suffix: "/activity", label: "Activity", Icon: Activity, hidden: true },
   { suffix: "/settings", label: "Settings", Icon: Settings, hidden: true },

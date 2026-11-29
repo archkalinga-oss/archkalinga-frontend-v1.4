@@ -43,7 +43,7 @@ export function ActionMenu({
           align={compact ? "end" : "center"}
           className="z-50"
         >
-          <Menu.Popup className="max-h-[min(28rem,var(--available-height,80dvh))] min-w-52 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg outline-none">
+          <Menu.Popup className="action-menu-content max-h-[min(28rem,var(--available-height,80dvh))] min-w-52 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg outline-none">
             {children}
           </Menu.Popup>
         </Menu.Positioner>
@@ -56,19 +56,30 @@ export function ActionMenuItem({
   onClick,
   danger = false,
   disabled = false,
+  icon,
 }: {
   children: ReactNode;
   onClick: () => void;
   danger?: boolean;
   disabled?: boolean;
+  icon?: ReactNode;
 }) {
   return (
     <Menu.Item
       disabled={disabled}
       onClick={onClick}
-      className={`flex min-h-9 cursor-pointer items-center rounded-md px-3 py-2 text-xs outline-none data-[highlighted]:bg-slate-100 data-[disabled]:opacity-40 ${danger ? "text-rose-700" : "text-slate-700"}`}
+      className={`action-menu-item flex min-h-9 cursor-pointer items-center rounded-md px-3 py-2 text-xs outline-none data-[highlighted]:bg-slate-100 data-[disabled]:opacity-40 ${danger ? "text-rose-700" : "text-slate-700"}`}
     >
-      {children}
+      {icon && (
+        <span className="action-menu-icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">{children}</span>
     </Menu.Item>
   );
+}
+
+export function ActionMenuSeparator() {
+  return <Menu.Separator className="action-menu-separator" />;
 }

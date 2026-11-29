@@ -74,6 +74,7 @@ function TaskDocumentsSession({
   }, [dispatch, projectId, taskId, refreshKey]);
   const documents = state.list.filter(
     (row) =>
+      row.document.taskId === taskId &&
       !row.document.deletedAt &&
       (!kind || row.document.kind === kind) &&
       (checklistItemId

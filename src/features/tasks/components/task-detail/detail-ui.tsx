@@ -2,7 +2,13 @@
 import { stageLabel } from "@/shared/lib/display-format";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { ClipboardList, FolderOpen, Users } from "lucide-react";
+import {
+  ClipboardList,
+  FileCheck2,
+  FolderOpen,
+  GitPullRequest,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { loadTask } from "../../thunks/task-thunks";
@@ -18,7 +24,7 @@ export function StageBadge({
       className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${delegated ? "bg-violet-50 text-violet-700" : stage === "DONE" ? "bg-emerald-50 text-emerald-700" : stage === "IN_REVIEW" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"}`}
     >
       {delegated
-        ? "Delegated to child task"
+        ? `Linked child work · ${stage === "TODO" ? "To do" : stageLabel(stage)}`
         : stage === "TODO"
           ? "To do"
           : stageLabel(stage)}
@@ -40,17 +46,22 @@ export function DetailTabs({
 }) {
   return (
     <div
+      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
       role="tablist"
       aria-label="Detail sections"
       className="work-detail-tabs mb-5 grid grid-cols-3 gap-1 border-b border-slate-200 sm:mb-6 sm:flex sm:gap-5"
     >
       {tabs.map((tab) => {
         const Icon =
-          tab === "Task Information"
-            ? ClipboardList
-            : tab === "Task Resources"
-              ? FolderOpen
-              : Users;
+          tab === "Expected outputs"
+            ? FileCheck2
+            : tab === "Task Information"
+              ? ClipboardList
+              : tab === "Change requests"
+                ? GitPullRequest
+                : tab === "Documents" || tab === "Task Resources"
+                  ? FolderOpen
+                  : Users;
         return (
           <Button
             variant="unstyled"

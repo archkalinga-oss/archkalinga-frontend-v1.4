@@ -284,7 +284,7 @@ try {
           .checklist[0].effectiveStage,
     )
     .toBe("IN_PROGRESS");
-  await assignee.getByRole("tab", { name: /Files & deliverables/ }).click();
+  await assignee.getByRole("tab", { name: /Inputs & references/ }).click();
   await assignee
     .getByRole("heading", { name: "ceiling-brief.txt", exact: true })
     .waitFor();
@@ -323,6 +323,9 @@ try {
     fullPage: true,
     timeout: 5000,
   });
+  await assignee
+    .getByRole("tab", { name: "Expected outputs", exact: true })
+    .click();
   const output = assignee.getByRole("article").filter({
     has: assignee.getByRole("heading", {
       name: "Ceiling drawing",
@@ -395,7 +398,7 @@ try {
     .getByText("Please add the missing beam dimensions.", { exact: false })
     .first()
     .waitFor();
-  await assignee.getByRole("tab", { name: /Files & deliverables/ }).click();
+  await assignee.getByRole("tab", { name: /Expected outputs/ }).click();
   const correctedOutput = assignee.getByRole("article").filter({
     has: assignee.getByRole("heading", {
       name: "Ceiling drawing",
@@ -559,17 +562,6 @@ try {
     fullPage: true,
     timeout: 5000,
   });
-  const temporaryParent = await api(
-    fixture.accounts.john,
-    `${base}/task-submissions`,
-    {
-      method: "POST",
-      body: JSON.stringify({
-        idempotencyKey: randomUUID(),
-        task: { title: "Temporary parent" },
-      }),
-    },
-  );
   const temporaryTask = await api(
     fixture.accounts.john,
     `${base}/task-submissions`,
@@ -584,32 +576,28 @@ try {
   await page.setViewportSize({ width: 1365, height: 980 });
   await page.goto(`${origin}${base}/tasks/${temporaryTask.receipt.taskId}`);
   await page.getByRole("button", { name: "Task options", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Move task", exact: true }).click();
   await page
-    .getByRole("combobox", { name: "New parent task", exact: true })
-    .click();
-  await page
-    .getByRole("option", { name: "Temporary parent", exact: true })
+    .getByRole("menuitem", { name: "Reorder task", exact: true })
     .click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Move task", exact: true })
+    .getByRole("spinbutton", { name: "Position" })
+    .fill("42");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Reorder task", exact: true })
     .click();
   await expect
-    .poll(
-      async () =>
-        (
-          await api(
-            fixture.accounts.john,
-            `${base}/tasks/${temporaryTask.receipt.taskId}`,
-          )
-        ).parentTaskId,
-    )
-    .toBe(temporaryParent.receipt.taskId);
-  // Wait for the UI's refreshed task revision before issuing another command.
-  await expect(
-    page.getByRole("link", { name: "Temporary parent", exact: true }),
-  ).toHaveAttribute("href", `${base}/tasks/${temporaryParent.receipt.taskId}`);
+    .poll(async () => {
+      const task = await api(
+        fixture.accounts.john,
+        `${base}/tasks/${temporaryTask.receipt.taskId}`,
+      );
+      assert.equal(task.parentTaskId, null);
+      return task.rank;
+    })
+    .toBe(42);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Task options", exact: true }).click();
   await page
     .getByRole("menuitem", { name: "Delete task", exact: true })
@@ -626,7 +614,7 @@ try {
   );
   assert.equal(deleted.status, 404);
   steps.push(
-    "Manager moves a separate empty task through its explicit action and deletes that empty task with an accurate confirmation; accepted work is untouched.",
+    "Manager reorders a separate empty root task while preserving its ancestry and deletes that empty task with an accurate confirmation; accepted work is untouched.",
   );
   const recoveryContext = await browser.newContext();
   await recoveryContext.route("**/identity/sessions/bootstrap", (route) =>
