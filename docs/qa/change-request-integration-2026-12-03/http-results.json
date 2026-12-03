@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": [
+    "A reportee without an assignee role raises on their task to the parent reportee",
+    "One UUID routes through three reportees; unvisited ancestor and outsider cannot read or act",
+    "Required work blocks until normal accepted completion; incomplete context work does not; task links round-trip and cannot downgrade",
+    "Actual frontend message thunk uses JSON/base64 and multipart transports; binary downloads match byte-for-byte; outsider denied; comments preserve status/revision",
+    "Receiving reportee can require local work after a higher answer; accepted completion enables proposing downward",
+    "Solution passes down one level, returns for clarification, only requester accepts; reopening preserves required work; final messaging blocked; closure reason distinct",
+    "Conflicting concurrent decisions yield one success and one stale response",
+    "Legacy reviewer command and checklist-origin creation rejected",
+    "Live reportee change revokes old authority and requires explicit takeover",
+    "Immutable activity exposes original command reasons; unvisited ancestor cannot read request history/list before pagination, including after reportee changes"
+  ]
+}

@@ -19,21 +19,11 @@ export function ChangeRequestForm({
   const {
     values: requestFormValues,
     updateFields,
-    checklistChoices,
     documents,
     submitRequest,
   } = requestForm;
-  const {
-    title,
-    reason,
-    proposal,
-    impact,
-    priority,
-    checklistId,
-    documentIds,
-    cost,
-    days,
-  } = requestFormValues;
+  const { title, reason, proposal, impact, priority, documentIds, cost, days } =
+    requestFormValues;
   return (
     <form
       className="stack grid [gap:18px] panel bg-white [border:1px_solid_var(--border)] [border-radius:12px] [padding:28px] [margin:22px_0] [@media(max-width:760px)]:[padding:20px]"
@@ -112,18 +102,6 @@ export function ChangeRequestForm({
           />
         </label>
       </div>
-      <label className="grid gap-2 text-xs">
-        Originating checklist (optional)
-        <SelectField
-          value={checklistId}
-          onValueChange={(next) => updateFields({ checklistId: next })}
-          aria-label="Originating checklist"
-          options={[
-            { value: "", label: "No originating checklist" },
-            ...checklistChoices,
-          ]}
-        />
-      </label>
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-xs text-slate-500">
           Affected documents

@@ -22,6 +22,12 @@ export function createTaskDraftFromSnapshot(
     dependencies: structuredClone(snapshot.dependencies),
     taskDependencies: structuredClone(snapshot.taskDependencies),
     ...(snapshot.branchFrom ? { branchFrom: snapshot.branchFrom } : {}),
+    ...(snapshot.relatedChangeRequestId
+      ? {
+          relatedChangeRequestId: snapshot.relatedChangeRequestId,
+          requiredForResolution: snapshot.requiredForResolution,
+        }
+      : {}),
   };
 }
 const same = (a: unknown, b: unknown) =>

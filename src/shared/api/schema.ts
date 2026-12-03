@@ -1876,18 +1876,20 @@ export interface components {
       attachmentId: null | string;
     };
     ChangeRequestsController_command: {
+      /** Format: uuid */
       requestId: string;
       revision: number;
       /** @enum {string} */
       status:
-        | "REJECTED"
-        | "APPROVED"
-        | "RETURNED_FOR_REVISION"
-        | "CANCELLED"
-        | "NEW"
-        | "UNDER_REVIEW"
-        | "ESCALATED";
-      reviewRound: number;
+        | "OPEN"
+        | "ESCALATED"
+        | "AWAITING_WORK"
+        | "RESOLUTION_PROPOSED"
+        | "RESOLVED"
+        | "CLOSED";
+      /** Format: uuid */
+      currentResponsibleUserId: string;
+      currentLevel: number;
     };
     ChangeRequestsController_create: {
       requestId: string;
@@ -1925,7 +1927,6 @@ export interface components {
     };
     ChangeRequestsController_list: {
       items: {
-        checklistItemId: null | string;
         id: string;
         projectId: string;
         taskId: string;
@@ -1937,9 +1938,14 @@ export interface components {
         costImpact: null | string;
         timeImpactDays: null | string;
         proposedChanges: string;
-        status: string;
-        reviewRound: number;
-        escalatedToUserId: null | string;
+        /** @enum {string} */
+        status:
+          | "OPEN"
+          | "ESCALATED"
+          | "AWAITING_WORK"
+          | "RESOLUTION_PROPOSED"
+          | "RESOLVED"
+          | "CLOSED";
         resolution: null | string;
         resolvedByUserId: null | string;
         resolvedAt: null | string;
@@ -1948,6 +1954,17 @@ export interface components {
         updatedAt: string;
         /** Format: date-time */
         createdAt: string;
+        route: {
+          /** Format: uuid */
+          taskId: string;
+          /** Format: uuid */
+          userId: string;
+        }[];
+        currentLevel: number;
+        /** Format: uuid */
+        currentResponsibleUserId: string;
+        closureReason: null | string;
+        workRequired: boolean;
       }[];
       hasMore: boolean;
     };
@@ -1979,25 +1996,17 @@ export interface components {
       documents: {
         documentId: string;
       }[];
-      reviews: {
-        id: string;
-        projectId: string;
-        changeRequestId: string;
-        reviewerUserId: string;
-        reviewRound: number;
-        decision: null | string;
-        reason: null | string;
-        decidedAt: null | string;
-        /** Format: date-time */
-        createdAt: string;
-      }[];
       capabilities: {
-        resolve: boolean;
-        reopen: boolean;
-        review: boolean;
-        escalate: boolean;
+        ESCALATE: boolean;
+        PROPOSE_RESOLUTION: boolean;
+        REQUIRE_WORK: boolean;
+        PASS_DOWN: boolean;
+        ACCEPT: boolean;
+        RETURN: boolean;
+        CLOSE: boolean;
+        REOPEN: boolean;
+        TRANSFER: boolean;
       };
-      checklistItemId: null | string;
       id: string;
       projectId: string;
       taskId: string;
@@ -2009,9 +2018,14 @@ export interface components {
       costImpact: null | string;
       timeImpactDays: null | string;
       proposedChanges: string;
-      status: string;
-      reviewRound: number;
-      escalatedToUserId: null | string;
+      /** @enum {string} */
+      status:
+        | "OPEN"
+        | "ESCALATED"
+        | "AWAITING_WORK"
+        | "RESOLUTION_PROPOSED"
+        | "RESOLVED"
+        | "CLOSED";
       resolution: null | string;
       resolvedByUserId: null | string;
       resolvedAt: null | string;
@@ -2020,6 +2034,23 @@ export interface components {
       updatedAt: string;
       /** Format: date-time */
       createdAt: string;
+      route: {
+        /** Format: uuid */
+        taskId: string;
+        /** Format: uuid */
+        userId: string;
+      }[];
+      currentLevel: number;
+      /** Format: uuid */
+      currentResponsibleUserId: string;
+      closureReason: null | string;
+      linkedTasks: {
+        /** Format: uuid */
+        taskId: string;
+        requiredForResolution: boolean;
+        completed: boolean;
+      }[];
+      workRequired: boolean;
     };
     ChecklistController_edit: {
       id: string;
@@ -4320,6 +4351,8 @@ export interface components {
         type: "FS" | "SS" | "FF" | "SF";
         lagDays: number;
       }[];
+      relatedChangeRequestId: null | string;
+      requiredForResolution: boolean;
     };
     TaskAssignmentConsentController_list: {
       items: {
@@ -4408,7 +4441,6 @@ export interface components {
       costImpact?: number | null;
       timeImpactDays?: number | null;
       proposedChanges: string;
-      checklistItemId?: string | null;
       /** @default [] */
       documentIds: string[];
       idempotencyKey: string;
@@ -4416,24 +4448,18 @@ export interface components {
     RequestChangeRequestActionDto: {
       /** @enum {unknown} */
       action:
-        | "ASSIGN_REVIEWER"
-        | "REVIEW"
-        | "RESOLVE"
-        | "REOPEN"
         | "ESCALATE"
-        | "SUBMIT_REVISION";
+        | "PROPOSE_RESOLUTION"
+        | "REQUIRE_WORK"
+        | "PASS_DOWN"
+        | "ACCEPT"
+        | "RETURN"
+        | "CLOSE"
+        | "REOPEN"
+        | "TRANSFER";
       expectedRevision: number;
       idempotencyKey: string;
       reason: string;
-      /** Format: uuid */
-      reviewerUserId?: string;
-      /** @enum {unknown} */
-      decision?:
-        | "APPROVED"
-        | "REJECTED"
-        | "RETURNED_FOR_REVISION"
-        | "CANCELLED";
-      proposedChanges?: string;
     };
     RequestEditRequestMessageDto: {
       expectedRevision: number;
@@ -4768,6 +4794,9 @@ export interface components {
       expectedRevision: number;
     };
     RequestTaskSubmissionDto: {
+      /** Format: uuid */
+      relatedChangeRequestId?: string;
+      requiredForResolution?: boolean;
       idempotencyKey: string;
       task: components["schemas"]["RequestTaskSubmissionDetailsDto"];
       /** @default [] */
@@ -4863,6 +4892,8 @@ export interface components {
       lagDays?: number;
     };
     RequestEditTaskSubmissionDto: {
+      relatedChangeRequestId?: string | null;
+      requiredForResolution?: boolean;
       idempotencyKey: string;
       expectedRevision: number;
       branchFrom?: components["schemas"]["RequestTaskBranchInputDto"];
@@ -5473,13 +5504,12 @@ export interface operations {
         search?: string | null;
         status?:
           | (
-              | "NEW"
-              | "UNDER_REVIEW"
+              | "OPEN"
               | "ESCALATED"
-              | "APPROVED"
-              | "REJECTED"
-              | "RETURNED_FOR_REVISION"
-              | "CANCELLED"
+              | "AWAITING_WORK"
+              | "RESOLUTION_PROPOSED"
+              | "RESOLVED"
+              | "CLOSED"
             )
           | null;
         sortBy?: "createdAt" | "updatedAt" | "title";
@@ -5942,13 +5972,12 @@ export interface operations {
         search?: string | null;
         status?:
           | (
-              | "NEW"
-              | "UNDER_REVIEW"
+              | "OPEN"
               | "ESCALATED"
-              | "APPROVED"
-              | "REJECTED"
-              | "RETURNED_FOR_REVISION"
-              | "CANCELLED"
+              | "AWAITING_WORK"
+              | "RESOLUTION_PROPOSED"
+              | "RESOLVED"
+              | "CLOSED"
             )
           | null;
         sortBy?: "createdAt" | "updatedAt" | "title";

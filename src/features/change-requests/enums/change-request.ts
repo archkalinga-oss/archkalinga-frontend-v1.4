@@ -6,19 +6,22 @@ export const impactTypes = [
   "OTHER",
 ] as const;
 export const requestPriorities = ["LOW", "NORMAL", "HIGH", "URGENT"] as const;
-
-export const requestActionLabels = {
-  REVIEW: "Record review",
-  RESOLVE: "Record final decision",
-  REOPEN: "Reopen request",
-  ESCALATE: "Escalate request",
-  ASSIGN_REVIEWER: "Assign reviewer",
-  SUBMIT_REVISION: "Submit revised proposal",
+export const requestStatusLabels = {
+  OPEN: "Open",
+  ESCALATED: "Escalated",
+  AWAITING_WORK: "Awaiting work",
+  RESOLUTION_PROPOSED: "Resolution proposed",
+  RESOLVED: "Resolved",
+  CLOSED: "Closed without resolution",
 } as const;
-
-export const requestDecisionLabels = {
-  APPROVED: "Approve",
-  REJECTED: "Reject",
-  RETURNED_FOR_REVISION: "Return for revision",
-  CANCELLED: "Cancel request",
+export const requestActionLabels = {
+  ESCALATE: "Raise to next reportee",
+  REQUIRE_WORK: "Work required",
+  PROPOSE_RESOLUTION: "Propose solution",
+  PASS_DOWN: "Pass solution down",
+  ACCEPT: "Accept solution",
+  RETURN: "Return for clarification",
+  CLOSE: "Close without resolution",
+  REOPEN: "Reopen request",
+  TRANSFER: "Take over request",
 } as const;

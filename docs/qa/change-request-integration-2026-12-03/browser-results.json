@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "date": "2026-12-03",
+  "isolation": "Testcontainers PostgreSQL/Redis; fake storage and test email; ports 18000/18014",
+  "checks": [
+    "Task-only creation by accepted assignee; no checklist or specialist controls",
+    "Same UUID escalated through three reportees; unvisited root denied",
+    "Required task and checklist created in real wizard; status/revision and blocker refreshed",
+    "Normal submit/accept completed browser-created required task",
+    "Root solution passed down one level at a time and accepted only by original requester",
+    "Reopen retained route/work/history; closure remained distinct",
+    "Explicit takeover required after reportee replacement",
+    "Comments retained without status/revision changes; closed composer disabled",
+    "Live revision retained explanation and required explicit review before resubmission",
+    "Creation draft survived live invalidation and was empty after signout/account switch",
+    "Final receiving-reportee REQUIRE_WORK exposed and posted correctly",
+    "History displayed original immutable explanations after backend fix",
+    "Project list search/empty state/status/task filters worked",
+    "Mobile 390px detail had no horizontal overflow"
+  ]
+}

@@ -32,6 +32,10 @@ type Options = {
   projectId: string;
   branchFrom?: TaskBundleInput["branchFrom"];
   initialTitle?: string;
+  requestLink?: {
+    relatedChangeRequestId: string;
+    requiredForResolution: boolean;
+  };
   onClose: () => void;
   onCreated?: (id: string) => void;
   limits: TaskBundleLimits;
@@ -41,6 +45,7 @@ export function useTaskForm({
   taskId,
   branchFrom,
   initialTitle = "",
+  requestLink,
   onClose,
   onCreated,
   limits,
@@ -123,6 +128,7 @@ export function useTaskForm({
       dependencies: draft.dependencies,
       taskDependencies: draft.taskDependencies,
       ...(branchFrom ? { branchFrom } : {}),
+      ...(!taskId && requestLink ? requestLink : {}),
     };
     try {
       validateTaskBundleFiles(taskSubmissionInput, draft.files, limits);
@@ -143,6 +149,7 @@ export function useTaskForm({
   });
   const hasChanges =
     form.formState.isDirty ||
+    (!taskId && !!requestLink) ||
     (snapshot
       ? hasTaskDraftChanges(snapshot, {
           task: draft.task,

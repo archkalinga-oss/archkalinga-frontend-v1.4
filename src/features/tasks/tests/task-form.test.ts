@@ -11,6 +11,8 @@ import { loadTaskDetailSummary } from "../thunks/task-detail-summary-thunks";
 import { loadTaskForm, saveTaskForm } from "../thunks/task-thunks";
 const snapshot: TaskFormSnapshot = {
   taskId: "task",
+  relatedChangeRequestId: null,
+  requiredForResolution: false,
   expectedRevision: 7,
   branchFrom: { checklistItemId: "source", expectedRevision: 4 },
   task: {
@@ -378,4 +380,18 @@ test("dirty checking compares editable collections while ignoring transport iden
   taskDraft.checklists[0].title = "Unsaved checklist change";
   assert.equal(hasTaskDraftChanges(snapshot, taskDraft), true);
   assert.equal(snapshot.checklists[0].title, "Accepted work");
+});
+
+test("request links hydrate for display but an ordinary edit cannot replace immutable linkage", () => {
+  const linked = {
+    ...snapshot,
+    relatedChangeRequestId: "request",
+    requiredForResolution: true,
+  };
+  const draft = createTaskDraftFromSnapshot(linked);
+  assert.equal(draft.relatedChangeRequestId, "request");
+  assert.equal(draft.requiredForResolution, true);
+  const edit = buildTaskEditPayload(linked, draft);
+  assert.equal("relatedChangeRequestId" in edit, false);
+  assert.equal("requiredForResolution" in edit, false);
 });

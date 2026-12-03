@@ -1,5 +1,7 @@
 import type { components } from "@/shared/api/schema";
+import type { RequestFormDraft } from "../utils/request-form-draft";
 export type RequestState = {
+  formDrafts: Record<string, RequestFormDraft>;
   listTaskId?: string;
   messages: components["schemas"]["ChangeRequestsController_messages"];
   messageRequest?: string;
