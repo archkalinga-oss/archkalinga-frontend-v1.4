@@ -8,12 +8,18 @@ export const loadChangeRequests = createAppThunk(
       projectId,
       taskId,
       offset = 0,
-    }: { projectId: string; taskId?: string; offset?: number },
+      ...filters
+    }: { projectId: string; taskId?: string; offset?: number } & NonNullable<
+      operations["ChangeRequestsController_list"]["parameters"]["query"]
+    >,
     { extra, signal },
   ) =>
     apiData(
       await extra.client.GET("/projects/{projectId}/change-requests", {
-        params: { path: { projectId }, query: { taskId, offset } },
+        params: {
+          path: { projectId },
+          query: { ...filters, taskId, offset, limit: filters.limit ?? 50 },
+        },
         signal,
       }),
     ),
@@ -218,4 +224,36 @@ export const loadRequestImpactMap = createAppThunk(
       })),
     };
   },
+);
+
+// The task form owns these choices; do not replace a request detail/list behind a modal.
+export const loadRequestTaskOptions = createAppThunk(
+  "requests/loadRequestTaskOptions",
+  async (
+    { projectId, offset = 0 }: { projectId: string; offset?: number },
+    { extra, signal },
+  ) =>
+    apiData(
+      await extra.client.GET("/projects/{projectId}/change-requests", {
+        params: {
+          path: { projectId },
+          query: { offset, limit: 100, sortBy: "updatedAt" },
+        },
+        signal,
+      }),
+    ),
+);
+
+export const loadRequestActivity = createAppThunk(
+  "requests/loadRequestActivity",
+  async (
+    { projectId, offset = 0 }: { projectId: string; offset?: number },
+    { extra, signal },
+  ) =>
+    apiData(
+      await extra.client.GET("/projects/{projectId}/activity", {
+        params: { path: { projectId }, query: { offset, limit: 50 } },
+        signal,
+      }),
+    ),
 );

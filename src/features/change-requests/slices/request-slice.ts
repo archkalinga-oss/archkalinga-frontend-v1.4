@@ -1,9 +1,12 @@
+import { createTaskPackage } from "@/features/tasks/thunks/task-thunks";
 import {
   changeProject,
   changeWorkspace,
   clearAuthorizedViews,
   clearUserData,
 } from "@/store/events";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { RequestFormDraft } from "../utils/request-form-draft";
 import { createSlice, isAnyOf } from "@reduxjs/toolkit";
 import type { RequestState } from "../interfaces/request-state";
 import {
@@ -19,6 +22,7 @@ import {
 } from "../thunks/request-thunks";
 
 const initialState: RequestState = {
+  formDrafts: {},
   messages: [],
   list: { items: [], hasMore: false },
   loading: false,
@@ -28,12 +32,20 @@ const initialState: RequestState = {
 const slice = createSlice({
   name: "requests",
   initialState,
-  reducers: {},
+  reducers: {
+    saveRequestFormDraft(
+      state,
+      action: PayloadAction<{ key: string; draft: RequestFormDraft }>,
+    ) {
+      state.formDrafts[action.payload.key] = action.payload.draft;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(clearUserData, () => initialState)
       .addCase(clearAuthorizedViews, (state) => ({
         ...initialState,
+        formDrafts: state.formDrafts,
         version: state.version + 1,
       }))
       .addCase(changeWorkspace, () => initialState)
@@ -43,11 +55,6 @@ const slice = createSlice({
       state.listRequest = action.meta.requestId;
       state.loading = true;
       state.error = undefined;
-      if (state.listTaskId !== action.meta.arg.taskId) {
-        state.detail = undefined;
-        state.messages = [];
-        state.impactMap = undefined;
-      }
       state.listTaskId = action.meta.arg.taskId;
     });
     builder.addCase(loadChangeRequests.fulfilled, (state, action) => {
@@ -79,8 +86,12 @@ const slice = createSlice({
         state.detail = action.payload;
     });
     builder.addCase(loadChangeRequest.rejected, (state, action) => {
-      if (state.detailRequest === action.meta.requestId)
+      if (state.detailRequest === action.meta.requestId) {
         state.error = action.error.message;
+        state.detail = undefined;
+        state.messages = [];
+        state.impactMap = undefined;
+      }
     });
     builder.addCase(loadRequestMessages.pending, (state, action) => {
       state.messageRequest = action.meta.requestId;
@@ -92,8 +103,18 @@ const slice = createSlice({
           : action.payload;
     });
     builder.addCase(loadRequestMessages.rejected, (state, action) => {
-      if (state.messageRequest === action.meta.requestId)
+      if (state.messageRequest === action.meta.requestId) {
         state.error = action.error.message;
+        state.messages = [];
+        if (
+          /FORBIDDEN|NOT_FOUND|AUTHORIZATION|HTTP_40[134]/.test(
+            action.error.code ?? "",
+          )
+        ) {
+          state.detail = undefined;
+          state.impactMap = undefined;
+        }
+      }
     });
     builder.addCase(loadRequestImpactMap.pending, (state, action) => {
       state.impactRequest = action.meta.requestId;
@@ -106,6 +127,9 @@ const slice = createSlice({
     builder.addCase(loadRequestImpactMap.rejected, (state, action) => {
       if (state.impactRequest === action.meta.requestId)
         state.error = action.error.message;
+    });
+    builder.addCase(createTaskPackage.fulfilled, (state, action) => {
+      if (action.meta.arg.body.relatedChangeRequestId) state.version++;
     });
     builder.addMatcher(
       isAnyOf(
@@ -147,8 +171,19 @@ const slice = createSlice({
         if (state.mutationRequest !== action.meta.requestId) return;
         state.saving = false;
         state.error = action.error.message;
+        if (
+          /FORBIDDEN|NOT_FOUND|AUTHORIZATION|HTTP_40[134]/.test(
+            action.error.code ?? "",
+          )
+        ) {
+          state.detail = undefined;
+          state.messages = [];
+          state.impactMap = undefined;
+          state.list = { items: [], hasMore: false };
+        }
       },
     );
   },
 });
+export const { saveRequestFormDraft } = slice.actions;
 export default slice.reducer;

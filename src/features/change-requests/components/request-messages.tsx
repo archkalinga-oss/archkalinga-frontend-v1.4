@@ -1,4 +1,5 @@
 "use client";
+import { useRequestDraftSession } from "../hooks/use-request-draft-session";
 import { RichContent } from "@/shared/components/rich-content";
 import { useRetryKey } from "@/shared/lib/use-retry-key";
 import { Button } from "@/shared/ui/button";
@@ -11,6 +12,7 @@ import {
   editRequestMessage,
   loadRequestMessages,
   sendRequestMessage,
+  loadChangeRequest,
 } from "../thunks/request-thunks";
 type RequestMessagesProps = {
   projectId: string;
@@ -32,14 +34,18 @@ function RequestMessagesSession({
   const retryKey = useRetryKey();
   const state = useAppSelector((s) => s.requests);
   const userId = useAppSelector((s) => s.identity.profile?.id);
-  const [body, setBody] = useState("");
-  const [file, setFile] = useState<File>();
-  const [editing, setEditing] = useState<string>();
+  const { message, setMessage } = useRequestDraftSession();
+  const { body, file, editing } = message;
+  const setBody = (body: string) => setMessage((old) => ({ ...old, body }));
+  const setFile = (file: File | undefined) =>
+    setMessage((old) => ({ ...old, file }));
+  const setEditing = (editing: string | undefined) =>
+    setMessage((old) => ({ ...old, editing }));
   const [fileError, setFileError] = useState("");
-  const finalized = ["APPROVED", "REJECTED", "CANCELLED"].includes(
-    state.detail?.status ?? "",
+  const finalized = ["RESOLVED", "CLOSED"].includes(state.detail?.status ?? "");
+  const selected = state.messages.find(
+    (message) => message.id === editing && !message.deletedAt,
   );
-  const selected = state.messages.find((message) => message.id === editing);
   useEffect(() => {
     const pending = dispatch(loadRequestMessages({ projectId, requestId }));
     return () => pending.abort();
@@ -99,7 +105,7 @@ function RequestMessagesSession({
             )}
           </article>
         ))}
-      {state.messages.length > 0 && state.messages.length % 30 === 0 && (
+      {state.messages.length > 0 && state.messages.length % 50 === 0 && (
         <Button
           variant="secondary"
           onClick={() =>
@@ -125,7 +131,7 @@ function RequestMessagesSession({
         className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50/50 p-4"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (finalized && !selected) return;
+          if ((finalized && !selected) || (editing && !selected)) return;
           const idempotencyKey = retryKey({
             projectId,
             requestId,
@@ -171,7 +177,10 @@ function RequestMessagesSession({
             setFile(undefined);
             setEditing(undefined);
           } catch {
-            /* Preserve the message and attachment after failure. */
+            setFileError(
+              "The message was not confirmed. Review the refreshed request and conversation before retrying your preserved draft.",
+            );
+            await dispatch(loadChangeRequest({ projectId, requestId }));
           }
         }}
       >
@@ -215,9 +224,10 @@ function RequestMessagesSession({
             type="submit"
             disabled={
               state.saving ||
+              (!!editing && !selected) ||
               (finalized && !selected) ||
               (!body.trim() && !file) ||
-              !!fileError
+              (!!fileError && fileError.includes("10 MiB"))
             }
           >
             {selected ? "Save message" : "Post message"}

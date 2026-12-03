@@ -40,6 +40,7 @@ export function notificationTarget(item: InboxNotification) {
   return null;
 }
 export function notificationCategory(kind: string) {
+  if (kind.startsWith("CHANGE_REQUEST_")) return "Change request";
   if (/INVIT/.test(kind)) return "Invitation";
   if (/SUBMIT|REVIEW/.test(kind)) return "Ready for review";
   if (/REJECT|CORRECTION/.test(kind)) return "Changes requested";
@@ -66,6 +67,18 @@ export function notificationTitle(item: InboxNotification) {
     COMMENT_CREATED: "New comment",
     PROJECT_INVITED: "You’re invited to a project",
     WORKSPACE_INVITED: "You’re invited to a workspace",
+    CHANGE_REQUEST_CREATED: "New change request",
+    CHANGE_REQUEST_ESCALATE: "Change request raised",
+    CHANGE_REQUEST_REQUIRE_WORK: "Resolution work required",
+    CHANGE_REQUEST_PROPOSE_RESOLUTION: "Solution proposed",
+    CHANGE_REQUEST_PASS_DOWN: "Solution passed to you",
+    CHANGE_REQUEST_ACCEPT: "Solution accepted",
+    CHANGE_REQUEST_RETURN: "Solution returned for clarification",
+    CHANGE_REQUEST_CLOSE: "Request closed without resolution",
+    CHANGE_REQUEST_REOPEN: "Change request reopened",
+    CHANGE_REQUEST_TRANSFER: "Request responsibility transferred",
+    CHANGE_REQUEST_TASK_LINKED: "Related work linked",
+    CHANGE_REQUEST_MESSAGE_ADDED: "New request message",
     CHANGE_REQUEST_REVIEW: "Change request ready for review",
     CHANGE_REQUEST_RESOLVE: "Change request resolved",
   };

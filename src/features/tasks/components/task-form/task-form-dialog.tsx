@@ -1,4 +1,9 @@
 "use client";
+import { useState } from "react";
+import {
+  RequestTaskLinkFields,
+  type RequestTaskLink,
+} from "@/features/change-requests/components/request-task-link-fields";
 import {
   TaskFormStep,
   taskFormStepLabels,
@@ -27,6 +32,7 @@ export type TaskFormDialogProps = {
   taskId?: string;
   branchFrom?: TaskBundleInput["branchFrom"];
   initialTitle?: string;
+  requestLink?: RequestTaskLink;
   onClose: () => void;
   onCreated?: (id: string) => void;
   limits?: TaskBundleLimits;
@@ -71,11 +77,13 @@ function TaskFormSession({
   taskId,
   branchFrom,
   initialTitle = "",
+  requestLink,
   onClose,
   onCreated,
   limits = defaultTaskBundleLimits,
   initialSnapshot,
 }: TaskFormDialogProps & { initialSnapshot?: TaskFormSnapshot }) {
+  const [link, setLink] = useState<RequestTaskLink | undefined>(requestLink);
   const {
     snapshot,
     conflicted,
@@ -97,6 +105,7 @@ function TaskFormSession({
     taskId,
     branchFrom,
     initialTitle,
+    requestLink: link,
     onClose,
     onCreated,
     limits,
@@ -242,6 +251,21 @@ function TaskFormSession({
                 (branchFrom || snapshot?.branchFrom)!.checklistItemId
               }
               parentId={snapshot?.task.parentTaskId}
+            />
+          )}
+          {(!taskId || snapshot?.relatedChangeRequestId) && (
+            <RequestTaskLinkFields
+              projectId={projectId}
+              value={
+                taskId && snapshot?.relatedChangeRequestId
+                  ? {
+                      relatedChangeRequestId: snapshot.relatedChangeRequestId,
+                      requiredForResolution: snapshot.requiredForResolution,
+                    }
+                  : link
+              }
+              locked={!!taskId || !!requestLink}
+              onChange={setLink}
             />
           )}
           <TaskFormSteps
