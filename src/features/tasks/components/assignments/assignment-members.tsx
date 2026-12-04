@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, formatLabel } from "@/shared/lib/normalize-text";
 import { isPeopleQueryValid } from "@/shared/lib/people-search";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
@@ -83,9 +84,12 @@ export function AssignmentFields({
               variant="secondary"
               key={id}
               onClick={() => onChange(value.filter((v) => v !== id))}
-              aria-label={`Remove ${state.names[id] ?? "selected person"}`}
+              aria-label={decodeDisplayText(
+                `Remove ${state.names[id] ?? "selected person"}`,
+              )}
             >
-              {state.names[id] ?? "Selected person"} · {status} ×
+              {decodeDisplayText(state.names[id] ?? "Selected person")} ·{" "}
+              {formatLabel(status)} ×
             </Button>
           );
         })}
@@ -150,11 +154,13 @@ export function AssignmentFields({
               }
             />
             <span>
-              {person.displayName}
+              {decodeDisplayText(person.displayName)}
               <small className="block text-slate-500">
-                {[person.profession, person.specialty]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {decodeDisplayText(
+                  [person.profession, person.specialty]
+                    .filter(Boolean)
+                    .join(" · "),
+                )}
               </small>
             </span>
           </label>
@@ -209,7 +215,7 @@ export function ReporteeField({
           )}
         {members.data?.map((member) => (
           <option key={member.membershipId} value={member.membershipId}>
-            {member.displayName}
+            {decodeDisplayText(member.displayName)}
           </option>
         ))}
       </select>

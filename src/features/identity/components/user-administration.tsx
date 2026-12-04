@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+import { formatLabel } from "@/shared/lib/normalize-text";
 import { userMessage } from "@/shared/lib/user-message";
 import {
   Table,
@@ -78,8 +80,8 @@ export function UserAdministration() {
           <TableBody>
             {state.users.map((row) => (
               <TableRow key={row.id}>
-                <TableCell>{row.displayName}</TableCell>
-                <TableCell>{row.email}</TableCell>
+                <TableCell>{decodeDisplayText(row.displayName)}</TableCell>
+                <TableCell>{decodeDisplayText(row.email)}</TableCell>
                 <TableCell>
                   {row.disabledAt
                     ? "Disabled"
@@ -119,7 +121,9 @@ export function UserAdministration() {
         onOpenChange={(open) => {
           if (!open) setSelected(undefined);
         }}
-        title={user ? `Account: ${user.displayName}` : "Account review"}
+        title={decodeDisplayText(
+          user ? `Account: ${user.displayName}` : "Account review",
+        )}
       >
         {user && (
           <div className="grid gap-4">
@@ -136,13 +140,14 @@ export function UserAdministration() {
                     className="text-xs text-blue-600"
                     href={`/projects/${duty.projectId}/tasks/${duty.taskId}`}
                   >
-                    {duty.nextAction.replaceAll("_", " ")} → Open task
+                    {formatLabel(duty.nextAction)} → Open task
                   </Link>
                 ))}
                 <h3 className="text-sm">Workspace and project grants</h3>
                 {state.offboarding.workspaces.map((grant) => (
                   <p key={grant.workspaceId} className="text-xs">
-                    {grant.role} · {grant.nextAction.replaceAll("_", " ")}
+                    {normalizeText(grant.role)} ·{" "}
+                    {formatLabel(grant.nextAction)}
                   </p>
                 ))}
                 {state.offboarding.projects.map((grant) => (
@@ -151,8 +156,8 @@ export function UserAdministration() {
                     href={`/projects/${grant.projectId}/team`}
                     className="text-xs text-blue-600"
                   >
-                    {grant.role} · {grant.nextAction.replaceAll("_", " ")} →
-                    Project team
+                    {normalizeText(grant.role)} ·{" "}
+                    {formatLabel(grant.nextAction)} → Project team
                   </Link>
                 ))}
                 {state.offboarding.nextOffset !== null && (

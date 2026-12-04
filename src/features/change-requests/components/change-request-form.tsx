@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { RichContentField } from "@/shared/components/rich-content";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -121,7 +123,7 @@ export function ChangeRequestForm({
                 })
               }
             />
-            {row.definition.name}
+            {decodeDisplayText(row.definition.name)}
           </label>
         ))}
       </fieldset>

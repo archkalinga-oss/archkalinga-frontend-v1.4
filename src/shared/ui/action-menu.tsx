@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown, Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
@@ -18,7 +20,7 @@ export function ActionMenu({
   return (
     <Menu.Root>
       <Menu.Trigger
-        aria-label={ariaLabel ?? label}
+        aria-label={decodeDisplayText(ariaLabel ?? label)}
         className={
           compact
             ? "inline-flex size-9 shrink-0 items-center justify-center rounded-md border-0 bg-transparent p-0 text-slate-500 hover:bg-slate-100 hover:text-slate-900 data-popup-open:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-700"
@@ -26,13 +28,13 @@ export function ActionMenu({
               ? "inline-flex min-h-9 items-center gap-2 rounded-md border border-[#38634e] bg-[#38634e] px-3 text-xs font-medium text-white shadow-sm hover:bg-[#2c503e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
               : "inline-flex min-h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
         }
-        title={compact ? label : undefined}
+        title={decodeDisplayText(compact ? label : undefined)}
       >
         {compact ? (
           <Ellipsis size={17} aria-hidden="true" />
         ) : (
           <>
-            {label}
+            {normalizeText(label)}
             <ChevronDown size={13} aria-hidden="true" />
           </>
         )}

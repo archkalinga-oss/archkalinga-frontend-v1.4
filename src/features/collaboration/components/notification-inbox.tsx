@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -39,11 +41,13 @@ export function NotificationInbox() {
         </span>
         <div>
           <h2>
-            {unread === undefined
-              ? "Your project updates"
-              : unread
-                ? `${unread} unread ${unread === 1 ? "notification" : "notifications"}`
-                : "You’re all caught up"}
+            {decodeDisplayText(
+              unread === undefined
+                ? "Your project updates"
+                : unread
+                  ? `${unread} unread ${unread === 1 ? "notification" : "notifications"}`
+                  : "You’re all caught up",
+            )}
           </h2>
           <p>Reviews, invitations and conversations, together in one place.</p>
         </div>

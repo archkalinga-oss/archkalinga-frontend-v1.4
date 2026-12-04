@@ -1,9 +1,12 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+import { formatLabel } from "@/shared/lib/normalize-text";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import dagre from "@dagrejs/dagre";
 import {
+  applyNodeChanges,
   Background,
   Controls,
   MiniMap,
@@ -12,9 +15,12 @@ import {
   ReactFlow,
   type Edge,
   type Node,
+  type OnNodesChange,
+  type OnNodeDrag,
+  type ReactFlowProps,
   type ReactFlowInstance,
 } from "@xyflow/react";
-import { Maximize, Minimize } from "lucide-react";
+import { GripHorizontal, Maximize, Minimize } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TaskSummary } from "../interfaces/task-types";
@@ -24,6 +30,24 @@ import { loadTask } from "../thunks/task-thunks";
 import { expandMindmap } from "../utils/expand-mindmap";
 import { searchMindmap } from "../utils/search-mindmap";
 import { buildMindmapTree } from "../utils/mindmap-tree";
+
+// Keep pointer-frequency updates inside the canvas. Apply every React Flow
+// change, including measurements and selection, without rebuilding graph nodes.
+function MindmapFlow({ nodes = [], ...props }: ReactFlowProps) {
+  const [state, setState] = useState({ source: nodes, nodes });
+  if (state.source !== nodes) {
+    setState({ source: nodes, nodes });
+  }
+  const onNodesChange = useCallback<OnNodesChange>((changes) => {
+    setState((current) => ({
+      ...current,
+      nodes: applyNodeChanges(changes, current.nodes),
+    }));
+  }, []);
+  return (
+    <ReactFlow {...props} nodes={state.nodes} onNodesChange={onNodesChange} />
+  );
+}
 
 type Props = {
   tasks: TaskSummary[];
@@ -55,6 +79,23 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
   const [direction, setDirection] = useState<"LR" | "TB">(
     initial?.direction ?? "LR",
   );
+  const [positions, setPositions] = useState<
+    NonNullable<ReturnType<typeof mindmapSchema.parse>["positions"]>
+  >(initial?.positions ?? {});
+  const onNodeDragStop = useCallback<OnNodeDrag>(
+    (_event, _node, movedNodes) => {
+      setPositions((current) => ({
+        ...current,
+        [direction]: {
+          ...current[direction],
+          ...Object.fromEntries(
+            movedNodes.map((node) => [node.id, node.position]),
+          ),
+        },
+      }));
+    },
+    [direction],
+  );
   const [flow, setFlow] = useState<ReactFlowInstance | null>(null);
   const [viewport, setViewport] = useState(initial?.viewport);
   useEffect(() => {
@@ -62,12 +103,12 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
       try {
         sessionStorage.setItem(
           storageKey,
-          JSON.stringify({ viewport, direction }),
+          JSON.stringify({ viewport, direction, positions }),
         );
       } catch {
         /* Storage is optional; the live graph remains usable. */
       }
-  }, [storageKey, viewport, direction]);
+  }, [storageKey, viewport, direction, positions]);
 
   const dispatch = useAppDispatch();
   const taskState = useAppSelector((state) => state.tasks);
@@ -348,6 +389,7 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
       const position = layout.node(item.id);
       return {
         id: item.id,
+        dragHandle: ".mindmap-drag-handle",
         sourcePosition: direction === "LR" ? Position.Right : Position.Bottom,
         targetPosition: direction === "LR" ? Position.Left : Position.Top,
         position: { x: position.x - 124, y: position.y - 86 },
@@ -355,12 +397,21 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
         data: {
           label: (
             <div className="flex h-full flex-col">
+              <div
+                className="mindmap-drag-handle flex h-5 shrink-0 cursor-grab touch-none items-center justify-center rounded-t-xl text-slate-400 hover:bg-black/5 active:cursor-grabbing"
+                title="Drag to move node"
+                aria-hidden="true"
+              >
+                <GripHorizontal size={16} />
+              </div>
               <Button
                 variant="unstyled"
                 type="button"
                 className="nodrag nopan mindmap-task-link flex min-h-0 w-full flex-1 cursor-pointer flex-col rounded-lg border-0 bg-transparent p-3 text-left text-inherit outline-offset-4 hover:bg-black/3 focus-visible:outline-2 focus-visible:outline-[#38634e]"
-                title={item.title}
-                aria-label={`Open ${item.kind}: ${item.title}`}
+                title={decodeDisplayText(item.title)}
+                aria-label={decodeDisplayText(
+                  `Open ${item.kind}: ${item.title}`,
+                )}
                 onClick={() =>
                   item.kind === "project"
                     ? router.push(`/projects/${projectId}`)
@@ -378,11 +429,11 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
                       ? "Checklist · "
                       : "Task · "}
                   {item.kind !== "project" &&
-                    (item.stage?.toLowerCase().replaceAll("_", " ") ??
+                    ((item.stage ? formatLabel(item.stage) : undefined) ??
                       "Not set")}
                 </span>
                 <span className="line-clamp-2 text-left text-[13px] font-semibold leading-5">
-                  {item.title}
+                  {decodeDisplayText(item.title)}
                 </span>
                 {item.kind === "project" ? (
                   <span className="mt-auto pt-2 text-[11px] opacity-70">
@@ -402,9 +453,11 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
                       />
                     </span>
                     <span className="text-[10px] tabular-nums opacity-70">
-                      {item.percent === undefined
-                        ? "Progress unavailable"
-                        : `${item.percent}%`}
+                      {decodeDisplayText(
+                        item.percent === undefined
+                          ? "Progress unavailable"
+                          : `${item.percent}%`,
+                      )}
                     </span>
                   </span>
                 )}
@@ -465,6 +518,14 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
     projectName,
     searchTarget,
   ]);
+  const nodes = useMemo(
+    () =>
+      graph.nodes.map((node) => ({
+        ...node,
+        position: positions[direction]?.[node.id] ?? node.position,
+      })),
+    [graph.nodes, positions, direction],
+  );
   // Project changes clear task details. Rehydrate only visible, saved open branches.
   useEffect(() => {
     for (const node of graph.nodes) {
@@ -487,18 +548,21 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
     taskState.detailLoading,
     taskState.detailErrors,
   ]);
-  const targetNode = graph.nodes.find((node) => node.id === searchTarget?.id);
+  const targetNode = nodes.find((node) => node.id === searchTarget?.id);
   const targetX = targetNode?.position.x;
   const targetY = targetNode?.position.y;
+  const centeredSearch = useRef<typeof searchTarget>(null);
   useEffect(() => {
     if (
       !searchTarget ||
+      centeredSearch.current === searchTarget ||
       !flow ||
       targetX === undefined ||
       targetY === undefined
     )
       return;
     const frame = requestAnimationFrame(() => {
+      centeredSearch.current = searchTarget;
       void flow.setCenter(targetX + 124, targetY + 86, {
         zoom: 1,
         duration: 400,
@@ -512,12 +576,13 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
       ref={canvasRef}
       className="work-map-canvas [&:fullscreen]:h-dvh [&:fullscreen]:w-screen [&:fullscreen]:min-h-0 [&:fullscreen]:rounded-none relative h-[min(70vh,720px)] min-h-100 overflow-hidden rounded-xl border border-[#e3e6eb] bg-[#fafcfb] [&_.work-map-node]:rounded-xl [&_.work-map-node]:border-[#dce3dd] [&_.work-map-node]:bg-white [&_.work-map-node]:p-0 [&_.work-map-node]:text-[#263244] [&_.work-map-node]:shadow-sm [&_.work-map-node.stage-in-progress]:border-[#bcd4ed] [&_.work-map-node.stage-in-progress]:bg-[#f0f6ff] [&_.work-map-node.stage-in-review]:border-[#ded0f0] [&_.work-map-node.stage-in-review]:bg-[#f8f3ff] [&_.work-map-node.stage-done]:border-[#c8e3d0] [&_.work-map-node.stage-done]:bg-[#f0f9f3]"
     >
-      <ReactFlow
+      <MindmapFlow
         key={direction}
         onInit={setFlow}
-        nodes={graph.nodes}
+        nodes={nodes}
+        onNodeDragStop={onNodeDragStop}
         edges={graph.edges}
-        nodesDraggable={false}
+        nodesDraggable
         nodesConnectable={false}
         minZoom={0.02}
         maxZoom={1.75}
@@ -589,9 +654,11 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
                 }}
               >
                 <p role="status" className="px-2 py-1 text-xs text-slate-500">
-                  {searchLoading
-                    ? "Searching all task branches…"
-                    : `${searchResults.length} ${searchResults.length === 1 ? "result" : "results"}`}
+                  {decodeDisplayText(
+                    searchLoading
+                      ? "Searching all task branches…"
+                      : `${searchResults.length} ${searchResults.length === 1 ? "result" : "results"}`,
+                  )}
                 </p>
                 {searchFailures > 0 && (
                   <div className="px-2 py-1 text-xs text-amber-800">
@@ -619,16 +686,18 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
                         onClick={() => revealResult(result)}
                       >
                         <span className="block text-[10px] font-semibold uppercase text-slate-500">
-                          {result.item.kind}
+                          {normalizeText(result.item.kind)}
                         </span>
                         <span className="block text-sm font-semibold text-slate-800">
-                          {result.item.title}
+                          {decodeDisplayText(result.item.title)}
                         </span>
                         <span className="block text-[11px] text-slate-500">
-                          {result.path
-                            .slice(0, -1)
-                            .map((item) => item.title)
-                            .join(" › ")}
+                          {decodeDisplayText(
+                            result.path
+                              .slice(0, -1)
+                              .map((item) => item.title)
+                              .join(" › "),
+                          )}
                         </span>
                       </Button>
                     </li>
@@ -665,14 +734,27 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
             Collapse all
           </Button>
           <span role="status" className="text-xs text-slate-600">
-            {expandingAll ? "Loading task branches…" : expansionNotice}
+            {decodeDisplayText(
+              expandingAll ? "Loading task branches…" : expansionNotice,
+            )}
           </span>
           <Button
             variant="secondary"
             onClick={() => setDirection(direction === "LR" ? "TB" : "LR")}
-            aria-label={`Switch to ${direction === "LR" ? "vertical" : "horizontal"} layout`}
+            aria-label={decodeDisplayText(
+              `Switch to ${direction === "LR" ? "vertical" : "horizontal"} layout`,
+            )}
           >
             {direction === "LR" ? "Vertical layout" : "Horizontal layout"}
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setPositions((current) => ({ ...current, [direction]: {} }));
+              setFitRequest((value) => value + 1);
+            }}
+          >
+            Reset layout
           </Button>
           <Button
             variant="ghost"
@@ -686,11 +768,11 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
             onClick={() => void toggleFullscreen()}
             disabled={fullscreenPending}
             aria-pressed={fullscreen}
-            title={
+            title={decodeDisplayText(
               fullscreen
                 ? "Exit fullscreen (Esc)"
-                : "Explore tree in fullscreen"
-            }
+                : "Explore tree in fullscreen",
+            )}
           >
             {fullscreen ? (
               <Minimize size={14} aria-hidden="true" />
@@ -701,7 +783,7 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
           </Button>
           {fullscreenError && (
             <span role="alert" className="text-xs text-red-700">
-              {fullscreenError}
+              {decodeDisplayText(fullscreenError)}
             </span>
           )}
         </Panel>
@@ -714,7 +796,7 @@ function ProjectMindmap({ tasks, projectId, onOpenTask, userScopeId }: Props) {
           className="hidden sm:block"
         />
         <Controls showInteractive={false} showFitView={false} />
-      </ReactFlow>
+      </MindmapFlow>
     </div>
   );
 }

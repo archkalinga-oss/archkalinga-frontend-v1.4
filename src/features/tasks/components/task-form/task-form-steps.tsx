@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { useAppSelector } from "@/store/hooks";
 import { isBranchedSource } from "../../utils/branched-source";
 import {
@@ -60,7 +61,9 @@ export function TaskFormSteps({
           Task title
           <Input aria-label="Task title" {...form.register("title")} />
           {form.formState.errors.title && (
-            <span role="alert">{form.formState.errors.title.message}</span>
+            <span role="alert">
+              {normalizeText(form.formState.errors.title.message)}
+            </span>
           )}
         </label>
         <div>
@@ -79,7 +82,7 @@ export function TaskFormSteps({
           />
           {form.formState.errors.description && (
             <span role="alert">
-              {form.formState.errors.description.message}
+              {normalizeText(form.formState.errors.description.message)}
             </span>
           )}
         </div>
@@ -173,12 +176,16 @@ export function TaskFormSteps({
           {snapshot.checklists
             .filter((old) => !checklists.some((row) => row.id === old.id))
             .map((old) => (
-              <p key={old.id}>Remove checklist: {old.title}</p>
+              <p key={old.id}>
+                Remove checklist: {decodeDisplayText(old.title)}
+              </p>
             ))}
           {snapshot.starterDocuments
             .filter((old) => !starters.some((row) => row.id === old.id))
             .map((old) => (
-              <p key={old.id}>Remove document definition: {old.name}</p>
+              <p key={old.id}>
+                Remove document definition: {decodeDisplayText(old.name)}
+              </p>
             ))}
           {snapshot.task.reporteeMembershipId !== task.reporteeMembershipId && (
             <p>

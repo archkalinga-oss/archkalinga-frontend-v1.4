@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { useEffect } from "react";
 import { richDocument, serializeRichValue } from "./rich-value";
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -67,7 +68,7 @@ export default function RichTextEditor({
       <div
         className="rich-toolbar flex border-b border-b-[#e8ebef] bg-[#fafbfc] bg-none p-0.5 [&_.button]:min-h-7.5 [&_.button]:pt-1.25 [&_.button]:pr-2 [&_.button]:pb-1.25 [&_.button]:pl-2"
         role="toolbar"
-        aria-label={`${label} formatting`}
+        aria-label={decodeDisplayText(`${label} formatting`)}
       >
         <Button
           type="button"

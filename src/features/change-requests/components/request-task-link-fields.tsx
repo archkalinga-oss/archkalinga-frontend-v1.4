@@ -1,4 +1,6 @@
 "use client";
+import { normalizeText } from "@/shared/lib/normalize-text";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -148,7 +150,7 @@ export function RequestTaskLinkFields({
             tasks must complete through normal accepted execution; context tasks
             do not block a solution. Links are permanent after creation.
           </p>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{normalizeText(error)}</p>}
           {hasMore && (
             <Button
               variant="ghost"

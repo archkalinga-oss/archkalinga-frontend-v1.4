@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import styles from "./access-page.module.css";
 import { Users, ShieldCheck, Mail, Settings2, RefreshCw } from "lucide-react";
 import { SectionTabs } from "@/shared/components/section-tabs";
@@ -82,8 +84,12 @@ function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
   return (
     <div className={styles.page}>
       <PageHeading
-        title={providedScope ? "Project team" : "Workspace access"}
-        description={`Manage the people and permissions in ${state.detail?.name ?? "your workspace"}.`}
+        title={decodeDisplayText(
+          providedScope ? "Project team" : "Workspace access",
+        )}
+        description={decodeDisplayText(
+          `Manage the people and permissions in ${state.detail?.name ?? "your workspace"}.`,
+        )}
       >
         <Button
           variant="secondary"
@@ -100,7 +106,7 @@ function AccessPageSession({ scope: providedScope }: { scope?: AccessScope }) {
           <span className={styles.eyebrow}>
             {providedScope ? "PROJECT ACCESS" : "WORKSPACE ACCESS"}
           </span>
-          <h2>{state.detail?.name}</h2>
+          <h2>{decodeDisplayText(state.detail?.name)}</h2>
           <p>A shared space. The right access for everyone.</p>
         </div>
         <div className={styles.metrics}>

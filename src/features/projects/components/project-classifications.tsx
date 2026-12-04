@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { SelectField } from "@/shared/ui/select-field";
@@ -41,7 +43,7 @@ export function ProjectClassifications({ projectId }: { projectId: string }) {
               setName("");
             }}
           >
-            {value.replaceAll("-", " ")}
+            {decodeDisplayText(value.replaceAll("-", " "))}
           </Button>
         ))}
       </div>
@@ -53,7 +55,9 @@ export function ProjectClassifications({ projectId }: { projectId: string }) {
               className="flex items-center justify-between gap-2 p-4"
             >
               <div>
-                <strong className="text-sm">{row.name}</strong>
+                <strong className="text-sm">
+                  {decodeDisplayText(row.name)}
+                </strong>
                 <p className="text-xs text-slate-400">
                   {row.active ? "Active" : "Inactive"} · rank {row.rank}
                 </p>

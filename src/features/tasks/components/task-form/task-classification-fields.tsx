@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { loadAllClassifications } from "@/features/projects/thunks/project-settings-thunks";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { SelectField } from "@/shared/ui/select-field";
@@ -31,9 +33,9 @@ export function TaskClassificationFields({
       <div className="grid gap-3 pt-3">
         {fields.map(([key, label, kind]) => (
           <label key={key}>
-            {label}
+            {normalizeText(label)}
             <SelectField
-              aria-label={label}
+              aria-label={decodeDisplayText(label)}
               value={value[key] ?? ""}
               onValueChange={(id) => onChange({ ...value, [key]: id || null })}
               options={[
@@ -73,7 +75,7 @@ export function TaskClassificationFields({
                   })
                 }
               />
-              {row.name}
+              {decodeDisplayText(row.name)}
             </label>
           ))}
       </div>

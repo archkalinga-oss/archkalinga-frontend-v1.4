@@ -1,4 +1,5 @@
 "use client";
+import { formatLabel } from "@/shared/lib/normalize-text";
 import { userMessage } from "@/shared/lib/user-message";
 
 import { PageHeading } from "@/shared/components/page-heading";
@@ -33,7 +34,7 @@ export function ProjectActivity({ projectId }: { projectId: string }) {
           <article key={event.id} className="flex justify-between gap-4 p-4">
             <div>
               <strong className="text-xs">
-                {event.eventType.replaceAll("_", " ")}
+                {formatLabel(event.eventType)}
               </strong>
               {event.taskId && (
                 <Link

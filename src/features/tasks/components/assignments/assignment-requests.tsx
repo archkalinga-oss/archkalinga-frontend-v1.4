@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { outcomeIsUnknown } from "@/shared/api/request-outcome";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
@@ -127,7 +129,7 @@ export function RequestDecision({
       </div>
       {error && (
         <div role="alert">
-          {error}
+          {normalizeText(error)}
           {!uncertain && (
             <Button
               type="button"
@@ -193,7 +195,7 @@ export function NotificationAssignment({
   if (!request) return <p>This request is no longer pending.</p>;
   return (
     <div className="mt-3 grid gap-2">
-      <p>{request.title} · Pending acceptance</p>
+      <p>{decodeDisplayText(request.title)} · Pending acceptance</p>
       <p className="text-sm text-slate-600">
         Accepting this task also joins its workspace and project. Declining
         grants no access.
@@ -223,7 +225,8 @@ export function TaskAssignmentStatus({
       {requests?.error && <p role="alert">Assignment status is unavailable.</p>}
       {requests?.items.map((request) => (
         <p key={request.id}>
-          {request.displayName} · {assignmentStatusLabel(request.status)}
+          {decodeDisplayText(request.displayName)} ·{" "}
+          {assignmentStatusLabel(request.status)}
         </p>
       ))}
     </section>
@@ -271,9 +274,10 @@ export function AssignmentOfferPage({
       )}
       {offer && (
         <>
-          <h2>{offer.title}</h2>
+          <h2>{decodeDisplayText(offer.title)}</h2>
           <p>
-            {offer.workspaceName} · {offer.projectName}
+            {decodeDisplayText(offer.workspaceName)} ·{" "}
+            {decodeDisplayText(offer.projectName)}
           </p>
           <p>
             Accepting joins this workspace and project and makes you responsible

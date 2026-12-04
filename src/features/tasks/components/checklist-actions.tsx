@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { isBranchedSource } from "../utils/branched-source";
 import { stageLabel } from "@/shared/lib/display-format";
 import { ActionMenu, ActionMenuItem } from "@/shared/ui/action-menu";
@@ -71,7 +73,9 @@ export function ChecklistActions({
               onClick={() => setAction(value)}
             >
               <span>
-                <strong className="block">{labels[value]}</strong>
+                <strong className="block">
+                  {decodeDisplayText(labels[value])}
+                </strong>
                 <span className="text-xs font-normal">
                   {value === "REJECT"
                     ? "As reviewer: return this submission for corrections."
@@ -163,7 +167,7 @@ export function ChecklistActions({
                   <ActionMenu
                     label="More actions"
                     compact
-                    ariaLabel={`Actions for ${item.title}`}
+                    ariaLabel={decodeDisplayText(`Actions for ${item.title}`)}
                   >
                     {allowed
                       .filter((c) => c !== primary && c.action !== "REJECT")
@@ -173,7 +177,7 @@ export function ChecklistActions({
                           disabled={saving}
                           onClick={() => choose(cap.action)}
                         >
-                          {labels[cap.action]}
+                          {normalizeText(labels[cap.action])}
                         </ActionMenuItem>
                       ))}
                   </ActionMenu>
@@ -203,7 +207,7 @@ export function ChecklistActions({
           }}
         >
           <strong>
-            {actionLabel(action)}: {item.title}
+            {actionLabel(action)}: {decodeDisplayText(item.title)}
           </strong>
           {initialTransition?.alternatives && (
             <Button
@@ -264,9 +268,11 @@ export function ChecklistActions({
             <p
               className={`rounded-md p-3 text-sm ${missingDeliverables > 0 ? "bg-amber-50 text-amber-900" : "bg-slate-50 text-slate-600"}`}
             >
-              {missingDeliverables > 0
-                ? `${missingDeliverables} ${missingDeliverables === 1 ? "deliverable has" : "deliverables have"} no file. The reviewer will see which files were missing when you submitted.`
-                : "Submitting captures the current output files as evidence. Later uploads will not change this submission."}
+              {decodeDisplayText(
+                missingDeliverables > 0
+                  ? `${missingDeliverables} ${missingDeliverables === 1 ? "deliverable has" : "deliverables have"} no file. The reviewer will see which files were missing when you submitted.`
+                  : "Submitting captures the current output files as evidence. Later uploads will not change this submission.",
+              )}
             </p>
           )}
           <label>

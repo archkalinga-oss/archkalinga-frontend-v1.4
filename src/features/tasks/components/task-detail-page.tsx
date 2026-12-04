@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { workDetailTabs } from "@/features/tasks/constants/detail-tabs";
 import { useDetailTab } from "@/features/tasks/hooks/task-detail/use-detail-tab";
 import { richEditorValue } from "@/shared/components/rich-value";
@@ -104,7 +106,10 @@ export function TaskDetailPage({
       >
         <div className="min-w-[min(100%,280px)] flex-1">
           <p className="work-eyebrow">Task</p>
-          <h1 className="break-words" aria-label={task?.title}>
+          <h1
+            className="break-words"
+            aria-label={decodeDisplayText(task?.title)}
+          >
             {task?.capabilities?.canManage ? (
               <Button
                 variant="unstyled"
@@ -113,7 +118,7 @@ export function TaskDetailPage({
                 className="!border-0 !bg-transparent !p-0 !text-left !text-inherit !font-inherit hover:!text-emerald-800"
                 onClick={() => startEditing()}
               >
-                {task.title}
+                {decodeDisplayText(task.title)}
               </Button>
             ) : (
               (task?.title ?? "Loading task…")
@@ -148,7 +153,9 @@ export function TaskDetailPage({
           >
             <MessageSquare size={15} aria-hidden="true" />
             Activity & comments
-            {summary?.comments != null ? ` · ${summary.comments}` : ""}
+            {decodeDisplayText(
+              summary?.comments != null ? ` · ${summary.comments}` : "",
+            )}
           </Button>
           {task && (
             <TaskManagement
@@ -216,11 +223,11 @@ export function TaskDetailPage({
                 <div
                   role={task?.capabilities?.canManage ? "button" : undefined}
                   tabIndex={task?.capabilities?.canManage ? 0 : undefined}
-                  aria-label={
+                  aria-label={decodeDisplayText(
                     task?.capabilities?.canManage
                       ? "Edit task description"
-                      : undefined
-                  }
+                      : undefined,
+                  )}
                   onClick={() => {
                     if (task?.capabilities?.canManage) startEditing();
                   }}

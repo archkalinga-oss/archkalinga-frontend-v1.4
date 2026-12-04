@@ -1,3 +1,4 @@
+import { normalizeText } from "@/shared/lib/normalize-text";
 import type { components } from "@/shared/api/schema";
 export type InboxNotification =
   components["schemas"]["NotificationsController_list"]["items"][number];
@@ -52,7 +53,7 @@ export function notificationCategory(kind: string) {
 
 export function notificationTitle(item: InboxNotification) {
   if (item.title.toLowerCase() !== item.kind.toLowerCase().replaceAll("_", " "))
-    return item.title;
+    return normalizeText(item.title);
   const titles: Record<string, string> = {
     CHECKLIST_MOVE: "Checklist progress updated",
     CHECKLIST_PLACE: "Checklist order updated",
@@ -82,8 +83,5 @@ export function notificationTitle(item: InboxNotification) {
     CHANGE_REQUEST_REVIEW: "Change request ready for review",
     CHANGE_REQUEST_RESOLVE: "Change request resolved",
   };
-  return (
-    titles[item.kind] ??
-    item.title.charAt(0).toUpperCase() + item.title.slice(1)
-  );
+  return titles[item.kind] ?? normalizeText(item.title);
 }

@@ -1,3 +1,4 @@
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -48,8 +49,8 @@ export function AuthHeading({
   return (
     <header className="auth-heading">
       <p className="auth-eyebrow">Welcome to ArchKalinga</p>
-      <h2>{title}</h2>
-      <p>{description}</p>
+      <h2>{decodeDisplayText(title)}</h2>
+      <p>{decodeDisplayText(description)}</p>
     </header>
   );
 }

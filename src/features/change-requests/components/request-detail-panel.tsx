@@ -1,4 +1,9 @@
 "use client";
+import {
+  decodeDisplayText,
+  formatLabel,
+  normalizeText,
+} from "@/shared/lib/normalize-text";
 import { RichContent } from "@/shared/components/rich-content";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -8,6 +13,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadRequestImpactMap } from "../thunks/request-thunks";
 import { requestStatusLabels } from "../enums/change-request";
+import { useRequestParticipantName } from "../hooks/use-request-participant-name";
 import { useRequestDraftSession } from "../hooks/use-request-draft-session";
 import { RequestActions } from "./request-actions";
 import { RequestHistory } from "./request-history";
@@ -31,7 +37,7 @@ export function RequestDetailPanel({
   const router = useRouter();
   const state = useAppSelector((s) => s.requests);
   const user = useAppSelector((s) => s.identity.profile);
-  const members = useAppSelector((s) => s.projects.members);
+  const person = useRequestParticipantName();
   const tasks = useAppSelector((s) => s.tasks.entities);
   const detail = state.detail;
   const { tab, setTab } = useRequestDraftSession();
@@ -44,11 +50,6 @@ export function RequestDetailPanel({
     }
   }, [dispatch, projectId, requestId, tab, state.version]);
   if (!detail) return <p role="status">Loading change request…</p>;
-  const person = (id: string) =>
-    id === user?.id
-      ? `${user.displayName} (you)`
-      : (members.find((m) => m.membership.userId === id)?.displayName ??
-        "Participant unavailable");
   const canLink =
     detail.currentResponsibleUserId === user?.id &&
     ["OPEN", "ESCALATED", "AWAITING_WORK"].includes(detail.status);
@@ -56,9 +57,11 @@ export function RequestDetailPanel({
     <section className="mt-4 grid gap-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="m-0 text-xl font-semibold">{detail.title}</h2>
+          <h2 className="m-0 text-xl font-semibold">
+            {decodeDisplayText(detail.title)}
+          </h2>
           <p className="mt-2 text-sm text-slate-500">
-            {requestStatusLabels[detail.status]}
+            {decodeDisplayText(requestStatusLabels[detail.status])}
           </p>
         </div>
         {!fullPage && (
@@ -74,7 +77,9 @@ export function RequestDetailPanel({
         <Link
           href={`/projects/${projectId}/tasks/${detail.taskId}?section=change-requests`}
         >
-          {tasks[detail.taskId]?.title ?? "Open originating task"}
+          {decodeDisplayText(
+            tasks[detail.taskId]?.title ?? "Open originating task",
+          )}
         </Link>
         <Link href={`/projects/${projectId}/change-requests`}>
           All change requests
@@ -83,11 +88,11 @@ export function RequestDetailPanel({
       <dl className="grid gap-3 rounded-lg bg-slate-50 p-4 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-slate-500">Original requester</dt>
-          <dd>{person(detail.createdByUserId)}</dd>
+          <dd>{decodeDisplayText(person(detail.createdByUserId))}</dd>
         </div>
         <div>
           <dt className="text-slate-500">Current responsibility</dt>
-          <dd>{person(detail.currentResponsibleUserId)}</dd>
+          <dd>{decodeDisplayText(person(detail.currentResponsibleUserId))}</dd>
         </div>
       </dl>
       <nav className="flex flex-wrap gap-2" aria-label="Request sections">
@@ -98,7 +103,7 @@ export function RequestDetailPanel({
             aria-pressed={label === tab}
             onClick={() => setTab(label)}
           >
-            {label}
+            {normalizeText(label)}
           </Button>
         ))}
       </nav>
@@ -111,14 +116,25 @@ export function RequestDetailPanel({
           <Graph
             nodes={state.impactMap.nodes.map((node) => ({
               id: node.id,
-              title: node.title ?? "Unavailable item",
-              ...(node.kind === "TASK" ? { taskId: node.id } : {}),
+              title:
+                node.title ??
+                (node.kind.toLowerCase() === "task"
+                  ? "Task unavailable"
+                  : "Unavailable item"),
+              ...(node.kind.toLowerCase() === "task"
+                ? { taskId: node.id }
+                : {}),
             }))}
             edges={state.impactMap.edges.map((edge, index) => ({
               id: String(index),
               source: edge.from,
               target: edge.to,
-              label: edge.relationship,
+              label:
+                edge.relationship === "BELONGS_TO"
+                  ? "Belongs to"
+                  : edge.relationship === "AFFECTS"
+                    ? "Affects"
+                    : edge.relationship,
             }))}
             onOpenTask={(id) =>
               router.push(`/projects/${projectId}/tasks/${id}`)
@@ -131,19 +147,24 @@ export function RequestDetailPanel({
         <>
           <section>
             <h3>Reason for change</h3>
-            <p>{detail.reason}</p>
+            <p>{normalizeText(detail.reason)}</p>
             <h3>Proposed changes</h3>
             <RichContent value={detail.proposedChanges} />
           </section>
           <div className="grid gap-3 rounded-lg bg-slate-50 p-4 text-sm sm:grid-cols-2">
-            <span>Impact: {detail.impactType}</span>
-            <span>Priority: {detail.priority}</span>
-            <span>Cost impact: {detail.costImpact ?? "Not specified"}</span>
+            <span>Impact: {formatLabel(detail.impactType)}</span>
+            <span>Priority: {formatLabel(detail.priority)}</span>
+            <span>
+              Cost impact:{" "}
+              {decodeDisplayText(detail.costImpact ?? "Not specified")}
+            </span>
             <span>
               Time impact:{" "}
-              {detail.timeImpactDays == null
-                ? "Not specified"
-                : `${detail.timeImpactDays} days`}
+              {decodeDisplayText(
+                detail.timeImpactDays == null
+                  ? "Not specified"
+                  : `${detail.timeImpactDays} days`,
+              )}
             </span>
           </div>
           <section aria-label="Reportee route">
@@ -158,10 +179,12 @@ export function RequestDetailPanel({
                   }
                 >
                   <strong>
-                    Level {index + 1}: {person(level.userId)}
+                    Level {index + 1}: {decodeDisplayText(person(level.userId))}
                   </strong>
                   <p className="mb-0 text-xs text-slate-500">
-                    {tasks[level.taskId]?.title ?? "Recorded task"}
+                    {decodeDisplayText(
+                      tasks[level.taskId]?.title ?? "Recorded task",
+                    )}
                     {detail.currentLevel === index
                       ? " · Current responsibility"
                       : ""}
@@ -184,19 +207,21 @@ export function RequestDetailPanel({
           {detail.resolution && (
             <section className="rounded-lg border border-emerald-100 bg-emerald-50/40 p-4">
               <h3>Latest explanation</h3>
-              <p>{detail.resolution}</p>
+              <p>{normalizeText(detail.resolution)}</p>
               <p className="text-xs text-slate-500">
                 By{" "}
-                {detail.resolvedByUserId
-                  ? person(detail.resolvedByUserId)
-                  : "Participant unavailable"}
+                {decodeDisplayText(
+                  detail.resolvedByUserId
+                    ? person(detail.resolvedByUserId)
+                    : "Participant unavailable",
+                )}
               </p>
             </section>
           )}
           {detail.closureReason && (
             <section>
               <h3>Closed without resolution</h3>
-              <p>{detail.closureReason}</p>
+              <p>{normalizeText(detail.closureReason)}</p>
             </section>
           )}
           <section aria-label="Linked work" className="grid gap-3">
@@ -224,7 +249,9 @@ export function RequestDetailPanel({
                   className="text-emerald-800 underline"
                   href={`/projects/${projectId}/tasks/${task.taskId}`}
                 >
-                  {tasks[task.taskId]?.title ?? "Open linked task"}
+                  {decodeDisplayText(
+                    tasks[task.taskId]?.title ?? "Open linked task",
+                  )}
                 </Link>
                 <span>
                   {task.requiredForResolution ? "Required" : "Context only"} ·{" "}

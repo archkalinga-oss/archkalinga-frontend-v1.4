@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { useState } from "react";
 import { useRequestDraftSession } from "../hooks/use-request-draft-session";
 import { requestActionLabels } from "../enums/change-request";
@@ -60,7 +62,7 @@ export function RequestActions({
           role="alert"
           className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm"
         >
-          <p>{notice}</p>
+          <p>{normalizeText(notice)}</p>
           {review && (
             <Button
               variant="secondary"
@@ -170,7 +172,9 @@ export function RequestActions({
             />
           </label>
           <Button type="submit" disabled={saving || review || !reason.trim()}>
-            {saving ? "Saving action…" : requestActionLabels[selected]}
+            {decodeDisplayText(
+              saving ? "Saving action…" : requestActionLabels[selected],
+            )}
           </Button>
         </form>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { formatLabel } from "@/shared/lib/normalize-text";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { SelectField } from "@/shared/ui/select-field";
@@ -26,9 +27,9 @@ export function ProjectStatuses({ projectId }: { projectId: string }) {
             className="flex items-center justify-between gap-2 p-4"
           >
             <div>
-              <strong className="text-sm">{status.name}</strong>
+              <strong className="text-sm">{formatLabel(status.name)}</strong>
               <p className="text-xs text-slate-400">
-                {status.stage.replaceAll("_", " ")} ·{" "}
+                {formatLabel(status.stage)} ·{" "}
                 {status.canonical ? "Canonical" : "Custom"}
               </p>
             </div>

@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import {
   ChecklistActions,
   type ChecklistActionDraft,
@@ -70,20 +72,24 @@ export function ChecklistWorkflowPanel({
   return (
     <section className="work-handoff rounded-2xl border p-4 sm:p-5">
       <h2 className="mb-2 text-sm font-semibold">
-        {changesRequested ? "Changes requested" : checklistNextAction(item)}
+        {decodeDisplayText(
+          changesRequested ? "Changes requested" : checklistNextAction(item),
+        )}
       </h2>
       <p className="mb-3 text-sm leading-relaxed text-slate-600">
-        {item.effectiveStage === "IN_REVIEW"
-          ? `Next: ${reviewerName} reviews the captured submission. Acceptance marks this checklist done; requesting changes returns it for corrections.`
-          : item.effectiveStage === "DONE"
-            ? "The submitted work was accepted. Its evidence and review decision remain in submission history."
-            : changesRequested
-              ? canSubmit
-                ? `Next: address the reviewer’s feedback, update the relevant outputs, then resubmit to ${reviewerName}.`
-                : "Next: the assignees address your feedback and resubmit the corrected work."
-              : canSubmit
-                ? `Next: complete the requirements and expected outputs, then submit to ${reviewerName}.`
-                : "Next: the parent task’s assignees complete this checklist and submit its outputs for review."}
+        {decodeDisplayText(
+          item.effectiveStage === "IN_REVIEW"
+            ? `Next: ${reviewerName} reviews the captured submission. Acceptance marks this checklist done; requesting changes returns it for corrections.`
+            : item.effectiveStage === "DONE"
+              ? "The submitted work was accepted. Its evidence and review decision remain in submission history."
+              : changesRequested
+                ? canSubmit
+                  ? `Next: address the reviewer’s feedback, update the relevant outputs, then resubmit to ${reviewerName}.`
+                  : "Next: the assignees address your feedback and resubmit the corrected work."
+                : canSubmit
+                  ? `Next: complete the requirements and expected outputs, then submit to ${reviewerName}.`
+                  : "Next: the parent task’s assignees complete this checklist and submit its outputs for review.",
+        )}
       </p>
       {preparing && latest?.outcome === "ACCEPTED" && (
         <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
@@ -99,7 +105,8 @@ export function ChecklistWorkflowPanel({
       )}
       {changesRequested && latest?.decisionReason && (
         <p className="mb-3 whitespace-pre-wrap rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
-          <strong>Reviewer feedback:</strong> {latest.decisionReason}
+          <strong>Reviewer feedback:</strong>{" "}
+          {normalizeText(latest.decisionReason)}
         </p>
       )}
       {changesRequested && correctionFiles !== "unknown" && (
@@ -111,13 +118,15 @@ export function ChecklistWorkflowPanel({
       )}
       {preparing && (
         <p className="text-sm text-slate-700">
-          {!summary
-            ? "Checking deliverables…"
-            : summary.documents === null
-              ? "Deliverable requirements unavailable"
-              : summary.documents === 0
-                ? "No file outputs defined for this checklist."
-                : `${uploadedDeliverables} of ${summary.documents} ${summary.documents === 1 ? "output" : "outputs"} uploaded${uncheckedDeliverables ? ` · ${uncheckedDeliverables} could not be checked` : ""}`}
+          {decodeDisplayText(
+            !summary
+              ? "Checking deliverables…"
+              : summary.documents === null
+                ? "Deliverable requirements unavailable"
+                : summary.documents === 0
+                  ? "No file outputs defined for this checklist."
+                  : `${uploadedDeliverables} of ${summary.documents} ${summary.documents === 1 ? "output" : "outputs"} uploaded${uncheckedDeliverables ? ` · ${uncheckedDeliverables} could not be checked` : ""}`,
+          )}
         </p>
       )}
       {tab !== "Expected outputs" && (

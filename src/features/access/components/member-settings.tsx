@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { SelectField } from "@/shared/ui/select-field";
@@ -78,18 +80,22 @@ function MemberRow({
       <TableCell>
         <div className="flex items-center gap-3">
           <span className="access-avatar" aria-hidden="true">
-            {member.displayName
-              .split(" ")
-              .map((part) => part[0])
-              .slice(0, 2)
-              .join("")
-              .toUpperCase()}
+            {decodeDisplayText(
+              member.displayName
+                .split(" ")
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join("")
+                .toUpperCase(),
+            )}
           </span>
           <div>
             <strong className="text-sm font-medium">
-              {member.displayName}
+              {decodeDisplayText(member.displayName)}
             </strong>
-            <small className="mt-1 block text-slate-500">{member.email}</small>
+            <small className="mt-1 block text-slate-500">
+              {decodeDisplayText(member.email)}
+            </small>
           </div>
         </div>
       </TableCell>

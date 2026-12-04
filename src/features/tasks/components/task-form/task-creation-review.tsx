@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { TaskFormStep } from "@/features/tasks/enums/task-form-step";
 import {
   useAssignmentMembers,
@@ -56,21 +58,25 @@ export function TaskCreationReview({
         <p className="eyebrow text-[12px] tracking-[1.3px] uppercase text-[#858b96] mb-2.5">
           Task overview
         </p>
-        <h3>{task.title}</h3>
+        <h3>{decodeDisplayText(task.title)}</h3>
         <div className="package-summary-stats flex flex-wrap gap-y-2 gap-x-5 text-[#52647c] text-[13px]">
           <span>
             {task.assigneeUserIds.length}{" "}
             {task.assigneeUserIds.length === 1 ? "member" : "members"}
           </span>
           <span>
-            {task.durationDays === undefined
-              ? "Duration not set"
-              : task.durationDays + " days"}
+            {decodeDisplayText(
+              task.durationDays === undefined
+                ? "Duration not set"
+                : task.durationDays + " days",
+            )}
           </span>
           <span>
-            {task.earliestStartDate
-              ? "Starts no earlier than " + task.earliestStartDate
-              : "Start not set"}
+            {decodeDisplayText(
+              task.earliestStartDate
+                ? "Starts no earlier than " + task.earliestStartDate
+                : "Start not set",
+            )}
           </span>
           <span>
             {starters.length} {starters.length === 1 ? "document" : "documents"}
@@ -97,15 +103,19 @@ export function TaskCreationReview({
         <RichContent value={task.description} />
         <p>
           Classifications:{" "}
-          {[
-            task.taskTypeId,
-            task.priorityId,
-            task.severityId,
-            ...(task.labelIds ?? []),
-          ]
-            .filter(Boolean)
-            .map((id) => catalog[id!]?.name ?? "Current selection unavailable")
-            .join(" · ") || "None"}
+          {decodeDisplayText(
+            [
+              task.taskTypeId,
+              task.priorityId,
+              task.severityId,
+              ...(task.labelIds ?? []),
+            ]
+              .filter(Boolean)
+              .map(
+                (id) => catalog[id!]?.name ?? "Current selection unavailable",
+              )
+              .join(" · ") || "None",
+          )}
         </p>
       </section>
       <section className="panel stack bg-white bg-none border border-solid border-(--border) rounded-(--radius) p-5.5 grid gap-4 min-w-0 [@media(max-width:600px)]:p-4 *:min-w-0">
@@ -123,11 +133,13 @@ export function TaskCreationReview({
         </div>
         <p>
           Owning reportee:{" "}
-          {task.reporteeMembershipId
-            ? (members.data?.find(
-                (member) => member.membershipId === task.reporteeMembershipId,
-              )?.displayName ?? "Current reportee")
-            : "Default reportee"}
+          {decodeDisplayText(
+            task.reporteeMembershipId
+              ? (members.data?.find(
+                  (member) => member.membershipId === task.reporteeMembershipId,
+                )?.displayName ?? "Current reportee")
+              : "Default reportee",
+          )}
         </p>
         {!task.assigneeUserIds.length && (
           <p className="muted text-[var(--muted)]">No assignees selected.</p>
@@ -139,7 +151,7 @@ export function TaskCreationReview({
         )}
         {task.assigneeUserIds.map((id) => (
           <p key={id}>
-            {names[id] ?? "Selected person"} ·{" "}
+            {decodeDisplayText(names[id] ?? "Selected person")} ·{" "}
             {requests?.items.find((r) => r.userId === id)?.status === "ACCEPTED"
               ? "Accepted"
               : "Pending acceptance"}
@@ -192,15 +204,17 @@ export function TaskCreationReview({
           >
             <FileText size={20} />
             <div>
-              <strong>{document.name}</strong>
-              <p>{document.description}</p>
+              <strong>{decodeDisplayText(document.name)}</strong>
+              <p>{decodeDisplayText(document.description)}</p>
               <p className="muted text-[var(--muted)]">
-                {document.id
-                  ? "Existing definition · versions remain in history"
-                  : document.mode === "UPLOAD"
-                    ? (files.find((file) => file.fileKey === document.fileKey)
-                        ?.file.name ?? "Missing upload")
-                    : `From project · exact version ${document.sourceAttachmentId ?? "unavailable"}`}
+                {decodeDisplayText(
+                  document.id
+                    ? "Existing definition · versions remain in history"
+                    : document.mode === "UPLOAD"
+                      ? (files.find((file) => file.fileKey === document.fileKey)
+                          ?.file.name ?? "Missing upload")
+                      : `From project · exact version ${document.sourceAttachmentId ?? "unavailable"}`,
+                )}
               </p>
             </div>
           </div>
@@ -230,7 +244,7 @@ export function TaskCreationReview({
             <CollapsibleTrigger>
               <ListChecks size={18} />
               <strong>
-                {index + 1}. {item.title}
+                {index + 1}. {decodeDisplayText(item.title)}
               </strong>
               <span className="package-badge inline-flex items-center rounded-md bg-[#f1f5fa] bg-none text-[#52647c] pt-0.75 pr-2 pb-0.75 pl-2 text-[12px] font-medium">
                 {item.deliverables.length}{" "}
@@ -245,8 +259,10 @@ export function TaskCreationReview({
                 <ScheduleSummary value={item} />
                 {item.deliverables.map((document, d) => (
                   <div key={d}>
-                    <strong>Deliverable: {document.name}</strong>
-                    <p>{document.description}</p>
+                    <strong>
+                      Deliverable: {decodeDisplayText(document.name)}
+                    </strong>
+                    <p>{decodeDisplayText(document.description)}</p>
                   </div>
                 ))}
               </div>
@@ -255,16 +271,16 @@ export function TaskCreationReview({
         ))}
         {dependencies.map((edge, index) => (
           <p key={index}>
-            {checklistName(edge.predecessor)} → {checklistName(edge.successor)}{" "}
-            ·{" "}
-            {
+            {decodeDisplayText(checklistName(edge.predecessor))} →{" "}
+            {decodeDisplayText(checklistName(edge.successor))} ·{" "}
+            {decodeDisplayText(
               {
                 FS: "Finish to start",
                 SS: "Start to start",
                 FF: "Finish to finish",
                 SF: "Start to finish",
-              }[edge.type]
-            }{" "}
+              }[edge.type],
+            )}{" "}
             · {edge.lagDays} days lag
           </p>
         ))}

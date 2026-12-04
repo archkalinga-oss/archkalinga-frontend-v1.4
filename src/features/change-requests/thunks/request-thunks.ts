@@ -1,3 +1,4 @@
+import { resolveImpactNodes } from "../utils/request-impact-map";
 import { apiData } from "@/shared/api/client";
 import type { operations } from "@/shared/api/schema";
 import { createAppThunk } from "@/store/createAppThunk";
@@ -218,10 +219,15 @@ export const loadRequestImpactMap = createAppThunk(
     );
     return {
       ...result,
-      nodes: result.nodes.map((node) => ({
-        ...node,
-        title: "title" in node ? node.title : null,
-      })),
+      nodes: await resolveImpactNodes(result.nodes, async (taskId) => {
+        const task = apiData(
+          await extra.client.GET("/projects/{projectId}/tasks/{taskId}", {
+            params: { path: { projectId, taskId } },
+            signal,
+          }),
+        );
+        return task.title;
+      }),
     };
   },
 );

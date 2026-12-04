@@ -1,4 +1,6 @@
 "use client";
+import { normalizeText } from "@/shared/lib/normalize-text";
+
 import { canLeaveTaskForm } from "@/shared/lib/unsaved-navigation";
 
 import { Button } from "@/shared/ui/button";
@@ -110,7 +112,7 @@ export function ProjectSidebar({
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon size={18} aria-hidden="true" />
-                  <span>{label}</span>
+                  <span>{normalizeText(label)}</span>
                 </Link>
               );
             })}

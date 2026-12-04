@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { accessTabs } from "@/features/access/utils/access-permissions";
 import { NotificationsMenu } from "@/features/collaboration/components/notifications-menu";
 import { SearchLauncher } from "@/features/collaboration/components/search-launcher";
@@ -246,7 +248,7 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setMobile(false)}
                 >
                   <Component size={18} />
-                  <span>{String(label)}</span>
+                  <span>{normalizeText(String(label))}</span>
                 </Link>
               );
             })}
@@ -294,14 +296,16 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
           </Button>
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             <Link href={projectId ? `/projects/${projectId}` : "/"}>
-              {projectId
-                ? currentProjectName
-                : (projects.workspaces.find(
-                    (w) => w.workspace.id === projects.workspaceId,
-                  )?.workspace.name ?? "Workspace")}
+              {decodeDisplayText(
+                projectId
+                  ? currentProjectName
+                  : (projects.workspaces.find(
+                      (w) => w.workspace.id === projects.workspaceId,
+                    )?.workspace.name ?? "Workspace"),
+              )}
             </Link>
             <ChevronRight size={14} />
-            <span aria-current="page">{pageName}</span>
+            <span aria-current="page">{decodeDisplayText(pageName)}</span>
           </nav>
           <div className="topbar-actions">
             <NotificationsMenu />
@@ -309,15 +313,17 @@ export function ApplicationShell({ children }: { children: React.ReactNode }) {
               href="/account"
               className="account-avatar"
               aria-label="Your account"
-              title={profile.displayName}
+              title={decodeDisplayText(profile.displayName)}
             >
-              {profile.displayName
-                .split(" ")
-                .filter(Boolean)
-                .slice(0, 2)
-                .map((part) => part[0])
-                .join("")
-                .toUpperCase()}
+              {decodeDisplayText(
+                profile.displayName
+                  .split(" ")
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((part) => part[0])
+                  .join("")
+                  .toUpperCase(),
+              )}
             </Link>
           </div>
         </header>

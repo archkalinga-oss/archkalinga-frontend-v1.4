@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import { displayDate } from "@/shared/lib/display-format";
 import { userMessage } from "@/shared/lib/user-message";
@@ -75,13 +77,13 @@ export function ScheduleInspector({
               <p>Early finish: {displayDate(item.earlyFinishDate)}</p>
               <p>Late start: {displayDate(item.lateStartDate)}</p>
               <p>Late finish: {displayDate(item.lateFinishDate)}</p>
-              <p>Total float: {item.totalFloat} days</p>
-              <p>Free float: {item.freeFloat} days</p>
+              <p>Total float: {decodeDisplayText(item.totalFloat)} days</p>
+              <p>Free float: {decodeDisplayText(item.freeFloat)} days</p>
               <p>Contains critical work: {item.critical ? "Yes" : "No"}</p>
             </div>
             {item.calendar && (
               <p className="text-sm text-slate-600">
-                Working calendar · {item.calendar.timezone} ·{" "}
+                Working calendar · {decodeDisplayText(item.calendar.timezone)} ·{" "}
                 {item.calendar.hoursPerDay} hours per day
               </p>
             )}

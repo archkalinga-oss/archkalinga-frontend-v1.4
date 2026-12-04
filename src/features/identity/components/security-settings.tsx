@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Modal } from "@/shared/ui/dialog";
@@ -79,20 +80,20 @@ export function SecuritySettings() {
         onOpenChange={(next) => {
           if (!next && !state.saving) setAction(null);
         }}
-        title={
+        title={decodeDisplayText(
           action === "password"
             ? "Change password"
             : state.profile?.twoFactorEnabled
               ? "Turn off two-factor authentication?"
-              : "Enable two-factor authentication"
-        }
-        description={
+              : "Enable two-factor authentication",
+        )}
+        description={decodeDisplayText(
           action === "password"
             ? "After saving, you’ll be signed out on all devices. Sign in again with your new password."
             : state.profile?.twoFactorEnabled
               ? "Future sign-ins will use your password without an email verification code."
-              : "You’ll enter your password and a code sent to your email when signing in."
-        }
+              : "You’ll enter your password and a code sent to your email when signing in.",
+        )}
       >
         <form
           className="account-modal-form"

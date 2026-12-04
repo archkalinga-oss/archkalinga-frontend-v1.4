@@ -1,4 +1,6 @@
 "use client";
+import { normalizeText } from "@/shared/lib/normalize-text";
+
 import { scrollToColumn } from "@/features/tasks/utils/boards/scroll-to-column";
 import { ActionMenu, ActionMenuItem } from "@/shared/ui/action-menu";
 import type { RefObject } from "react";
@@ -50,7 +52,7 @@ export function BoardOptions({
                   );
               }}
             >
-              {column.label}
+              {normalizeText(column.label)}
             </ActionMenuItem>
           ))}
         </>

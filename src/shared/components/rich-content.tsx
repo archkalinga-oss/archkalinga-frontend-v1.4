@@ -1,4 +1,5 @@
 "use client";
+import { normalizeText } from "@/shared/lib/normalize-text";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import {
   canEditRichValue,
@@ -15,7 +16,7 @@ function renderNode(node: RichNode, key: number): ReactNode {
     case "doc":
       return content;
     case "text": {
-      let text: ReactNode = node.text;
+      let text: ReactNode = normalizeText(node.text, { trim: false });
       for (const mark of node.marks ?? [])
         text = mark.type === "bold" ? <strong>{text}</strong> : <em>{text}</em>;
       return <span key={key}>{text}</span>;
@@ -39,7 +40,9 @@ export function RichContent({ value }: { value: unknown }) {
   const doc = parseRichValue(value);
   return (
     <div className="rich-content rich-content-read [outline-offset:-3px] [&_ul]:list-disc [&_ul]:pl-5.5 [&_ol]:list-decimal [&_ol]:pl-5.5 min-h-0 p-0 whitespace-pre-wrap wrap-anywhere">
-      {doc ? renderNode(doc, 0) : richPlainText(value)}
+      {doc
+        ? renderNode(doc, 0)
+        : normalizeText(richPlainText(value), { trim: false })}
     </div>
   );
 }
@@ -104,7 +107,11 @@ export function RichContentField({
   }
   return (
     <Suspense
-      fallback={<p role="status">Loading {label.toLowerCase()} editor…</p>}
+      fallback={
+        <p role="status">
+          Loading {normalizeText(label.toLowerCase())} editor…
+        </p>
+      }
     >
       <Editor
         value={value}

@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import type { components } from "@/shared/api/schema";
 import { useRetryKey } from "@/shared/lib/use-retry-key";
 import { Button } from "@/shared/ui/button";
@@ -105,7 +107,7 @@ function CalendarEditor({
                 )
               }
             />
-            {day}
+            {decodeDisplayText(day)}
           </label>
         ))}
       </fieldset>
@@ -118,7 +120,7 @@ function CalendarEditor({
           <Input
             required
             type="date"
-            aria-label={`Exception ${index + 1} date`}
+            aria-label={decodeDisplayText(`Exception ${index + 1} date`)}
             value={row.date}
             onChange={(e) =>
               setExceptions(
@@ -142,7 +144,7 @@ function CalendarEditor({
             Working day
           </label>
           <Input
-            aria-label={`Exception ${index + 1} reason`}
+            aria-label={decodeDisplayText(`Exception ${index + 1} reason`)}
             maxLength={1000}
             placeholder="Reason"
             value={row.reason ?? ""}

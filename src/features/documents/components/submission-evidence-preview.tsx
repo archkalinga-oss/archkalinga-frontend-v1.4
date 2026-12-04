@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 
 import { Button } from "@/shared/ui/button";
 import { Modal } from "@/shared/ui/dialog";
@@ -24,7 +25,7 @@ export function SubmissionEvidencePreview({
       <Modal
         open={isOpen}
         onOpenChange={onOpenChange}
-        title={name}
+        title={decodeDisplayText(name)}
         description="Evidence captured with this submission. Later uploads do not change this file."
         wide
       >

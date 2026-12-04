@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import {
@@ -44,11 +46,11 @@ function ScheduleBar({ data }: { data: ITask }) {
     <div
       className="gantt-bar-label"
       data-critical={data.scheduleCritical ? "true" : "false"}
-      title={`${data.text} · ${status}`}
+      title={decodeDisplayText(`${data.text} · ${status}`)}
     >
       <span aria-hidden="true">{data.scheduleCritical ? "◆ " : ""}</span>
-      {data.text}
-      <span className="sr-only"> · {status}</span>
+      {decodeDisplayText(data.text)}
+      <span className="sr-only"> · {decodeDisplayText(status)}</span>
     </div>
   );
 }
@@ -213,7 +215,9 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
           />
           <Popover>
             <PopoverTrigger
-              aria-label={query.trim() ? "Filters · 1" : "Filters"}
+              aria-label={decodeDisplayText(
+                query.trim() ? "Filters · 1" : "Filters",
+              )}
               render={<Button variant="secondary" />}
             >
               <SlidersHorizontal size={15} aria-hidden="true" />
@@ -315,9 +319,11 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
               </div>
               <p>
                 Working-day dates
-                {state.projection?.calendar
-                  ? ` · ${state.projection.calendar.timezone}`
-                  : ""}
+                {decodeDisplayText(
+                  state.projection?.calendar
+                    ? ` · ${state.projection.calendar.timezone}`
+                    : "",
+                )}
               </p>
               <p>
                 Select a work name or double-click a bar for schedule details.
@@ -339,7 +345,8 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
       {query.trim() && (
         <div className={styles.filterStatus}>
           <span role="status">
-            Search: “{query}” · {visibleItems.length} items shown
+            Search: “{decodeDisplayText(query)}” · {visibleItems.length} items
+            shown
           </span>
           <Button variant="ghost" onClick={() => setQuery("")}>
             Clear
@@ -355,8 +362,8 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
       {state.loading && <p role="status">Loading schedule…</p>}
       {!!items.length && !visibleItems.length && (
         <p role="status" className={styles.noResults}>
-          No scheduled work matches “{query}”. Clear the search to see the full
-          schedule.
+          No scheduled work matches “{decodeDisplayText(query)}”. Clear the
+          search to see the full schedule.
         </p>
       )}
       {!items.length && state.error ? null : !items.length && !state.loading ? (
@@ -393,7 +400,9 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                     <button
                       type="button"
                       className="gantt-toggle"
-                      aria-label={`${collapsed.has(item.id) && !query.trim() ? "Expand" : "Collapse"} ${title}`}
+                      aria-label={decodeDisplayText(
+                        `${collapsed.has(item.id) && !query.trim() ? "Expand" : "Collapse"} ${title}`,
+                      )}
                       aria-expanded={!collapsed.has(item.id) || !!query.trim()}
                       onClick={() => {
                         setQuery("");
@@ -418,11 +427,11 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                     type="button"
                     className={`gantt-task-name ${styles.workName}`}
                     data-show-dates={showDates}
-                    title={
+                    title={decodeDisplayText(
                       showDates
                         ? `${title} · ${dateFormat.format(parseLocalDate(item.earlyStart))} – ${dateFormat.format(parseLocalDate(item.earlyFinish))}`
-                        : title
-                    }
+                        : title,
+                    )}
                     onClick={() => {
                       focusTask(item.id);
                       inspect(item.id);
@@ -438,7 +447,7 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                           ◆{" "}
                         </span>
                       )}
-                      {title}
+                      {decodeDisplayText(title)}
                     </span>
                     {showDates && (
                       <span className="gantt-row-dates">

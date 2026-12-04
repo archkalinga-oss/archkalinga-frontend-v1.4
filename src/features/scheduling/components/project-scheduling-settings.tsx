@@ -1,4 +1,6 @@
 "use client";
+import { normalizeText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 
 import { loadProject } from "@/features/projects/thunks/project-thunks";
@@ -40,7 +42,7 @@ export function ProjectSchedulingSettings({
               key={label}
               onClick={() => setTab(label)}
             >
-              {label}
+              {normalizeText(label)}
             </Button>
           ),
         )}

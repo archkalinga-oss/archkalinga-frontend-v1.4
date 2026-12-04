@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { ActionMenu, ActionMenuItem } from "@/shared/ui/action-menu";
 import type { ReactNode } from "react";
 import type { ChecklistColumnView } from "../../interfaces/board-views";
@@ -28,7 +29,7 @@ export function ChecklistBoardColumn({
           <ActionMenu
             compact
             label="Column options"
-            ariaLabel={`Column options for ${column.label}`}
+            ariaLabel={decodeDisplayText(`Column options for ${column.label}`)}
           >
             <ActionMenuItem
               disabled={column.busy || !column.previousColumnId}

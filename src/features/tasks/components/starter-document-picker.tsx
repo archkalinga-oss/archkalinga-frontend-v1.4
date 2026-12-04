@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -75,7 +77,7 @@ export function StarterDocumentPicker({
           className="checklist-heading flex justify-between [gap:15px]"
           key={index}
         >
-          <span>{doc.name}</span>
+          <span>{decodeDisplayText(doc.name)}</span>
           <Button
             variant="secondary"
             type="button"

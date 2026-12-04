@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, formatLabel } from "@/shared/lib/normalize-text";
+import { ScheduleFields } from "./schedule-fields";
 import { loadTask } from "@/features/tasks/thunks/task-thunks";
 import { useRetryKey } from "@/shared/lib/use-retry-key";
 import { Button } from "@/shared/ui/button";
@@ -58,11 +60,11 @@ export function ScheduleHistory({ projectId }: { projectId: string }) {
                       href={`/projects/${projectId}?runId=${run.id}#timeline`}
                       className="text-blue-600"
                     >
-                      {run.id.slice(0, 8)}…
+                      {decodeDisplayText(run.id.slice(0, 8))}…
                     </a>
                   </TableCell>
                   <TableCell>
-                    {run.trigger}
+                    {decodeDisplayText(run.trigger)}
                     <Button
                       variant="ghost"
                       onClick={() =>
@@ -86,19 +88,16 @@ export function ScheduleHistory({ projectId }: { projectId: string }) {
         {state.selectedRun && (
           <div className="my-4 rounded border border-slate-200 p-3 text-xs">
             <p>
-              {state.selectedRun.status} · {state.selectedRun.algorithmVersion}{" "}
-              · input revision {state.selectedRun.inputRevision}
+              {formatLabel(state.selectedRun.status)} ·{" "}
+              {decodeDisplayText(state.selectedRun.algorithmVersion)} · input
+              revision {state.selectedRun.inputRevision}
             </p>
-            <pre className="overflow-auto">
-              {JSON.stringify(
-                {
-                  summary: state.selectedRun.summary,
-                  errors: state.selectedRun.errors,
-                },
-                null,
-                2,
-              )}
-            </pre>
+            <ScheduleFields
+              value={{
+                summary: state.selectedRun.summary,
+                errors: state.selectedRun.errors,
+              }}
+            />
           </div>
         )}
         <div className="mt-4 flex gap-2">
@@ -135,10 +134,10 @@ export function ScheduleHistory({ projectId }: { projectId: string }) {
           >
             <div>
               <strong className="text-xs">
-                {event.eventType.replaceAll("_", " ")}
+                {formatLabel(event.eventType)}
               </strong>
               <p className="text-xs text-slate-400">
-                {event.resourceType} ·{" "}
+                {decodeDisplayText(event.resourceType)} ·{" "}
                 {new Date(event.createdAt).toLocaleString()}
               </p>
             </div>

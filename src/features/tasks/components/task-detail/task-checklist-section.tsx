@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { isBranchedSource } from "../../utils/branched-source";
 import { StageBadge } from "@/features/tasks/components/task-detail/detail-ui";
 import { Button } from "@/shared/ui/button";
@@ -57,7 +59,7 @@ export function TaskChecklistSection({
               <Link
                 className="work-checklist-row group flex items-center gap-3 rounded-xl border border-slate-200 p-4 hover:border-emerald-200 hover:bg-emerald-50/40 focus-visible:outline-2 focus-visible:outline-emerald-700"
                 href={`/projects/${projectId}/tasks/${taskId}/checklists/${item.id}`}
-                aria-label={item.title}
+                aria-label={decodeDisplayText(item.title)}
               >
                 <span
                   aria-hidden="true"
@@ -68,7 +70,7 @@ export function TaskChecklistSection({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-slate-800 group-hover:text-emerald-800">
-                      {item.title}
+                      {decodeDisplayText(item.title)}
                     </span>
                     <StageBadge
                       stage={item.progress?.stage ?? item.effectiveStage}
@@ -82,7 +84,7 @@ export function TaskChecklistSection({
                   )}
                   {item.description && (
                     <p className="mt-1 line-clamp-2 text-xs text-slate-600">
-                      {item.description}
+                      {decodeDisplayText(item.description)}
                     </p>
                   )}
                 </div>
@@ -97,9 +99,11 @@ export function TaskChecklistSection({
                   href={`/projects/${projectId}/tasks/${item.linkedChildTaskId}`}
                 >
                   <span>
-                    {task?.children?.find(
-                      (child) => child.id === item.linkedChildTaskId,
-                    )?.title ?? "Open child task"}
+                    {decodeDisplayText(
+                      task?.children?.find(
+                        (child) => child.id === item.linkedChildTaskId,
+                      )?.title ?? "Open child task",
+                    )}
                   </span>
                   <span>
                     {task?.children?.find(

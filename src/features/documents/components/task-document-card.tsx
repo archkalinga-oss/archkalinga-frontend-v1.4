@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { LatestDocumentFile } from "@/features/documents/components/latest-document-file";
 import {
   DocumentKind,
@@ -48,9 +50,13 @@ export function TaskDocumentCard({
         <div className="flex gap-3">
           <FileText className="mt-1 text-blue-500" size={20} />
           <div>
-            <h3 className="m-0 text-sm font-semibold">{definition.name}</h3>
+            <h3 className="m-0 text-sm font-semibold">
+              {decodeDisplayText(definition.name)}
+            </h3>
             <p className="mt-1 text-xs text-slate-500">
-              {definition.description || "No description added."}
+              {decodeDisplayText(
+                definition.description || "No description added.",
+              )}
             </p>
           </div>
         </div>
@@ -89,7 +95,7 @@ export function TaskDocumentCard({
             role="status"
             className="min-w-0 break-words text-sm text-slate-600"
           >
-            Uploading {attempt.file.name}…
+            Uploading {decodeDisplayText(attempt.file.name)}…
           </p>
         )}
         {attempt?.status === "failed" && (
@@ -103,8 +109,9 @@ export function TaskDocumentCard({
         {uploadFailed && (
           <div role="alert" className="grid min-w-0 gap-2 break-words text-sm">
             <p>
-              We couldn’t confirm this upload. Retry {attempt?.file.name} before
-              choosing another file.
+              We couldn’t confirm this upload. Retry{" "}
+              {decodeDisplayText(attempt?.file.name)} before choosing another
+              file.
             </p>
             <Button
               disabled={state.saving}
@@ -128,7 +135,9 @@ export function TaskDocumentCard({
           <ActionMenu
             label="Document options"
             compact
-            ariaLabel={`Document options for ${definition.name}`}
+            ariaLabel={decodeDisplayText(
+              `Document options for ${definition.name}`,
+            )}
           >
             <ActionMenuItem onClick={() => onEdit(doc.id)}>
               Edit requirement

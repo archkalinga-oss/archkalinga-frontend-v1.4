@@ -1,4 +1,6 @@
 "use client";
+import { normalizeText } from "@/shared/lib/normalize-text";
+
 import { successMessage, userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -132,7 +134,7 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
             aria-current={view === key ? "page" : undefined}
           >
             <Icon size={16} />
-            {label}
+            {normalizeText(label)}
           </Link>
         ))}
       </div>
@@ -161,13 +163,15 @@ export function TaskWorkspace({ projectId }: { projectId: string }) {
             />
           )}
           <span className="workspace-result-count">
-            {view === "gantt"
-              ? "Project timeline"
-              : view === "board"
-                ? ""
-                : state.tree.error
+            {normalizeText(
+              view === "gantt"
+                ? "Project timeline"
+                : view === "board"
                   ? ""
-                  : `${visible.length} ${visible.length === 1 ? "task" : "tasks"} shown`}
+                  : state.tree.error
+                    ? ""
+                    : `${visible.length} ${visible.length === 1 ? "task" : "tasks"} shown`,
+            )}
           </span>
         </div>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { PasswordInput } from "@/shared/ui/password-input";
@@ -41,12 +42,14 @@ export function ReauthenticationPage() {
         }}
       >
         <AuthHeading
-          title={verified ? "Identity verified" : "Verify your identity"}
-          description={
+          title={decodeDisplayText(
+            verified ? "Identity verified" : "Verify your identity",
+          )}
+          description={decodeDisplayText(
             verified
               ? "You can return to your account and continue."
-              : "Confirm your current password before continuing an account change."
-          }
+              : "Confirm your current password before continuing an account change.",
+          )}
         />
         {!verified && (
           <label>

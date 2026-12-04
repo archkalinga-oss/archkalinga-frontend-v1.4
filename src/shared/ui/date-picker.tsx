@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { Input } from "@/shared/ui/input";
 import { Popover } from "@base-ui/react/popover";
 import { CalendarDays, X } from "lucide-react";
@@ -75,7 +76,9 @@ export function DatePicker({
         <Popover.Trigger
           className="date-field-toggle absolute right-0.75 top-0.75 bottom-0.75 w-8.5 grid place-items-center border-0 border-none border-[currentColor] rounded-md bg-transparent bg-none text-(--muted) cursor-pointer [&:hover]:bg-[#f0f3f7] [&:hover]:bg-none [&:hover]:text-[#182231] disabled:cursor-not-allowed disabled:opacity-[0.5] focus-visible:[outline:2px_solid_#4381cd] focus-visible:outline-offset-2"
           disabled={disabled}
-          aria-label={`Choose ${props["aria-label"] ?? "date"}`}
+          aria-label={decodeDisplayText(
+            `Choose ${props["aria-label"] ?? "date"}`,
+          )}
         >
           <CalendarDays size={17} />
         </Popover.Trigger>

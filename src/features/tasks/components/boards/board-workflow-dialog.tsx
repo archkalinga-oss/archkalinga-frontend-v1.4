@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import {
   ChecklistActions,
   type ChecklistActionDraft,
@@ -44,20 +45,20 @@ export function BoardWorkflowDialog({
       onOpenChange={(open) => {
         if (!open && !state.saving) closeWorkflow();
       }}
-      title={
+      title={decodeDisplayText(
         workflow?.transition?.alternatives
           ? "Return from review"
           : workflow?.transition?.action === "REOPEN"
             ? "Reopen accepted work"
             : workflow?.transition
               ? (actionLabels[workflow.transition.action] ?? "Confirm move")
-              : "Checklist workflow"
-      }
-      description={
+              : "Checklist workflow",
+      )}
+      description={decodeDisplayText(
         workflow?.destination
           ? `Move “${workflow.item.title}” to ${workflow.destination}.`
-          : workflow?.item.title
-      }
+          : workflow?.item.title,
+      )}
     >
       {workflow && (
         <div className="grid gap-4">

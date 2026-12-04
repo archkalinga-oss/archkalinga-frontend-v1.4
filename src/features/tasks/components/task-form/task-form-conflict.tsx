@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { RichContent } from "@/shared/components/rich-content";
 import { Button } from "@/shared/ui/button";
 
@@ -25,7 +27,7 @@ export function TaskFormConflict({
             <>
               <section className="grid gap-2 rounded border p-3 text-sm">
                 <h3>Latest saved task</h3>
-                <p>{latest.task.title}</p>
+                <p>{decodeDisplayText(latest.task.title)}</p>
                 <RichContent value={latest.task.description} />
                 <p>
                   {latest.task.assigneeUserIds.length} assignees ·{" "}
@@ -34,13 +36,17 @@ export function TaskFormConflict({
                 </p>
                 <p>
                   Checklist:{" "}
-                  {latest.checklists.map((row) => row.title).join(", ") ||
-                    "None"}
+                  {decodeDisplayText(
+                    latest.checklists.map((row) => row.title).join(", ") ||
+                      "None",
+                  )}
                 </p>
                 <p>
                   Documents:{" "}
-                  {latest.starterDocuments.map((row) => row.name).join(", ") ||
-                    "None"}
+                  {decodeDisplayText(
+                    latest.starterDocuments.map((row) => row.name).join(", ") ||
+                      "None",
+                  )}
                 </p>
                 <p>
                   Your changes remain in the form. Copy any changes you want to

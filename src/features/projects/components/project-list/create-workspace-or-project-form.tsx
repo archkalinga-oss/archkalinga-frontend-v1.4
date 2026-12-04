@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 
 import { Button } from "@/shared/ui/button";
@@ -50,7 +52,7 @@ export function CreateWorkspaceOrProjectForm({
           {["Basics", "Timeline", "Review"].map((label, index) => (
             <li key={label} aria-current={step === index ? "step" : undefined}>
               <span>{index + 1}</span>
-              {label}
+              {normalizeText(label)}
             </li>
           ))}
         </ol>
@@ -120,13 +122,13 @@ export function CreateWorkspaceOrProjectForm({
           <h3>Review your project</h3>
           <dl className="creation-summary grid grid-cols-[120px_1fr] gap-3 m-0 [&_dt]:text-(--muted) [&_dd]:m-0 [&_dd]:wrap-anywhere [&_dd]:whitespace-pre-wrap">
             <dt>Name</dt>
-            <dd>{name}</dd>
+            <dd>{decodeDisplayText(name)}</dd>
             <dt>Description</dt>
-            <dd>{description || "No description"}</dd>
+            <dd>{decodeDisplayText(description || "No description")}</dd>
             <dt>Planned start</dt>
-            <dd>{start || "Not set"}</dd>
+            <dd>{decodeDisplayText(start || "Not set")}</dd>
             <dt>Required finish</dt>
-            <dd>{finish || "Not set"}</dd>
+            <dd>{decodeDisplayText(finish || "Not set")}</dd>
           </dl>
           <Button
             type="button"
@@ -178,11 +180,13 @@ export function CreateWorkspaceOrProjectForm({
             mutation.isPending || saved || !name.trim() || outcomeUnknown
           }
         >
-          {workspaceId && step < 2
-            ? "Continue"
-            : mutation.isPending
-              ? "Creating…"
-              : `Create ${workspaceId ? "project" : "workspace"}`}
+          {decodeDisplayText(
+            workspaceId && step < 2
+              ? "Continue"
+              : mutation.isPending
+                ? "Creating…"
+                : `Create ${workspaceId ? "project" : "workspace"}`,
+          )}
         </Button>
       </div>
     </form>
@@ -204,12 +208,14 @@ export function CreateWorkspaceOrProjectForm({
       onOpenChange={(open) => {
         if (!open && !mutation.isPending) onClose();
       }}
-      title={`Create ${workspaceId ? "project" : "workspace"}`}
-      description={
+      title={decodeDisplayText(
+        `Create ${workspaceId ? "project" : "workspace"}`,
+      )}
+      description={decodeDisplayText(
         workspaceId
           ? "Give your project a name and set its timeline."
-          : "Create a workspace to organize your projects and team."
-      }
+          : "Create a workspace to organize your projects and team.",
+      )}
     >
       {form}
     </Modal>

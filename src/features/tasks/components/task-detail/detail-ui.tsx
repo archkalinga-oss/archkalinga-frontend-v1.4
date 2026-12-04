@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { stageLabel } from "@/shared/lib/display-format";
 import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -68,13 +70,13 @@ export function DetailTabs({
             key={tab}
             type="button"
             role="tab"
-            aria-label={labels[tab] ?? tab}
+            aria-label={decodeDisplayText(labels[tab] ?? tab)}
             aria-selected={value === tab}
             onClick={() => onChange(tab)}
             className={`flex min-h-12 min-w-0 flex-col gap-1 rounded-t-md rounded-b-none border-0 border-b-2 px-0.5 py-2 text-center text-[11px] leading-tight whitespace-normal sm:flex-row sm:gap-2 sm:px-2 sm:text-sm ${value === tab ? "border-emerald-700 bg-emerald-50/70 font-semibold text-emerald-900 hover:bg-emerald-50" : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
           >
             <Icon size={15} className="shrink-0" aria-hidden="true" />
-            <span>{labels[tab] ?? tab}</span>
+            <span>{decodeDisplayText(labels[tab] ?? tab)}</span>
             {counts[tab] !== undefined && (
               <span className="hidden rounded-full sm:inline-block bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
                 {counts[tab]}
@@ -132,7 +134,7 @@ export function TaskBreadcrumbs({
             className="max-w-56 truncate hover:text-emerald-800"
             href={`/projects/${projectId}/tasks/${entry.id}`}
           >
-            {entry.title}
+            {decodeDisplayText(entry.title)}
           </Link>
         </span>
       ))}
@@ -143,7 +145,7 @@ export function TaskBreadcrumbs({
             className="max-w-64 truncate hover:text-emerald-800"
             href={`/projects/${projectId}/tasks/${taskId}`}
           >
-            {task?.title ?? "Task"}
+            {decodeDisplayText(task?.title ?? "Task")}
           </Link>
         </>
       )}

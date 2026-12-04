@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import type { TaskBundleInput } from "@/features/tasks/api/task-bundle-api";
 import { loadTaskChoices } from "@/features/tasks/thunks/task-thunks";
 import { Button } from "@/shared/ui/button";
@@ -40,7 +42,7 @@ export function TaskSelect({
         Search tasks
         <Input
           type="search"
-          aria-label={`Search ${label.toLowerCase()}`}
+          aria-label={decodeDisplayText(`Search ${label.toLowerCase()}`)}
           value={search}
           onChange={(event) => {
             setOffset(0);
@@ -49,9 +51,9 @@ export function TaskSelect({
         />
       </label>
       <label>
-        {label}
+        {normalizeText(label)}
         <SelectField
-          aria-label={label}
+          aria-label={decodeDisplayText(label)}
           required={required}
           value={value}
           onValueChange={onChange}

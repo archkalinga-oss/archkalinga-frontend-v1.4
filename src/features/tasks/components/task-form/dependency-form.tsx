@@ -1,4 +1,5 @@
 "use client";
+import { normalizeText } from "@/shared/lib/normalize-text";
 
 import { Button } from "@/shared/ui/button";
 import { SelectField } from "@/shared/ui/select-field";
@@ -103,7 +104,7 @@ export function DependencyForm({
           Positive lag adds a delay; negative lag allows an overlap.
         </p>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{normalizeText(error)}</p>}
       <div className="form-actions wizard-footer flex justify-end gap-2 mt-5 border-t border-t-[#e4e7ec] pt-4 sticky bottom-0 bg-[#fff] bg-none z-2 pb-3">
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel

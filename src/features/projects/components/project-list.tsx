@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 
@@ -91,16 +93,20 @@ export function ProjectList() {
                 </span>
                 <ArrowUpRight size={17} />
               </div>
-              <h2>{p.name}</h2>
-              <p>{p.description || "No description added."}</p>
+              <h2>{decodeDisplayText(p.name)}</h2>
+              <p>
+                {decodeDisplayText(p.description || "No description added.")}
+              </p>
               <footer>
                 <span className="badge [font-size:10px] inline-flex items-center [padding:4px_8px] [border-radius:5px] [background:#edf2f8] [color:#52637e] [white-space:nowrap] [&.DONE]:[background:#edf6ef] [&.DONE]:[color:#3d8d58] [&.IN_REVIEW]:[background:#fff5e1] [&.IN_REVIEW]:[color:#9b762d] [&.IN_PROGRESS]:[background:#edf2fe] [&.IN_PROGRESS]:[color:#466eaf]">
                   {p.archivedAt ? "Archived" : "Active project"}
                 </span>
                 <span>
-                  {p.requiredFinishDate
-                    ? `Due ${p.requiredFinishDate}`
-                    : "Open project"}{" "}
+                  {decodeDisplayText(
+                    p.requiredFinishDate
+                      ? `Due ${p.requiredFinishDate}`
+                      : "Open project",
+                  )}{" "}
                   →
                 </span>
               </footer>

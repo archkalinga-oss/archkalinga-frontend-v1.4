@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { useState } from "react";
 import {
   RequestTaskLinkFields,
@@ -121,6 +122,7 @@ function TaskFormSession({
     saveDependencyDraft,
   } = draft;
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const keepEditingButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     stepHeading.current?.focus();
   }, [step, checklistDraft, dependencyDraft]);
@@ -135,7 +137,7 @@ function TaskFormSession({
           else close();
         }
       }}
-      title={
+      title={decodeDisplayText(
         dependencyDraft
           ? dependencyDraft.index === undefined
             ? "Add dependency"
@@ -148,8 +150,8 @@ function TaskFormSession({
               ? "Edit task"
               : branchFrom
                 ? "Branch checklist"
-                : "Create task"
-      }
+                : "Create task",
+      )}
     >
       {dependencyDraft ? (
         <DependencyForm
@@ -179,15 +181,17 @@ function TaskFormSession({
               className="eyebrow text-[12px] tracking-[1.3px] uppercase text-[#858b96] mb-2.5"
               aria-live="polite"
             >
-              {taskId
-                ? "Edit task details"
-                : `Step ${step + 1} of ${steps.length}`}
+              {decodeDisplayText(
+                taskId
+                  ? "Edit task details"
+                  : `Step ${step + 1} of ${steps.length}`,
+              )}
             </p>
             <h2 ref={stepHeading} tabIndex={-1}>
-              {steps[step]}
+              {decodeDisplayText(steps[step])}
             </h2>
             <p className="muted text-[var(--muted)]">
-              {
+              {decodeDisplayText(
                 [
                   "Name your task and add a description.",
                   "Offer responsibility to people across the app.",
@@ -197,8 +201,8 @@ function TaskFormSession({
                   taskId
                     ? "Review the details you are saving."
                     : "Check your details before creating the task.",
-                ][step]
-              }
+                ][step],
+              )}
             </p>
           </header>
           <ol
@@ -207,9 +211,9 @@ function TaskFormSession({
                 ? "task-edit-sections"
                 : "wizard-steps flex p-0 mt-2 mr-0 mb-5 ml-0 list-none [&_li]:flex-1 [&_li]:flex [&_li]:flex-col [&_li]:items-center [&_li]:gap-2 [&_li]:relative [&_li]:text-[#687386] [&_li]:text-[12px] [&_li]:text-center [&_li::before]:[content:''] [&_li::before]:h-px [&_li::before]:bg-[#dce2ea] [&_li::before]:bg-none [&_li::before]:absolute [&_li::before]:top-4 [&_li::before]:left-[-50%] [&_li::before]:w-full [&_li:first-child::before]:hidden [&_li_>_span:first-child]:z-1 [&_li_>_span:first-child]:grid [&_li_>_span:first-child]:place-items-center [&_li_>_span:first-child]:w-8 [&_li_>_span:first-child]:h-8 [&_li_>_span:first-child]:border [&_li_>_span:first-child]:border-solid [&_li_>_span:first-child]:border-[#dce2ea] [&_li_>_span:first-child]:rounded-full [&_li_>_span:first-child]:bg-[#fff] [&_li_>_span:first-child]:bg-none [&_li.is-reached_>_span:first-child]:bg-[#3469b3] [&_li.is-reached_>_span:first-child]:bg-none [&_li.is-reached_>_span:first-child]:border-[#3469b3] [&_li.is-reached_>_span:first-child]:text-white [&_li[aria-current]]:text-[#182232] [&_li[aria-current]]:font-semibold [@media(max-width:600px)]:[&_li_>_span:last-child]:hidden"
             }
-            aria-label={
-              taskId ? "Task edit sections" : "Task creation progress"
-            }
+            aria-label={decodeDisplayText(
+              taskId ? "Task edit sections" : "Task creation progress",
+            )}
           >
             {steps.map((label, index) => (
               <li
@@ -231,10 +235,10 @@ function TaskFormSession({
                       setStep(index);
                     }}
                   >
-                    {label}
+                    {normalizeText(label)}
                   </Button>
                 ) : (
-                  <span>{label}</span>
+                  <span>{normalizeText(label)}</span>
                 )}
               </li>
             ))}
@@ -279,8 +283,10 @@ function TaskFormSession({
             snapshot={snapshot}
             setStep={setStep}
           />
-          {error && <p role="alert">{error}</p>}
-          {command.message && <p role="alert">{command.message}</p>}
+          {error && <p role="alert">{normalizeText(error)}</p>}
+          {command.message && (
+            <p role="alert">{normalizeText(command.message)}</p>
+          )}
           {command.state === "uncertain" && (
             <Button type="button" onClick={command.retryOriginal}>
               Retry save
@@ -328,36 +334,43 @@ function TaskFormSession({
                   : "Continue"}
             </Button>
           </div>
-          {confirmClose && (
-            <div
-              role="alert"
-              className="panel stack bg-white bg-none border border-solid border-(--border) rounded-(--radius) p-5.5 grid gap-4 min-w-0 [@media(max-width:600px)]:p-4 *:min-w-0"
-            >
-              <p>
-                {command.state === "uncertain"
-                  ? "We could not confirm this save. Retry the original save to resolve its outcome before leaving or changing the request."
-                  : "Discard this task draft and its selected files?"}
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setConfirmClose(false)}
-              >
-                Keep editing
-              </Button>
-              {command.state === "uncertain" ? (
-                <Button type="button" onClick={command.retryOriginal}>
-                  Retry original save
-                </Button>
-              ) : (
-                <Button type="button" onClick={onClose}>
-                  Discard and close
-                </Button>
-              )}
-            </div>
-          )}
         </form>
       )}
+      <Modal
+        open={confirmClose}
+        onOpenChange={setConfirmClose}
+        initialFocus={keepEditingButton}
+        title={decodeDisplayText(
+          command.state === "uncertain"
+            ? "Save outcome unconfirmed"
+            : "Discard task draft?",
+        )}
+        description={decodeDisplayText(
+          command.state === "uncertain"
+            ? "We could not confirm this save. Retry the original save to resolve its outcome before leaving or changing the request."
+            : "Discard this task draft and its selected files?",
+        )}
+      >
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button
+            ref={keepEditingButton}
+            type="button"
+            variant="secondary"
+            onClick={() => setConfirmClose(false)}
+          >
+            Keep editing
+          </Button>
+          {command.state === "uncertain" ? (
+            <Button type="button" onClick={command.retryOriginal}>
+              Retry original save
+            </Button>
+          ) : (
+            <Button type="button" variant="danger" onClick={onClose}>
+              Discard and close
+            </Button>
+          )}
+        </div>
+      </Modal>
     </TaskFormSurface>
   );
 }
@@ -377,10 +390,10 @@ function TaskFormSurface({
     return (
       <section
         className="mx-auto grid max-w-5xl gap-4 rounded-xl border bg-white p-4 sm:p-6"
-        aria-label={title}
+        aria-label={decodeDisplayText(title)}
       >
         <header className="flex items-center justify-between gap-3">
-          <h1>{title}</h1>
+          <h1>{decodeDisplayText(title)}</h1>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Back to task
           </Button>
@@ -389,7 +402,12 @@ function TaskFormSurface({
       </section>
     );
   return (
-    <Modal open wide title={title} onOpenChange={onOpenChange}>
+    <Modal
+      open
+      wide
+      title={decodeDisplayText(title)}
+      onOpenChange={onOpenChange}
+    >
       {children}
     </Modal>
   );

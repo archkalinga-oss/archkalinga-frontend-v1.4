@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import type { components } from "@/shared/api/schema";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
@@ -157,11 +159,13 @@ export function AccountProfile({ profile }: { profile: Profile }) {
             {accountInitials(name)}
           </AvatarFallback>
         </Avatar>
-        <h2>{name.trim() || "Your name"}</h2>
+        <h2>{decodeDisplayText(name.trim() || "Your name")}</h2>
         <p className="account-preview-profession">
-          {profession.trim() || "Your profession"}
+          {decodeDisplayText(profession.trim() || "Your profession")}
         </p>
-        {bio.trim() && <p className="account-preview-bio">{bio}</p>}
+        {bio.trim() && (
+          <p className="account-preview-bio">{decodeDisplayText(bio)}</p>
+        )}
         <div className="account-preview-status">
           <span
             className={`account-status-dot ${discovery ? "is-enabled" : ""}`}

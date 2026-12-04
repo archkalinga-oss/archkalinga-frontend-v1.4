@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import {
   AssigneeAvatars,
   PersonAvatar,
@@ -125,12 +127,14 @@ export function DraggableBoardCard({
           onClick={() => {
             if (!isDragging) onOpenTask();
           }}
-          aria-label={`Open parent task: ${taskTitle}`}
-          title={`Task: ${taskTitle}`}
+          aria-label={decodeDisplayText(`Open parent task: ${taskTitle}`)}
+          title={decodeDisplayText(`Task: ${taskTitle}`)}
         >
           <CornerUpLeft size={12} className="shrink-0" aria-hidden="true" />
           <span className="sr-only">Task:</span>
-          <span className="min-w-0 truncate">{taskTitle}</span>
+          <span className="min-w-0 truncate">
+            {decodeDisplayText(taskTitle)}
+          </span>
         </Button>
         <div className="board-card-controls">
           <Button
@@ -142,7 +146,7 @@ export function DraggableBoardCard({
             ref={handleRef}
             disabled={disabled}
             tabIndex={disabled ? -1 : undefined}
-            aria-label={`Drag ${title}`}
+            aria-label={decodeDisplayText(`Drag ${title}`)}
           >
             <GripVertical size={17} aria-hidden="true" />
           </Button>
@@ -159,19 +163,23 @@ export function DraggableBoardCard({
               if (!isDragging) onOpen();
             }}
           >
-            <span className="wrap-anywhere">{title}</span>
+            <span className="wrap-anywhere">{decodeDisplayText(title)}</span>
           </TooltipTrigger>
           <TooltipContent role="tooltip" className="wrap-anywhere">
-            Checklist: {title}
+            Checklist: {decodeDisplayText(title)}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
 
       {description?.trim() && (
-        <p className="board-card-description">{description.trim()}</p>
+        <p className="board-card-description">
+          {decodeDisplayText(description.trim())}
+        </p>
       )}
       <div className="board-card-footer">
-        {handoff && <p className="board-card-handoff">{handoff}</p>}
+        {handoff && (
+          <p className="board-card-handoff">{decodeDisplayText(handoff)}</p>
+        )}
         <CardPeople
           reportee={reportee}
           assignees={assignees}

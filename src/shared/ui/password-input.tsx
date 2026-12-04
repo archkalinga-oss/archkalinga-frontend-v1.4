@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { useState, type ComponentPropsWithRef } from "react";
@@ -19,7 +20,9 @@ export function PasswordInput({
         variant="unstyled"
         type="button"
         className="password-input-toggle absolute top-0 right-0 bottom-0 left-auto grid place-items-center w-11 p-0 border-0 border-none border-[currentColor] rounded-[0_6px_6px_0] bg-transparent bg-none text-(--muted) [&:hover]:text-(--accent)"
-        aria-label={`${visible ? "Hide" : "Show"} ${visibilityLabel}`}
+        aria-label={decodeDisplayText(
+          `${visible ? "Hide" : "Show"} ${visibilityLabel}`,
+        )}
         aria-pressed={visible}
         disabled={props.disabled}
         onClick={() => setVisible((value) => !value)}

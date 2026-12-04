@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { TaskDiscussion } from "@/features/collaboration/components/task-discussion";
 import { loadProjectActivity } from "@/features/collaboration/thunks/collaboration-thunks";
 import { displayDateTime, stageLabel } from "@/shared/lib/display-format";
@@ -59,7 +60,7 @@ export function ActivityPanel({
             </DialogClose>
           </div>
           <DialogDescription className="mb-5 text-xs text-slate-500">
-            {taskTitle ?? "Task discussion and updates"}
+            {decodeDisplayText(taskTitle ?? "Task discussion and updates")}
           </DialogDescription>
           <TaskDiscussion projectId={projectId} taskId={taskId} />
           <Collapsible
@@ -81,7 +82,7 @@ export function ActivityPanel({
                     </p>
                     {event.reason && (
                       <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                        Reason for reopening: {event.reason}
+                        Reason for reopening: {normalizeText(event.reason)}
                       </p>
                     )}
                     <time className="text-xs text-slate-500">
