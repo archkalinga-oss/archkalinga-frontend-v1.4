@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { InputOTP } from "@/shared/ui/input-otp";
@@ -84,16 +86,16 @@ function AccountEntrySession({
         }}
       >
         <AuthHeading
-          title={
+          title={decodeDisplayText(
             isCompleted && mode === "verify"
               ? "Email verified"
-              : copy[mode].title
-          }
-          description={
+              : copy[mode].title,
+          )}
+          description={decodeDisplayText(
             isCompleted && mode === "verify"
               ? "Your account is ready. Sign in to get started."
-              : copy[mode].description
-          }
+              : copy[mode].description,
+          )}
         />
         {!isCompleted && (
           <>
@@ -150,9 +152,9 @@ function AccountEntrySession({
                 <label>
                   {mode === "reset-password" ? "New password" : "Password"}
                   <PasswordInput
-                    aria-label={
-                      mode === "reset-password" ? "New password" : "Password"
-                    }
+                    aria-label={decodeDisplayText(
+                      mode === "reset-password" ? "New password" : "Password",
+                    )}
                     required
                     minLength={12}
                     maxLength={128}
@@ -169,21 +171,23 @@ function AccountEntrySession({
         )}
         {state.error && (
           <p role="alert" className="auth-error">
-            {state.error}
+            {normalizeText(state.error)}
           </p>
         )}
         {state.notice && !(isCompleted && mode === "verify") && (
           <p role="status" className="auth-notice">
-            {state.notice}
+            {normalizeText(state.notice)}
           </p>
         )}
         {!isCompleted && (
           <Button type="submit" disabled={state.saving}>
-            {state.saving
-              ? mode === "verify"
-                ? "Verifying…"
-                : "Please wait…"
-              : copy[mode].action}
+            {decodeDisplayText(
+              state.saving
+                ? mode === "verify"
+                  ? "Verifying…"
+                  : "Please wait…"
+                : copy[mode].action,
+            )}
           </Button>
         )}
         {isCompleted && ["signup", "forgot-password"].includes(mode) && (
@@ -213,9 +217,11 @@ function AccountEntrySession({
               await resendCode();
             }}
           >
-            {resendCooldownSeconds
-              ? `Resend code in ${resendCooldownSeconds}s`
-              : "Resend verification code"}
+            {decodeDisplayText(
+              resendCooldownSeconds
+                ? `Resend code in ${resendCooldownSeconds}s`
+                : "Resend verification code",
+            )}
           </Button>
         )}
         <span className="sr-only" role="status">

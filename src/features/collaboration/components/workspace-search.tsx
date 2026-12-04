@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { isPeopleQueryValid } from "@/shared/lib/people-search";
 
 import { userMessage } from "@/shared/lib/user-message";
@@ -79,7 +81,7 @@ export function WorkspaceSearch({
           type="search"
           aria-label="Search query"
           className="h-11 pl-10"
-          placeholder={`Search ${mode.toLowerCase()}…`}
+          placeholder={decodeDisplayText(`Search ${mode.toLowerCase()}…`)}
           maxLength={mode === "People" ? 80 : 200}
           value={draft}
           onChange={(event) => changeDraft(event.target.value)}
@@ -99,14 +101,16 @@ export function WorkspaceSearch({
               if (mode !== item) changeMode(item);
             }}
           >
-            {item}
+            {decodeDisplayText(item)}
           </Button>
         ))}
       </div>
       {mode === "Tasks" && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span>
-            {project?.name ?? "Choose a project to search its tasks."}
+            {decodeDisplayText(
+              project?.name ?? "Choose a project to search its tasks.",
+            )}
           </span>
           <Button variant="ghost" onClick={() => changeMode("Projects")}>
             {project ? "Change project" : "Find a project"}
@@ -120,11 +124,13 @@ export function WorkspaceSearch({
       >
         {searchResult.status === "idle" ? (
           <p className="p-2 text-muted-foreground">
-            {mode === "People"
-              ? "Enter at least two characters to find profiles that opted in."
-              : mode === "Tasks" && !project
-                ? "Find a project first, then choose “Search tasks”."
-                : `Start typing to search ${mode.toLowerCase()}.`}
+            {decodeDisplayText(
+              mode === "People"
+                ? "Enter at least two characters to find profiles that opted in."
+                : mode === "Tasks" && !project
+                  ? "Find a project first, then choose “Search tasks”."
+                  : `Start typing to search ${mode.toLowerCase()}.`,
+            )}
           </p>
         ) : searchResult.status === "loading" ? (
           <p role="status" className="p-2">
@@ -149,7 +155,11 @@ export function WorkspaceSearch({
           </div>
         ) : searchResult.status === "success" && !searchResult.rows.length ? (
           <p className="p-2 text-muted-foreground">
-            {offset ? "No more results." : `No matching ${mode.toLowerCase()}.`}
+            {decodeDisplayText(
+              offset
+                ? "No more results."
+                : `No matching ${mode.toLowerCase()}.`,
+            )}
           </p>
         ) : (
           <ul className="grid gap-1">
@@ -162,9 +172,11 @@ export function WorkspaceSearch({
                       aria-hidden="true"
                     />
                     <div className="min-w-0 wrap-anywhere">
-                      <strong>{row.title}</strong>
-                      {row.description && <p>{row.description}</p>}
-                      {row.bio && <p>{row.bio}</p>}
+                      <strong>{decodeDisplayText(row.title)}</strong>
+                      {row.description && (
+                        <p>{decodeDisplayText(row.description)}</p>
+                      )}
+                      {row.bio && <p>{decodeDisplayText(row.bio)}</p>}
                     </div>
                   </div>
                 ) : (
@@ -181,13 +193,17 @@ export function WorkspaceSearch({
                       className="size-4 shrink-0"
                       aria-hidden="true"
                     />
-                    <span className="min-w-0">{row.title}</span>
+                    <span className="min-w-0">
+                      {decodeDisplayText(row.title)}
+                    </span>
                   </Link>
                 )}
                 {mode === "Projects" && (
                   <Button
                     variant="ghost"
-                    aria-label={`Search tasks in ${row.title}`}
+                    aria-label={decodeDisplayText(
+                      `Search tasks in ${row.title}`,
+                    )}
                     onClick={() => {
                       setProject({ id: row.id, name: row.title });
                       changeDraft("");

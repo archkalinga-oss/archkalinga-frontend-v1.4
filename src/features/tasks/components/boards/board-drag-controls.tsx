@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -56,7 +57,7 @@ export function BoardColumn({
         columnRef(element);
       }}
       data-board-column={id}
-      aria-label={label}
+      aria-label={decodeDisplayText(label)}
       className={cn(
         "checklist-board-column flex min-h-72 min-w-0 flex-col rounded-xl border border-slate-200 bg-slate-50/90 transition-colors motion-reduce:transition-none",
         columnIsDragging && "opacity-50",
@@ -76,7 +77,7 @@ export function BoardColumn({
             !canReorder && "hidden",
           )}
           disabled={!canReorder}
-          aria-label={`Reorder column ${label}`}
+          aria-label={decodeDisplayText(`Reorder column ${label}`)}
         >
           <GripVertical size={15} aria-hidden="true" />
         </Button>
@@ -90,7 +91,7 @@ export function BoardColumn({
             aria-hidden="true"
             className={cn("size-2 shrink-0 rounded-full", appearance?.dot)}
           />
-          <span className="wrap-anywhere">{label}</span>
+          <span className="wrap-anywhere">{normalizeText(label)}</span>
         </h3>
         {dropState === "allowed" && !columnDrag && (
           <span className="shrink-0 text-xs font-medium text-emerald-800">
@@ -98,7 +99,7 @@ export function BoardColumn({
           </span>
         )}
         <span
-          aria-label={`${count} checklists`}
+          aria-label={decodeDisplayText(`${count} checklists`)}
           className="ml-auto rounded-full bg-white px-2 py-0.5 text-xs font-medium tabular-nums text-slate-700"
         >
           {count}
@@ -110,7 +111,9 @@ export function BoardColumn({
           <div className="grid gap-2.5">{children}</div>
         ) : (
           <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-xs text-slate-600">
-            {dropState === "allowed" ? "Drop card here" : emptyText}
+            {decodeDisplayText(
+              dropState === "allowed" ? "Drop card here" : emptyText,
+            )}
           </p>
         )}
       </div>
@@ -136,14 +139,14 @@ export function BoardPlacementTarget({
   return (
     <div
       ref={ref}
-      aria-label={label}
+      aria-label={decodeDisplayText(label)}
       className={cn(
         "h-5 rounded-md border border-dashed border-emerald-400 bg-emerald-50 transition-all",
         isDropTarget &&
           "h-10 border-emerald-700 bg-emerald-100 ring-2 ring-emerald-600",
       )}
     >
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{normalizeText(label)}</span>
     </div>
   );
 }

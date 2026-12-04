@@ -1,3 +1,4 @@
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import type { ReactNode } from "react";
 export function PageHeading({
   eyebrow,
@@ -15,14 +16,16 @@ export function PageHeading({
       <div>
         {eyebrow && (
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-[1.4px] text-slate-400">
-            {eyebrow}
+            {normalizeText(eyebrow)}
           </p>
         )}
         <h1 className="m-0 text-[28px] font-semibold tracking-[-1px] text-[#263247]">
-          {title}
+          {decodeDisplayText(title)}
         </h1>
         {description && (
-          <p className="mt-2 text-[13px] text-slate-500">{description}</p>
+          <p className="mt-2 text-[13px] text-slate-500">
+            {normalizeText(description)}
+          </p>
         )}
       </div>
       {children}

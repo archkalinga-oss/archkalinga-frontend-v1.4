@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 export function SectionTabs({
   items,
@@ -12,7 +14,7 @@ export function SectionTabs({
   label?: string;
 }) {
   return (
-    <nav className="section-navigation" aria-label={label}>
+    <nav className="section-navigation" aria-label={decodeDisplayText(label)}>
       {items.map((item) => (
         <Button
           variant="unstyled"
@@ -21,7 +23,7 @@ export function SectionTabs({
           aria-current={value === item ? "page" : undefined}
           onClick={() => onChange(item)}
         >
-          {item}
+          {decodeDisplayText(item)}
         </Button>
       ))}
     </nav>

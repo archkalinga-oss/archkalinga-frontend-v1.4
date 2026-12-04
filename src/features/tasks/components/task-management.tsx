@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { Checkbox } from "@/shared/ui/checkbox";
 import { SelectField } from "@/shared/ui/select-field";
 
@@ -84,15 +86,15 @@ function TaskManagementSession({
         onOpenChange={(open) => {
           if (!open && !state.saving) setAction("");
         }}
-        title={
+        title={decodeDisplayText(
           {
             move: "Reorder task",
             reportee: "Change reportee",
             fallback: "Use parent reportee",
             delete: "Delete task",
             reopen: "Reopen completed work",
-          }[action] ?? "Task action"
-        }
+          }[action] ?? "Task action",
+        )}
       >
         <form className="grid gap-4" onSubmit={submit}>
           {action === "move" && (
@@ -163,29 +165,31 @@ function TaskManagementSession({
                       )
                     }
                   />
-                  {item.title}
+                  {decodeDisplayText(item.title)}
                 </label>
               ))}
             </>
           )}
           {state.error && (
             <p role="alert" className="text-red-700">
-              {state.error}
+              {normalizeText(state.error)}
             </p>
           )}
           <Button
             type="submit"
             disabled={state.saving || (action === "reopen" && !selected.length)}
           >
-            {(
-              {
-                move: "Reorder task",
-                reportee: "Change reportee",
-                fallback: "Use parent reportee",
-                reopen: "Reopen selected work",
-                delete: "Delete task",
-              } as Record<string, string>
-            )[action] ?? "Save changes"}
+            {decodeDisplayText(
+              (
+                {
+                  move: "Reorder task",
+                  reportee: "Change reportee",
+                  fallback: "Use parent reportee",
+                  reopen: "Reopen selected work",
+                  delete: "Delete task",
+                } as Record<string, string>
+              )[action] ?? "Save changes",
+            )}
           </Button>
         </form>
       </Modal>

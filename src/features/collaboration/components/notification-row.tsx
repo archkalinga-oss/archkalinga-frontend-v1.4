@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { NotificationAssignment } from "@/features/tasks/components/assignments/assignment-requests";
 import { displayDateTime } from "@/shared/lib/display-format";
 import { Button } from "@/shared/ui/button";
@@ -62,7 +63,7 @@ export function NotificationRow({
           <span>{notificationCategory(item.kind)}</span>
           <time
             dateTime={item.createdAt}
-            title={displayDateTime(item.createdAt)}
+            title={decodeDisplayText(displayDateTime(item.createdAt))}
           >
             {displayDateTime(item.createdAt)}
           </time>
@@ -76,13 +77,13 @@ export function NotificationRow({
                 onNavigate?.();
               }}
             >
-              {title}
+              {decodeDisplayText(title)}
             </Link>
           ) : (
             title
           )}
         </h2>
-        {item.body && <p>{item.body}</p>}
+        {item.body && <p>{normalizeText(item.body)}</p>}
         {assignmentRequest &&
           item.destination.kind !== "ASSIGNMENT_OFFER" &&
           item.projectId &&
@@ -103,7 +104,7 @@ export function NotificationRow({
                   onNavigate?.();
                 }}
               >
-                {target.label} <span aria-hidden="true">→</span>
+                {normalizeText(target.label)} <span aria-hidden="true">→</span>
               </Link>
             )}
             <div className="inbox-row-actions">
@@ -111,7 +112,7 @@ export function NotificationRow({
                 <Button
                   variant="ghost"
                   disabled={busy}
-                  aria-label={`Mark ${title} as read`}
+                  aria-label={decodeDisplayText(`Mark ${title} as read`)}
                   title="Mark as read"
                   onClick={read}
                 >
@@ -121,7 +122,7 @@ export function NotificationRow({
               <Button
                 variant="ghost"
                 disabled={busy}
-                aria-label={`Dismiss ${title}`}
+                aria-label={decodeDisplayText(`Dismiss ${title}`)}
                 title="Dismiss notification"
                 onClick={() =>
                   void dispatch(

@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 
 import { boardStages } from "@/features/tasks/constants/board-stages";
 import { cn } from "@/shared/lib/utils";
@@ -76,7 +77,7 @@ export function BoardFilterBar({
             Filters
             {activeCount > 0 && (
               <span
-                aria-label={`${activeCount} active filters`}
+                aria-label={decodeDisplayText(`${activeCount} active filters`)}
                 className="rounded-full bg-emerald-100 px-1.5 text-xs text-emerald-900"
               >
                 {activeCount}
@@ -147,7 +148,7 @@ export function BoardFilterBar({
                           className={cn("size-2 rounded-full", dot)}
                         />
                       )}
-                      {label}
+                      {normalizeText(label)}
                     </Button>
                   ))}
                 </div>
@@ -222,12 +223,16 @@ export function BoardFilterBar({
                   key={chip.field}
                   variant="unstyled"
                   className="max-w-full gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-100"
-                  aria-label={`Clear ${chip.field.toLowerCase()} filter: ${chip.label}`}
+                  aria-label={decodeDisplayText(
+                    `Clear ${chip.field.toLowerCase()} filter: ${chip.label}`,
+                  )}
                   onClick={chip.clear}
                 >
                   <span className="min-w-0 truncate">
-                    <strong className="font-medium">{chip.field}:</strong>{" "}
-                    {chip.label}
+                    <strong className="font-medium">
+                      {decodeDisplayText(chip.field)}:
+                    </strong>{" "}
+                    {normalizeText(chip.label)}
                   </span>
                   <X size={12} className="shrink-0" aria-hidden="true" />
                 </Button>

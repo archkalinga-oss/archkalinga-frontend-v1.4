@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { displayDate } from "@/shared/lib/display-format";
 import { Button } from "@/shared/ui/button";
 import { Modal } from "@/shared/ui/dialog";
@@ -57,13 +59,15 @@ export function LatestDocumentFile({
                 ) : (
                   <FileText size={16} />
                 )}{" "}
-                {file.fileName}
+                {decodeDisplayText(file.fileName)}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 Version {file.version} ·{" "}
-                {file.byteSize < 1024
-                  ? `${file.byteSize} B`
-                  : `${(file.byteSize / 1024).toFixed(1)} KB`}{" "}
+                {decodeDisplayText(
+                  file.byteSize < 1024
+                    ? `${file.byteSize} B`
+                    : `${(file.byteSize / 1024).toFixed(1)} KB`,
+                )}{" "}
                 · {displayDate(file.createdAt)}
                 {file.tombstonedAt ? " · Removed" : ""}
               </p>
@@ -103,7 +107,7 @@ export function LatestDocumentFile({
       <Modal
         open={isOpen}
         onOpenChange={onOpenChange}
-        title={file?.fileName ?? "File preview"}
+        title={decodeDisplayText(file?.fileName ?? "File preview")}
         description="Current uploaded file. Submission history retains the evidence captured at review time."
         wide
       >

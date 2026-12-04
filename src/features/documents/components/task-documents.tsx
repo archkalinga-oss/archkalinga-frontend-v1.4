@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { useRetryKey } from "@/shared/lib/use-retry-key";
 import { userMessage } from "@/shared/lib/user-message";
 import { DocumentKind, type InputDocumentKind } from "../enums/document-kind";
@@ -87,14 +89,16 @@ function TaskDocumentsSession({
     <section className="grid gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="m-0 text-base">
-          {heading ??
-            (checklistItemId
-              ? "Deliverable requirements"
-              : kind === DocumentKind.Starter
-                ? "Starter documents"
-                : kind === DocumentKind.Reference
-                  ? "Reference documents"
-                  : "Task documents")}
+          {decodeDisplayText(
+            heading ??
+              (checklistItemId
+                ? "Deliverable requirements"
+                : kind === DocumentKind.Starter
+                  ? "Starter documents"
+                  : kind === DocumentKind.Reference
+                    ? "Reference documents"
+                    : "Task documents"),
+          )}
         </h2>
         {canManage && (
           <Button variant="secondary" onClick={() => setCreating(true)}>
@@ -108,7 +112,7 @@ function TaskDocumentsSession({
       </div>
       {description && (
         <p className="-mt-2 text-sm leading-relaxed text-slate-600">
-          {description}
+          {decodeDisplayText(description)}
         </p>
       )}
       {(state.error || inputError) && (
@@ -189,7 +193,7 @@ function TaskDocumentsSession({
           if (!open) setHistoryDocument(undefined);
         }}
         title="Version history"
-        description={historyDocument?.name}
+        description={decodeDisplayText(historyDocument?.name)}
         wide
       >
         {historyDocument && (
@@ -208,15 +212,15 @@ function TaskDocumentsSession({
             setEditing(undefined);
           }
         }}
-        title={
+        title={decodeDisplayText(
           selected
             ? "Edit document requirement"
             : checklistItemId
               ? "Define expected output"
               : kind === DocumentKind.Reference
                 ? "Add reference"
-                : "Add input document"
-        }
+                : "Add input document",
+        )}
       >
         <DocumentDefinitionForm
           key={editing ?? "new"}

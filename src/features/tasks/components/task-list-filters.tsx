@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import {
@@ -36,7 +37,9 @@ export function TaskListFilters({
     <Popover>
       <PopoverTrigger
         className="task-list-filter-trigger inline-flex items-center justify-center gap-1.5 min-w-8.5 h-8.5 p-1.5 text-[#64748b] bg-white bg-none border border-solid border-(--border) rounded-[7px] cursor-pointer [&:hover]:text-[#2455ff] [&:hover]:border-[#c5d3ff] [&:hover]:bg-[#f2f5ff] [&:hover]:bg-none data-active:text-[#2455ff] data-active:border-[#c5d3ff] data-active:bg-[#f2f5ff] data-active:bg-none data-popup-open:text-[#2455ff] data-popup-open:border-[#c5d3ff] data-popup-open:bg-[#f2f5ff] data-popup-open:bg-none"
-        aria-label={count ? `Filter tasks (${count} active)` : "Filter tasks"}
+        aria-label={decodeDisplayText(
+          count ? `Filter tasks (${count} active)` : "Filter tasks",
+        )}
         title="Filter tasks"
         data-active={count > 0 || undefined}
       >

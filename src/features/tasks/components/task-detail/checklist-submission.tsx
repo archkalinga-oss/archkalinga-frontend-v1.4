@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { SubmissionEvidencePreview } from "@/features/documents/components/submission-evidence-preview";
 import { downloadDocumentVersion } from "@/features/documents/thunks/document-thunks";
 import type { ChecklistItem } from "@/features/tasks/interfaces/task-types";
@@ -64,8 +65,10 @@ export function ChecklistSubmission({
         <article className="grid gap-3 border-t border-slate-100 p-4">
           <p className="m-0 text-xs text-slate-500">
             Submitted by{" "}
-            {actorName(submission.submittedByUserId, "an assignee")} ·{" "}
-            {displayDateTime(submission.createdAt)}
+            {decodeDisplayText(
+              actorName(submission.submittedByUserId, "an assignee"),
+            )}{" "}
+            · {displayDateTime(submission.createdAt)}
           </p>
           {submission.decidedAt && (
             <p className="m-0 text-xs text-slate-500">
@@ -74,17 +77,21 @@ export function ChecklistSubmission({
                 : submission.outcome === "REJECTED"
                   ? "Changes requested by"
                   : "Accepted by"}{" "}
-              {actorName(
-                submission.decidedByUserId,
-                submission.outcome === "WITHDRAWN"
-                  ? "an assignee"
-                  : "the reportee",
+              {decodeDisplayText(
+                actorName(
+                  submission.decidedByUserId,
+                  submission.outcome === "WITHDRAWN"
+                    ? "an assignee"
+                    : "the reportee",
+                ),
               )}{" "}
               · {displayDateTime(submission.decidedAt)}
             </p>
           )}
           {submission.note && (
-            <p className="whitespace-pre-wrap text-sm">{submission.note}</p>
+            <p className="whitespace-pre-wrap text-sm">
+              {normalizeText(submission.note)}
+            </p>
           )}
           {submission.decisionReason && (
             <p className="rounded-lg bg-blue-50 p-3 text-xs">
@@ -93,7 +100,7 @@ export function ChecklistSubmission({
                 : submission.outcome === "WITHDRAWN"
                   ? "Withdrawal note"
                   : "Review note"}
-              : {submission.decisionReason}
+              : {normalizeText(submission.decisionReason)}
             </p>
           )}
           {!!submission.evidence.length && (
@@ -107,7 +114,8 @@ export function ChecklistSubmission({
               key={file.id}
             >
               <span className="min-w-0 basis-full break-words text-xs sm:flex-1 sm:basis-auto">
-                {file.displayName} · {file.fileName ?? "No file at submission"}
+                {decodeDisplayText(file.displayName)} ·{" "}
+                {decodeDisplayText(file.fileName ?? "No file at submission")}
               </span>
               <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
                 {file.fileAvailable && file.attachmentId && (
@@ -147,7 +155,9 @@ export function ChecklistSubmission({
               className="rounded-lg bg-slate-50 p-3 text-xs"
             >
               <p className="m-0">
-                {snapshot.deleted ? "Note removed" : snapshot.body}
+                {snapshot.deleted
+                  ? "Note removed"
+                  : normalizeText(snapshot.body)}
               </p>
               <small className="text-slate-400">
                 Revision {snapshot.revisionNumber} ·{" "}

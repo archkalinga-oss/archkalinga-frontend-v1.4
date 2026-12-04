@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, formatLabel } from "@/shared/lib/normalize-text";
 import {
   Select,
   SelectContent,
@@ -44,9 +45,18 @@ export function SelectField({
   onBlur,
   ...labelProps
 }: Props) {
+  const displayOptions = options.map((option) => ({
+    ...option,
+    label:
+      typeof option.label === "string"
+        ? option.label === option.value && /^[A-Z_]+$/.test(option.label)
+          ? formatLabel(option.label)
+          : decodeDisplayText(option.label)
+        : option.label,
+  }));
   return (
     <Select<string>
-      items={options}
+      items={displayOptions}
       value={value}
       defaultValue={defaultValue ?? options[0]?.value ?? ""}
       onValueChange={(next) => onValueChange?.(next ?? "")}
@@ -59,13 +69,13 @@ export function SelectField({
       <SelectTrigger className={className} onBlur={onBlur} {...labelProps}>
         <SelectValue
           placeholder={
-            options.find((option) => option.value === "")?.label ??
+            displayOptions.find((option) => option.value === "")?.label ??
             "Choose an option"
           }
         />
       </SelectTrigger>
       <SelectContent>
-        {options.map((option) => (
+        {displayOptions.map((option) => (
           <SelectItem
             key={option.value}
             value={option.value}

@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { loadChecklistBoard } from "@/features/tasks/thunks/task-thunks";
 import { Feedback } from "@/shared/components/feedback";
 import { Button } from "@/shared/ui/button";
@@ -43,7 +45,7 @@ export function BoardFeedback({
           role="status"
           className="pointer-events-none fixed right-4 bottom-4 z-40 max-w-[min(23rem,calc(100vw-2rem))] rounded-lg border border-emerald-200 bg-white px-4 py-3 text-sm text-emerald-900 shadow-lg"
         >
-          {feedback.text}
+          {decodeDisplayText(feedback.text)}
         </p>
       )}
       {feedback?.error && (
@@ -51,7 +53,7 @@ export function BoardFeedback({
           role="alert"
           className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm"
         >
-          <p className="text-rose-800">{feedback.text}</p>
+          <p className="text-rose-800">{decodeDisplayText(feedback.text)}</p>
           <Button
             variant="secondary"
             disabled={board.loading}

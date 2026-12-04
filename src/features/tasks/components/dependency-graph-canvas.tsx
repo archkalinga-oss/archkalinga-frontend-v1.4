@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import {
   Collapsible,
@@ -38,9 +40,9 @@ export function DependencyGraphCanvas({
       layout.setNode(node.id, { width: 210, height: 70 }),
     );
     const ids = new Set(nodes.map((node) => node.id));
-    const visible: Edge[] = edges.filter(
-      (edge) => ids.has(edge.source) && ids.has(edge.target),
-    );
+    const visible: Edge[] = edges
+      .filter((edge) => ids.has(edge.source) && ids.has(edge.target))
+      .map((edge) => ({ ...edge, label: normalizeText(edge.label) }));
     visible.forEach((edge) => layout.setEdge(edge.source, edge.target));
     dagre.layout(layout);
     const arranged: Node[] = nodes.map((node) => {
@@ -48,7 +50,7 @@ export function DependencyGraphCanvas({
       return {
         id: node.id,
         position: { x: point.x - 105, y: point.y - 35 },
-        data: { label: node.title },
+        data: { label: decodeDisplayText(node.title) },
         className: "w-52.5 h-17.5",
       };
     });
@@ -90,22 +92,26 @@ export function DependencyGraphCanvas({
                       variant="ghost"
                       onClick={() => onOpenTask(node.taskId!)}
                     >
-                      {node.title}
+                      {decodeDisplayText(node.title)}
                     </Button>
                   ) : (
-                    <span>{node.title}</span>
+                    <span>{decodeDisplayText(node.title)}</span>
                   )}
                 </div>
               ))}
               <ul>
                 {edges.map((edge) => (
                   <li key={edge.id}>
-                    {nodes.find((node) => node.id === edge.source)?.title ??
-                      "Restricted item"}{" "}
+                    {decodeDisplayText(
+                      nodes.find((node) => node.id === edge.source)?.title ??
+                        "Restricted item",
+                    )}{" "}
                     →{" "}
-                    {nodes.find((node) => node.id === edge.target)?.title ??
-                      "Restricted item"}
-                    : {edge.label}
+                    {decodeDisplayText(
+                      nodes.find((node) => node.id === edge.target)?.title ??
+                        "Restricted item",
+                    )}
+                    : {normalizeText(edge.label)}
                   </li>
                 ))}
               </ul>

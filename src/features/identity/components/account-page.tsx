@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { successMessage, userMessage } from "@/shared/lib/user-message";
 import { ActionMenu, ActionMenuItem } from "@/shared/ui/action-menu";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
@@ -59,10 +61,10 @@ export function AccountPage() {
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <h2>{profile.displayName}</h2>
+          <h2>{decodeDisplayText(profile.displayName)}</h2>
           <p>
             <Mail size={13} aria-hidden="true" />
-            <span>{profile.email}</span>
+            <span>{decodeDisplayText(profile.email)}</span>
             {profile.emailVerifiedAt && (
               <span className="account-badge is-verified">
                 <Check size={11} /> Verified
@@ -85,7 +87,7 @@ export function AccountPage() {
           {sections.map(({ id, label, icon: Icon }) => (
             <TabsTrigger key={id} value={id} disabled={state.saving}>
               <Icon size={16} />
-              {label}
+              {normalizeText(label)}
             </TabsTrigger>
           ))}
         </TabsList>

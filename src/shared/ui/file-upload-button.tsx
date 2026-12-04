@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 
 import { useRef } from "react";
 import { Upload } from "lucide-react";
@@ -25,11 +26,11 @@ export function FileUploadButton({
         type="button"
         disabled={disabled || busy}
         aria-busy={busy}
-        aria-label={`${label} for ${name}`}
+        aria-label={decodeDisplayText(`${label} for ${name}`)}
         onClick={() => input.current?.click()}
       >
         <Upload size={14} />
-        {busy ? "Uploading…" : label}
+        {normalizeText(busy ? "Uploading…" : label)}
       </Button>
       <Input
         ref={input}

@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 
 import {
@@ -110,7 +112,7 @@ export function DeliverableVersionPicker({
                   });
               }}
             >
-              {v.fileName} · version {v.version}
+              {decodeDisplayText(v.fileName)} · version {v.version}
             </Button>
           ))}
       {state.list.length > 0 && state.list.length % 30 === 0 && (

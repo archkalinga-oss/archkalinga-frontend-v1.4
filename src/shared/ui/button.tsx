@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { Button as BaseButton } from "@base-ui/react/button";
 import { cn } from "@/shared/lib/utils";
 const variants = {
@@ -13,6 +14,7 @@ const variants = {
 } as const;
 export function Button({
   className,
+  children,
   variant = "primary",
   ...props
 }: BaseButton.Props & {
@@ -28,6 +30,8 @@ export function Button({
         className,
       )}
       {...props}
-    />
+    >
+      {typeof children === "string" ? decodeDisplayText(children) : children}
+    </BaseButton>
   );
 }

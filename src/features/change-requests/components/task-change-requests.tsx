@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 
@@ -167,7 +168,7 @@ function TaskChangeRequestsSession({
       )}
       {inputError && (
         <p role="alert" className="text-sm text-red-700">
-          {inputError}
+          {decodeDisplayText(inputError)}
         </p>
       )}
       {isFormOpen && <ChangeRequestForm draft={draft} />}
@@ -178,12 +179,14 @@ function TaskChangeRequestsSession({
           key={request.id}
         >
           <div className="checklist-heading flex justify-between [gap:15px]">
-            <h3>{request.title}</h3>
+            <h3>{decodeDisplayText(request.title)}</h3>
             <span className="badge [font-size:10px] inline-flex items-center [padding:4px_8px] [border-radius:5px] [background:#edf2f8] [color:#52637e] [white-space:nowrap] [&.DONE]:[background:#edf6ef] [&.DONE]:[color:#3d8d58] [&.IN_REVIEW]:[background:#fff5e1] [&.IN_REVIEW]:[color:#9b762d] [&.IN_PROGRESS]:[background:#edf2fe] [&.IN_PROGRESS]:[color:#466eaf]">
-              {requestStatusLabels[request.status]}
+              {decodeDisplayText(requestStatusLabels[request.status])}
             </span>
           </div>
-          <p className="muted [color:var(--muted)]">{request.reason}</p>
+          <p className="muted [color:var(--muted)]">
+            {normalizeText(request.reason)}
+          </p>
           <Link
             className="text-sm font-medium text-emerald-800 underline"
             href={`/projects/${projectId}/change-requests/${request.id}`}

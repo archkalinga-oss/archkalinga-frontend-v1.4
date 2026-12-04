@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -62,9 +63,11 @@ export function Modal({
         >
           <div className="modal-heading flex justify-between gap-4 mb-6 [&_h2]:text-[20px] [&_p]:text-(--muted) [&_p]:mt-1.25 [&_p]:text-[12px]">
             <div>
-              <DialogTitle>{title}</DialogTitle>
+              <DialogTitle>{decodeDisplayText(title)}</DialogTitle>
               {description && (
-                <DialogDescription>{description}</DialogDescription>
+                <DialogDescription>
+                  {normalizeText(description)}
+                </DialogDescription>
               )}
             </div>
             <DialogClose

@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -56,12 +58,14 @@ export function LoginForm() {
         }}
       >
         <AuthHeading
-          title={session.challengeToken ? "Check your email" : "Welcome back"}
-          description={
+          title={decodeDisplayText(
+            session.challengeToken ? "Check your email" : "Welcome back",
+          )}
+          description={decodeDisplayText(
             session.challengeToken
               ? "Enter the six-digit sign-in code sent to your email."
-              : "Sign in to continue to your workspace."
-          }
+              : "Sign in to continue to your workspace.",
+          )}
         />
         {session.challengeToken ? (
           <InputOTP
@@ -109,7 +113,7 @@ export function LoginForm() {
         )}
         {session.notice && (
           <p role="status" className="auth-notice">
-            {session.notice}
+            {normalizeText(session.notice)}
           </p>
         )}
         <Button type="submit" disabled={loading}>

@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import Link from "next/link";
 import { useEffect } from "react";
 import { loadChangeRequest } from "../thunks/request-thunks";
-import { loadProjectMembers } from "@/features/projects/thunks/project-thunks";
+import { loadProjectTasks } from "@/features/tasks/thunks/task-thunks";
 import { RequestDraftSession } from "../hooks/use-request-draft-session";
 import { RequestDetailPanel } from "./request-detail-panel";
 export function RequestDetailPage({
@@ -21,7 +21,7 @@ export function RequestDetailPage({
   const state = useAppSelector((s) => s.requests);
   const userId = useAppSelector((s) => s.identity.profile?.id);
   useEffect(() => {
-    const pending = dispatch(loadProjectMembers(projectId));
+    const pending = dispatch(loadProjectTasks({ projectId }));
     return () => pending.abort();
   }, [dispatch, projectId, state.version]);
   const taskVersion = useAppSelector((s) => s.tasks.version);

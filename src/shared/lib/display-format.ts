@@ -1,3 +1,4 @@
+import { formatLabel } from "./normalize-text";
 export function displayDate(value: string | null | undefined) {
   if (!value) return "Not scheduled";
   const date = new Date(value.length === 10 ? `${value}T12:00:00` : value);
@@ -15,12 +16,7 @@ export function displayDuration(value: string | number | null | undefined) {
   return `${days} ${days === 1 ? "day" : "days"}`;
 }
 export function stageLabel(value: string | null | undefined) {
-  return value
-    ? value
-        .toLowerCase()
-        .replaceAll("_", " ")
-        .replace(/^./, (c) => c.toUpperCase())
-    : "Not started";
+  return value ? formatLabel(value) : "Not started";
 }
 
 export function displayDateTime(value: string) {

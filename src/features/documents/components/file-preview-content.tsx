@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { FilePreview } from "../interfaces/file-preview";
@@ -29,7 +30,7 @@ export function FilePreviewContent({
           width={1200}
           height={900}
           src={preview.url}
-          alt={fileName ?? "Uploaded file"}
+          alt={decodeDisplayText(fileName ?? "Uploaded file")}
           className="max-h-[65vh] max-w-full object-contain"
         />
       );
@@ -37,7 +38,7 @@ export function FilePreviewContent({
       return (
         <iframe
           sandbox=""
-          title={fileName ?? "PDF preview"}
+          title={decodeDisplayText(fileName ?? "PDF preview")}
           src={preview.url}
           className="h-[65vh] w-full"
         />

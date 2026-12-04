@@ -1,4 +1,5 @@
 "use client";
+import { normalizeText } from "@/shared/lib/normalize-text";
 
 import { createStatus } from "@/features/projects/thunks/project-settings-thunks";
 import { loadProject } from "@/features/projects/thunks/project-thunks";
@@ -95,7 +96,7 @@ export function BoardColumnsDialog({
         </p>
         {error && (
           <p role="alert" className="text-sm text-rose-800">
-            {error}
+            {normalizeText(error)}
           </p>
         )}
         <div className="flex justify-end gap-2">

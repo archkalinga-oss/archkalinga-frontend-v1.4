@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { useId, useRef } from "react";
 import { Input } from "./input";
 import { replaceOtpDigits } from "./input-otp-utils";
@@ -40,7 +42,7 @@ export function InputOTP({
       disabled={disabled}
       aria-describedby={hintId}
     >
-      <legend>{label}</legend>
+      <legend>{normalizeText(label)}</legend>
       <div className="otp-cells">
         {Array.from({ length: 6 }, (_, index) => (
           <Input
@@ -54,7 +56,7 @@ export function InputOTP({
             maxLength={6}
             required
             autoComplete={index === 0 ? "one-time-code" : "off"}
-            aria-label={`Digit ${index + 1} of 6`}
+            aria-label={decodeDisplayText(`Digit ${index + 1} of 6`)}
             aria-invalid={invalid || undefined}
             value={value[index]?.trim() ?? ""}
             onFocus={(event) => event.currentTarget.select()}
@@ -89,7 +91,7 @@ export function InputOTP({
           />
         ))}
       </div>
-      <p id={hintId}>{hint}</p>
+      <p id={hintId}>{decodeDisplayText(hint)}</p>
     </fieldset>
   );
 }

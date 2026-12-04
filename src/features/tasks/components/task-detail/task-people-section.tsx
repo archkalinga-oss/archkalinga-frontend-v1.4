@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { TaskAssignmentStatus } from "@/features/tasks/components/assignments/assignment-requests";
 import { TaskPeople } from "@/features/tasks/components/task-people";
 import { Button } from "@/shared/ui/button";
@@ -54,7 +56,8 @@ export function TaskPeopleSection({
                 className="text-sm text-emerald-800 underline"
                 href={`/projects/${projectId}/tasks/${task.parentTaskId}`}
               >
-                Parent task: {parentTitle ?? "Open parent task"}
+                Parent task:{" "}
+                {decodeDisplayText(parentTitle ?? "Open parent task")}
               </Link>
             </li>
           )}
@@ -64,7 +67,7 @@ export function TaskPeopleSection({
                 className="block rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50"
                 href={`/projects/${projectId}/tasks/${child.id}`}
               >
-                {child.title}{" "}
+                {decodeDisplayText(child.title)}{" "}
                 <span className="text-xs text-slate-500">
                   · Child task
                   {items.some((item) => item.linkedChildTaskId === child.id)

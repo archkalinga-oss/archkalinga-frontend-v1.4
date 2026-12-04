@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import {
   Popover,
@@ -28,9 +30,11 @@ export function NotificationsMenu() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className="icon-button notification-bell"
-        aria-label={
-          unread ? `Open notifications, ${unread} unread` : "Open notifications"
-        }
+        aria-label={decodeDisplayText(
+          unread
+            ? `Open notifications, ${unread} unread`
+            : "Open notifications",
+        )}
         title="Notifications"
       >
         <Bell size={18} aria-hidden="true" />
@@ -50,11 +54,13 @@ export function NotificationsMenu() {
           <div>
             <PopoverTitle>Notifications</PopoverTitle>
             <p>
-              {state.summary
-                ? unread
-                  ? `${unread} unread updates`
-                  : "You’re all caught up"
-                : "Your latest updates"}
+              {decodeDisplayText(
+                state.summary
+                  ? unread
+                    ? `${unread} unread updates`
+                    : "You’re all caught up"
+                  : "Your latest updates",
+              )}
             </p>
           </div>
           <Button

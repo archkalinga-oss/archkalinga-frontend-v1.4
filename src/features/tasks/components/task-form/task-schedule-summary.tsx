@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import type { TaskBundleInput } from "@/features/tasks/api/task-bundle-api";
 export function ScheduleSummary({
   value,
@@ -22,19 +24,19 @@ export function ScheduleSummary({
       {value.earliestStartDate && (
         <div>
           <dt>Earliest start</dt>
-          <dd>{value.earliestStartDate}</dd>
+          <dd>{decodeDisplayText(value.earliestStartDate)}</dd>
         </div>
       )}
       {value.manualStartDate && (
         <div>
           <dt>Manual start</dt>
-          <dd>{value.manualStartDate}</dd>
+          <dd>{decodeDisplayText(value.manualStartDate)}</dd>
         </div>
       )}
       {value.manualFinishDate && (
         <div>
           <dt>Manual finish</dt>
-          <dd>{value.manualFinishDate}</dd>
+          <dd>{decodeDisplayText(value.manualFinishDate)}</dd>
         </div>
       )}
     </dl>

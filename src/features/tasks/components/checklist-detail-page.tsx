@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, formatLabel } from "@/shared/lib/normalize-text";
 import { isBranchedSource } from "../utils/branched-source";
 import { checklistBranchDisabledReason } from "../utils/checklist-branching";
 import { checklistDetailTabs } from "@/features/tasks/constants/detail-tabs";
@@ -125,7 +126,7 @@ export function ChecklistDetailPage({
       <header className="work-detail-header mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="work-eyebrow">Checklist item</p>
-          <h1>{item.title}</h1>
+          <h1>{decodeDisplayText(item.title)}</h1>
           <div className="mt-3">
             <StageBadge stage={item.effectiveStage} delegated={!!isSource} />
           </div>
@@ -208,8 +209,10 @@ export function ChecklistDetailPage({
               <section className="work-section">
                 <h2 className="mb-2 text-sm font-semibold">Requirements</h2>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
-                  {item.description ||
-                    "No additional instructions have been provided for this checklist."}
+                  {decodeDisplayText(
+                    item.description ||
+                      "No additional instructions have been provided for this checklist.",
+                  )}
                 </p>
               </section>
               {task?.description &&
@@ -234,7 +237,7 @@ export function ChecklistDetailPage({
                   {item.progress && (
                     <p>
                       {item.progress.percent}% complete ·{" "}
-                      {item.progress.stage.replaceAll("_", " ").toLowerCase()}
+                      {formatLabel(item.progress.stage)}
                     </p>
                   )}
                   {item.linkedChildTaskId ? (
@@ -242,8 +245,10 @@ export function ChecklistDetailPage({
                       className="underline underline-offset-4"
                       href={`/projects/${projectId}/tasks/${item.linkedChildTaskId}`}
                     >
-                      {state.entities[item.linkedChildTaskId]?.title ??
-                        "Open child task"}{" "}
+                      {decodeDisplayText(
+                        state.entities[item.linkedChildTaskId]?.title ??
+                          "Open child task",
+                      )}{" "}
                       →
                     </Link>
                   ) : (
@@ -271,7 +276,7 @@ export function ChecklistDetailPage({
                         BEFORE_PLANNED_START: "Ahead of the planned start",
                         PLANNED_FINISH_PASSED: "Planned finish date has passed",
                         DEADLINE_RISK: "Deadline at risk",
-                      }[value] ?? value.replaceAll("_", " ")}
+                      }[value] ?? formatLabel(value)}
                     </li>
                   ))}
                 </ul>
@@ -359,7 +364,9 @@ export function ChecklistDetailPage({
                   href={`/projects/${projectId}/tasks/${taskId}?section=task-force`}
                 >
                   <span className="wrap-anywhere">
-                    {task?.title ?? "View parent task assignments"}
+                    {decodeDisplayText(
+                      task?.title ?? "View parent task assignments",
+                    )}
                   </span>
                   <ArrowUpRight
                     size={14}

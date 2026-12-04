@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -56,7 +58,9 @@ export function ProjectSummary({ projectId }: { projectId: string }) {
           <span>Overall progress</span>
         </div>
         <strong>
-          {progress === undefined ? "Unavailable" : `${Math.round(progress)}%`}
+          {decodeDisplayText(
+            progress === undefined ? "Unavailable" : `${Math.round(progress)}%`,
+          )}
         </strong>
         {progress !== undefined && (
           <progress

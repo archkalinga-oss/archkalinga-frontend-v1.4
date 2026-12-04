@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 
 import { cn } from "@/shared/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
@@ -33,7 +34,7 @@ export function PersonAvatar({
     <Tooltip>
       <TooltipTrigger
         render={<span tabIndex={0} role="img" />}
-        aria-label={name}
+        aria-label={decodeDisplayText(name)}
         className={cn(
           "relative grid size-6 shrink-0 place-items-center rounded-full border-2 border-white text-[9px] font-semibold hover:z-10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-emerald-700",
           reviewer
@@ -43,7 +44,7 @@ export function PersonAvatar({
       >
         <span aria-hidden="true">{initials(name)}</span>
       </TooltipTrigger>
-      <TooltipContent role="tooltip">{name}</TooltipContent>
+      <TooltipContent role="tooltip">{decodeDisplayText(name)}</TooltipContent>
     </Tooltip>
   );
 }
@@ -76,7 +77,7 @@ export function AssigneeAvatars({
                 <PopoverTrigger
                   type="button"
                   className="relative z-10 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-white bg-slate-100 p-0 text-[9px] font-semibold text-slate-700 hover:bg-emerald-100 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 max-sm:size-11 max-sm:text-xs"
-                  aria-label={`View all ${total} assignees`}
+                  aria-label={decodeDisplayText(`View all ${total} assignees`)}
                 >
                   +{overflow}
                 </PopoverTrigger>
@@ -116,7 +117,9 @@ export function AssigneeAvatars({
                         >
                           {initials(name)}
                         </span>
-                        <span className="min-w-0 wrap-anywhere">{name}</span>
+                        <span className="min-w-0 wrap-anywhere">
+                          {decodeDisplayText(name)}
+                        </span>
                       </li>
                     ))}
                     {unnamed > 0 && (

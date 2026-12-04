@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -18,7 +20,8 @@ export function TaskBranchContext({
   return (
     <aside className="rounded border bg-slate-50 p-3 text-sm">
       <p>
-        Source checklist: {source?.title ?? "Loading checklist…"}. Work in the
+        Source checklist:{" "}
+        {decodeDisplayText(source?.title ?? "Loading checklist…")}. Work in the
         child task stays linked to this checklist.
       </p>
       {ownerId ? (
@@ -56,14 +59,18 @@ function ParentWindow({
   return (
     <>
       <Link href={`/projects/${projectId}/tasks/${taskId}`}>
-        Parent task: {parent?.title ?? "Loading parent task…"}
+        Parent task:{" "}
+        {decodeDisplayText(parent?.title ?? "Loading parent task…")}
       </Link>
       <p>
-        Parent date constraints: {start ?? "no fixed start"} –{" "}
-        {finish ?? "no fixed finish"}. Only explicit manual dates constrain
-        child work. Calculated dates expand or shrink with descendants.
-        {calculated &&
-          ` Current calculated dates: ${calculated.earlyStartDate} – ${calculated.earlyFinishDate}.`}
+        Parent date constraints: {decodeDisplayText(start ?? "no fixed start")}{" "}
+        – {decodeDisplayText(finish ?? "no fixed finish")}. Only explicit manual
+        dates constrain child work. Calculated dates expand or shrink with
+        descendants.
+        {decodeDisplayText(
+          calculated &&
+            ` Current calculated dates: ${calculated.earlyStartDate} – ${calculated.earlyFinishDate}.`,
+        )}
       </p>
     </>
   );

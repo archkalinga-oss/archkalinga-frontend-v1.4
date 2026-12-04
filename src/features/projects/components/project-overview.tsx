@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { userMessage } from "@/shared/lib/user-message";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -35,9 +37,11 @@ export function ProjectOverview({ projectId }: { projectId: string }) {
       )}
       <header className={styles.header}>
         <p className={styles.eyebrow}>Project dashboard</p>
-        <h1>{current?.name ?? "Project workspace"}</h1>
+        <h1>{decodeDisplayText(current?.name ?? "Project workspace")}</h1>
         {current?.description && (
-          <p className={styles.description}>{current.description}</p>
+          <p className={styles.description}>
+            {decodeDisplayText(current.description)}
+          </p>
         )}
       </header>
       <section aria-labelledby="summary-heading">

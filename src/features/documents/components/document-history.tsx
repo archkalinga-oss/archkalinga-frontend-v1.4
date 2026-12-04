@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { useEffect } from "react";
 import { displayDateTime } from "@/shared/lib/display-format";
 import { Button } from "@/shared/ui/button";
@@ -65,18 +67,22 @@ export function DocumentHistory({
     }
     return (
       <nav
-        aria-label={`${kind === "versions" ? "File version" : "Definition revision"} pages`}
+        aria-label={decodeDisplayText(
+          `${kind === "versions" ? "File version" : "Definition revision"} pages`,
+        )}
         className="mb-4 flex flex-wrap items-center gap-2 text-xs"
       >
         <span className="mr-auto text-slate-500">
-          {count ? `${page.offset + 1}–${page.offset + count}` : "No records"}
+          {decodeDisplayText(
+            count ? `${page.offset + 1}–${page.offset + count}` : "No records",
+          )}
         </span>
         <Button
           variant="secondary"
           disabled={state.historyLoading || page.offset === 0}
           onClick={() => navigate(Math.max(0, page.offset - page.limit))}
         >
-          Previous {kind}
+          Previous {decodeDisplayText(kind)}
         </Button>
         <Button
           variant="secondary"
@@ -85,7 +91,7 @@ export function DocumentHistory({
             if (page.nextOffset !== null) navigate(page.nextOffset);
           }}
         >
-          More {kind}
+          More {decodeDisplayText(kind)}
         </Button>
       </nav>
     );
@@ -113,7 +119,7 @@ export function DocumentHistory({
               className="mb-3 grid gap-2 rounded-lg border border-slate-200 bg-white p-3"
             >
               <strong className="text-xs">
-                v{version.version} · {version.fileName}
+                v{version.version} · {decodeDisplayText(version.fileName)}
               </strong>
               <p className="m-0 text-[11px] text-slate-400">
                 {version.byteSize} bytes · {displayDateTime(version.createdAt)}
@@ -163,9 +169,12 @@ export function DocumentHistory({
               key={revision.id}
             >
               <strong className="text-xs">
-                Revision {revision.revisionNumber} · {revision.name}
+                Revision {revision.revisionNumber} ·{" "}
+                {decodeDisplayText(revision.name)}
               </strong>
-              <p className="text-xs text-slate-500">{revision.description}</p>
+              <p className="text-xs text-slate-500">
+                {decodeDisplayText(revision.description)}
+              </p>
               <time className="text-[11px] text-slate-400">
                 {displayDateTime(revision.createdAt)}
               </time>

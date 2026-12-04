@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { BoardPlacementTarget } from "@/features/tasks/components/boards/board-drag-controls";
 import { DraggableBoardCard } from "@/features/tasks/components/boards/draggable-board-card";
 import { checklistNextAction } from "@/features/tasks/utils/checklist-workflow";
@@ -61,10 +63,10 @@ export function ChecklistBoardCard({
       <DraggableBoardCard
         key={row.id}
         id={row.id}
-        title={row.title}
+        title={decodeDisplayText(row.title)}
         taskTitle={card.taskTitle}
         handoff={checklistNextAction(row)}
-        description={row.description}
+        description={decodeDisplayText(row.description)}
         reportee={card.reporteeName}
         assignees={card.assigneeNames}
         assigneeCount={card.assigneeCount}
@@ -78,7 +80,7 @@ export function ChecklistBoardCard({
           <ActionMenu
             label="Workflow actions"
             compact
-            ariaLabel={`Workflow actions for ${row.title}`}
+            ariaLabel={decodeDisplayText(`Workflow actions for ${row.title}`)}
           >
             <ActionMenuItem icon={<ArrowUpRight size={15} />} onClick={onOpen}>
               Open checklist
@@ -97,13 +99,15 @@ export function ChecklistBoardCard({
                 disabled={busy}
                 onClick={() => onMove(destination)}
               >
-                {destination.transition.action === "REOPEN"
-                  ? "Reopen"
-                  : destination.transition.action === "MOVE"
-                    ? `Move to ${destination.label}`
-                    : destination.transition.alternatives
-                      ? "Return from review"
-                      : actionLabels[destination.transition.action]}
+                {normalizeText(
+                  destination.transition.action === "REOPEN"
+                    ? "Reopen"
+                    : destination.transition.action === "MOVE"
+                      ? `Move to ${destination.label}`
+                      : destination.transition.alternatives
+                        ? "Return from review"
+                        : actionLabels[destination.transition.action],
+                )}
               </ActionMenuItem>
             ))}
             <ActionMenuItem

@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+
 import { loadAllClassifications } from "@/features/projects/thunks/project-settings-thunks";
 import { displayDate, displayDuration } from "@/shared/lib/display-format";
 import { Button } from "@/shared/ui/button";
@@ -49,20 +51,22 @@ export function ClassificationProperties({
             key={label}
             className="flex items-center justify-between gap-3 text-sm"
           >
-            <dt className="text-slate-500">{label}</dt>
+            <dt className="text-slate-500">{normalizeText(label)}</dt>
             <dd>
               {task.capabilities?.canManage ? (
                 <Button
                   variant="unstyled"
                   type="button"
                   className="rounded border-0 bg-transparent px-2 py-1 text-sm hover:bg-emerald-50 focus-visible:outline-2"
-                  aria-label={`Edit ${label?.toLowerCase()}`}
+                  aria-label={decodeDisplayText(`Edit ${label?.toLowerCase()}`)}
                   onClick={onEdit}
                 >
-                  {id
-                    ? (catalog.classificationEntities[id]?.name ??
-                      "Unavailable")
-                    : "Not set"}
+                  {decodeDisplayText(
+                    id
+                      ? (catalog.classificationEntities[id]?.name ??
+                          "Unavailable")
+                      : "Not set",
+                  )}
                 </Button>
               ) : id ? (
                 (catalog.classificationEntities[id]?.name ?? "Unavailable")
@@ -79,7 +83,9 @@ export function ClassificationProperties({
             key={id}
             className="rounded-full bg-slate-100 px-2 py-1 text-xs"
           >
-            {catalog.classificationEntities[id]?.name ?? "Unavailable label"}
+            {normalizeText(
+              catalog.classificationEntities[id]?.name ?? "Unavailable label",
+            )}
           </span>
         ))}
         {task.capabilities?.canManage &&
@@ -136,8 +142,8 @@ export function ScheduleProperties({
         ],
       ].map(([label, value]) => (
         <div key={label} className="flex justify-between gap-3">
-          <dt className="text-slate-500">{label}</dt>
-          <dd className="text-right">{value}</dd>
+          <dt className="text-slate-500">{normalizeText(label)}</dt>
+          <dd className="text-right">{decodeDisplayText(value)}</dd>
         </div>
       ))}
     </dl>

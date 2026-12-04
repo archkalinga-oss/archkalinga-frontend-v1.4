@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { SectionTabs } from "@/shared/components/section-tabs";
 import { successMessage, userMessage } from "@/shared/lib/user-message";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -24,7 +25,10 @@ export function ProjectSettings({ projectId }: { projectId: string }) {
   }, [dispatch, projectId, state.settingsVersion]);
   return (
     <>
-      <PageHeading title="Project settings" description={state.current?.name} />
+      <PageHeading
+        title="Project settings"
+        description={decodeDisplayText(state.current?.name)}
+      />
       <SectionTabs
         items={["General", "Status columns", "Classifications", "Scheduling"]}
         value={tab}

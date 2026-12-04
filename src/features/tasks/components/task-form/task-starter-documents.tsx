@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
@@ -62,23 +64,27 @@ export function TaskStarterDocuments({
               <FileText size={22} />
             </span>
             <div className="package-item-copy [&_p]:mr-0 [&_p]:mb-0 [&_p]:ml-0 [&_p]:text-[#687386] [&_p]:text-[12px] [&_p]:mt-1 [&_p]:wrap-anywhere min-w-0 flex-1 [&_strong]:block [&_strong]:wrap-anywhere [&_strong]:text-[14px] [&_.package-description]:[-webkit-line-clamp:1]">
-              <strong>{doc.name || "Untitled document"}</strong>
+              <strong>
+                {decodeDisplayText(doc.name || "Untitled document")}
+              </strong>
               <p>
-                {doc.id
-                  ? "Existing definition · file versions remain in document history"
-                  : doc.mode === "UPLOAD"
-                    ? (() => {
-                        const file = files.find(
-                          (f) => f.fileKey === doc.fileKey,
-                        )?.file;
-                        return file
-                          ? file.name +
-                              " · " +
-                              (file.size / 1024).toFixed(1) +
-                              " KB"
-                          : "Missing file";
-                      })()
-                    : "Project deliverable · pinned version"}
+                {decodeDisplayText(
+                  doc.id
+                    ? "Existing definition · file versions remain in document history"
+                    : doc.mode === "UPLOAD"
+                      ? (() => {
+                          const file = files.find(
+                            (f) => f.fileKey === doc.fileKey,
+                          )?.file;
+                          return file
+                            ? file.name +
+                                " · " +
+                                (file.size / 1024).toFixed(1) +
+                                " KB"
+                            : "Missing file";
+                        })()
+                      : "Project deliverable · pinned version",
+                )}
               </p>
             </div>
             <span className="package-badge inline-flex items-center rounded-md bg-[#f1f5fa] bg-none text-[#52647c] pt-0.75 pr-2 pb-0.75 pl-2 text-[12px] font-medium">
@@ -145,7 +151,7 @@ export function TaskStarterDocuments({
           <Button
             type="button"
             variant="ghost"
-            aria-label={`Remove document ${index + 1}`}
+            aria-label={decodeDisplayText(`Remove document ${index + 1}`)}
             onClick={() => {
               setEditing(null);
               onChange(documents.filter((_, i) => i !== index));

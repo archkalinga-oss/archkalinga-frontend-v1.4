@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { useRequestDraftSession } from "../hooks/use-request-draft-session";
 import { RichContent } from "@/shared/components/rich-content";
 import { useRetryKey } from "@/shared/lib/use-retry-key";
@@ -70,7 +72,8 @@ function RequestMessagesSession({
                 className="mt-2 flex items-center justify-between rounded-lg bg-slate-50 p-3"
               >
                 <span className="text-xs">
-                  {attachment.fileName} · {attachment.byteSize} bytes
+                  {decodeDisplayText(attachment.fileName)} ·{" "}
+                  {attachment.byteSize} bytes
                 </span>
                 <Button
                   variant="secondary"
@@ -212,11 +215,13 @@ function RequestMessagesSession({
           </label>
         )}
         {file && (
-          <p className="text-xs text-slate-500">Selected: {file.name}</p>
+          <p className="text-xs text-slate-500">
+            Selected: {decodeDisplayText(file.name)}
+          </p>
         )}
         {fileError && (
           <p role="alert" className="text-xs text-red-700">
-            {fileError}
+            {decodeDisplayText(fileError)}
           </p>
         )}
         <div className="flex gap-2">

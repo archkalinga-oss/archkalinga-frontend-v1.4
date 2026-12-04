@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import { Modal } from "@/shared/ui/dialog";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -39,7 +40,7 @@ export function StarterDocumentPreview({
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      title={file.name}
+      title={decodeDisplayText(file.name)}
       wide
     >
       {!ready ? (
@@ -57,13 +58,13 @@ export function StarterDocumentPreview({
           height={800}
           className="package-file-preview block w-full min-h-90 max-h-[65vh] object-contain border-0 border-none border-[currentColor]"
           src={ready.url}
-          alt={file.name}
+          alt={decodeDisplayText(file.name)}
         />
       ) : file.type === "application/pdf" ? (
         <iframe
           className="package-file-preview block w-full min-h-90 max-h-[65vh] object-contain border-0 border-none border-[currentColor]"
           src={ready.url}
-          title={file.name}
+          title={decodeDisplayText(file.name)}
         />
       ) : (
         <p className="package-empty flex flex-col items-center gap-2.5 text-center pt-8 pr-5 pb-8 pl-5 border border-dashed border-[#cdd7e5] rounded-[10px] bg-[#f8fafd] bg-none text-[#687386] [&_strong]:text-[#243248] [&_strong]:text-[15px] [&_p]:m-0 [&_p]:text-[13px]">

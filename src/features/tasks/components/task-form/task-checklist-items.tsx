@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import { ChevronDown, ChevronUp, ListChecks, Plus, Trash2 } from "lucide-react";
 import type { TaskBundleInput } from "../../api/task-bundle-api";
@@ -65,16 +67,22 @@ export function TaskChecklistItems({
               {index + 1}
             </span>
             <div className="package-item-copy [&_p]:mr-0 [&_p]:mb-0 [&_p]:ml-0 [&_p]:text-[#687386] [&_p]:text-[12px] [&_p]:mt-1 [&_p]:wrap-anywhere min-w-0 flex-1 [&_strong]:block [&_strong]:wrap-anywhere [&_strong]:text-[14px] [&_.package-description]:[-webkit-line-clamp:1]">
-              <strong>{item.title || "Untitled checklist"}</strong>
+              <strong>
+                {decodeDisplayText(item.title || "Untitled checklist")}
+              </strong>
               {locked(item) && <p>Linked child work · read-only</p>}
               <p className="package-description overflow-hidden [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical]">
-                {item.description || "No description added."}
+                {decodeDisplayText(item.description || "No description added.")}
               </p>
               <p>
-                {item.durationDays !== undefined
-                  ? `${item.durationDays} ${item.durationDays === 1 ? "day" : "days"} · `
-                  : ""}
-                {item.earliestStartDate ? item.earliestStartDate + " · " : ""}
+                {decodeDisplayText(
+                  item.durationDays !== undefined
+                    ? `${item.durationDays} ${item.durationDays === 1 ? "day" : "days"} · `
+                    : "",
+                )}
+                {decodeDisplayText(
+                  item.earliestStartDate ? item.earliestStartDate + " · " : "",
+                )}
                 {item.deliverables.length}{" "}
                 {item.deliverables.length === 1
                   ? "deliverable"
@@ -99,7 +107,7 @@ export function TaskChecklistItems({
             <Button
               type="button"
               variant="ghost"
-              aria-label={`Move checklist ${index + 1} up`}
+              aria-label={decodeDisplayText(`Move checklist ${index + 1} up`)}
               disabled={hasLocked || index === 0}
               onClick={() => {
                 const reordered = [...items];
@@ -112,7 +120,7 @@ export function TaskChecklistItems({
             <Button
               type="button"
               variant="ghost"
-              aria-label={`Move checklist ${index + 1} down`}
+              aria-label={decodeDisplayText(`Move checklist ${index + 1} down`)}
               disabled={hasLocked || index === items.length - 1}
               onClick={() => {
                 const reordered = [...items];
@@ -125,7 +133,7 @@ export function TaskChecklistItems({
             <Button
               type="button"
               variant="ghost"
-              aria-label={`Remove checklist ${index + 1}`}
+              aria-label={decodeDisplayText(`Remove checklist ${index + 1}`)}
               disabled={locked(item) || items.slice(index + 1).some(locked)}
               onClick={() => onChange(items.filter((_, i) => i !== index))}
             >

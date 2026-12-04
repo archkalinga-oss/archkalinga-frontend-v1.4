@@ -1,3 +1,4 @@
+import { normalizeText } from "./normalize-text";
 /** Presentation only. Keep diagnostic codes/details in the original error state. */
 export function userMessage(
   value: unknown,
@@ -109,7 +110,7 @@ export function userMessage(
     return "Those sign-in details don’t match. Check them and try again.";
   if (/HTTP 404|NOT FOUND/.test(code))
     return "This item is no longer available, or you may not have access to it.";
-  return fallback;
+  return normalizeText(fallback);
 }
 export function successMessage(value: string): string {
   const labels: Record<string, string> = {
@@ -124,5 +125,5 @@ export function successMessage(value: string): string {
   // Never surface receipts, internal identifiers, or diagnostic terminology.
   return /server|idempotenc|receipt|HTTP|revision|^[A-Z_ ]+$/.test(value)
     ? "Changes saved."
-    : value;
+    : normalizeText(value);
 }

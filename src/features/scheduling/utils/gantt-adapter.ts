@@ -1,3 +1,4 @@
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import type { TaskSummary } from "@/features/tasks/interfaces/task-types";
 import type { ScheduleState } from "../interfaces/schedule-state";
 type ScheduleProjection = NonNullable<ScheduleState["projection"]>;
@@ -13,10 +14,11 @@ export function toGanttTasks(
 ) {
   return items.map((item) => ({
     id: item.id,
-    text:
+    text: decodeDisplayText(
       item.kind === "task"
         ? (tasks[item.id]?.title ?? item.currentTitle)
         : item.currentTitle,
+    ),
     start: parseLocalDate(item.earlyStart),
     end: parseLocalDate(item.earlyFinish),
     type: "task",

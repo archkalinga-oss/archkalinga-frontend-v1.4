@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import type { DependencyDraft } from "../../schemas/dependency.schema";
 
 import { TaskDependencySummary } from "../task-detail/task-dependency-summary";
@@ -57,10 +59,12 @@ export function TaskDependenciesFields({
           <div className="package-item-heading flex items-center justify-between gap-3 [@media(max-width:600px)]:flex-wrap [@media(max-width:600px)]:[&_>_.package-badge]:hidden">
             <div className="package-item-copy [&_p]:mr-0 [&_p]:mb-0 [&_p]:ml-0 [&_p]:text-[#687386] [&_p]:text-[12px] [&_p]:mt-1 [&_p]:wrap-anywhere min-w-0 flex-1 [&_strong]:block [&_strong]:wrap-anywhere [&_strong]:text-[14px] [&_.package-description]:[-webkit-line-clamp:1]">
               <strong>
-                {name(value.predecessor)} → {name(value.successor)}
+                {decodeDisplayText(name(value.predecessor))} →{" "}
+                {decodeDisplayText(name(value.successor))}
               </strong>
               <p>
-                {relationshipLabels[value.type]} · {value.lagDays} days lag
+                {decodeDisplayText(relationshipLabels[value.type])} ·{" "}
+                {value.lagDays} days lag
               </p>
             </div>
             <Button
@@ -73,7 +77,9 @@ export function TaskDependenciesFields({
             <Button
               type="button"
               variant="ghost"
-              aria-label={`Remove checklist dependency ${index + 1}`}
+              aria-label={decodeDisplayText(
+                `Remove checklist dependency ${index + 1}`,
+              )}
               onClick={() =>
                 onChange(dependencies.filter((_, i) => i !== index))
               }
@@ -104,7 +110,9 @@ export function TaskDependenciesFields({
             <Button
               type="button"
               variant="ghost"
-              aria-label={`Remove task dependency ${index + 1}`}
+              aria-label={decodeDisplayText(
+                `Remove task dependency ${index + 1}`,
+              )}
               onClick={() =>
                 onTaskChange(taskDependencies.filter((_, i) => i !== index))
               }

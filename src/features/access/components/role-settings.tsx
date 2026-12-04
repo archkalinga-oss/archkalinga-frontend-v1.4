@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, formatLabel } from "@/shared/lib/normalize-text";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -51,7 +52,7 @@ export function RoleSettings({
                 )}
               </span>
               <div>
-                <h3 className="m-0 text-sm">{role.name}</h3>
+                <h3 className="m-0 text-sm">{decodeDisplayText(role.name)}</h3>
                 <p className="mt-1 text-xs text-slate-400">
                   {role.protected ? "Protected system role" : "Custom role"}
                 </p>
@@ -156,12 +157,7 @@ export function RoleSettings({
                   )
                 }
               />
-              {permission
-                .replaceAll("_", " ")
-                .split(".")
-                .reverse()
-                .join(" ")
-                .replace(/^./, (letter) => letter.toUpperCase())}
+              {formatLabel(permission.split(".").reverse().join(" "))}
             </label>
           ))}
         </fieldset>

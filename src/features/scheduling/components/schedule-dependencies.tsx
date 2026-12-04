@@ -1,5 +1,10 @@
 "use client";
 import {
+  decodeDisplayText,
+  formatLabel,
+  normalizeText,
+} from "@/shared/lib/normalize-text";
+import {
   DependencyRelationshipFields,
   TaskSelect,
 } from "@/features/tasks/components/dependencies/dependency-fields";
@@ -49,10 +54,12 @@ export function ScheduleDependencies({ projectId }: { projectId: string }) {
           >
             <div>
               <h3 className="m-0 text-xs">
-                {title(edge.predecessorId)} → {title(edge.successorId)}
+                {decodeDisplayText(title(edge.predecessorId))} →{" "}
+                {decodeDisplayText(title(edge.successorId))}
               </h3>
               <p className="text-xs text-slate-400">
-                {edge.type} · {edge.lagDays} days lag
+                {formatLabel(edge.type)} · {decodeDisplayText(edge.lagDays)}{" "}
+                days lag
               </p>
             </div>
             <Button
@@ -160,7 +167,7 @@ export function ScheduleDependencies({ projectId }: { projectId: string }) {
               ["Successor checklist", successor, setSuccessor],
             ].map(([label, value, setValue]) => (
               <label key={String(label)} className="grid gap-2 text-xs">
-                {String(label)}
+                {normalizeText(String(label))}
                 <SelectField
                   required
                   value={String(value)}

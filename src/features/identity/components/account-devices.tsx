@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { displayDateTime } from "@/shared/lib/display-format";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
@@ -100,7 +102,7 @@ export function AccountDevices({ active }: { active: boolean }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <h3>
-                    {session.deviceName || "Web session"}{" "}
+                    {decodeDisplayText(session.deviceName || "Web session")}{" "}
                     {session.current && (
                       <span className="account-badge is-verified">
                         This device
@@ -118,7 +120,9 @@ export function AccountDevices({ active }: { active: boolean }) {
                   <Button
                     variant="secondary"
                     disabled={!!state.revokingSessionId}
-                    aria-label={`Sign out device: ${session.deviceName || "Web session"}`}
+                    aria-label={decodeDisplayText(
+                      `Sign out device: ${session.deviceName || "Web session"}`,
+                    )}
                     onClick={() => confirm(session.id)}
                   >
                     {state.revokingSessionId === session.id
@@ -151,7 +155,7 @@ export function AccountDevices({ active }: { active: boolean }) {
                     className="flex flex-wrap justify-between gap-2 text-xs text-slate-500"
                   >
                     <span>
-                      {session.deviceName || "Web session"} ·{" "}
+                      {decodeDisplayText(session.deviceName || "Web session")} ·{" "}
                       {displayDateTime(session.createdAt)}
                     </span>
                     <span>{session.revokedAt ? "Signed out" : "Expired"}</span>
@@ -180,14 +184,16 @@ export function AccountDevices({ active }: { active: boolean }) {
           if (!open && !state.saving && !state.revokingSessionId)
             setSelected(null);
         }}
-        title={
-          selected === "all" ? "Sign out all devices?" : "Sign out this device?"
-        }
-        description={
+        title={decodeDisplayText(
+          selected === "all"
+            ? "Sign out all devices?"
+            : "Sign out this device?",
+        )}
+        description={decodeDisplayText(
           selected === "all"
             ? "You’ll be signed out here too. Sign in again to continue working."
-            : `End the ${chosen?.deviceName || "selected"} session. Your current device will stay signed in.`
-        }
+            : `End the ${chosen?.deviceName || "selected"} session. Your current device will stay signed in.`,
+        )}
       >
         <div className="account-modal-form">
           {state.error && (

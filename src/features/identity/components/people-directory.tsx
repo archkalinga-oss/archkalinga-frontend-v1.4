@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { isPeopleQueryValid } from "@/shared/lib/people-search";
 import { userMessage } from "@/shared/lib/user-message";
 import Link from "next/link";
@@ -84,14 +86,18 @@ export function PeopleDirectory() {
               className="rounded-xl border border-slate-200 bg-white p-5"
             >
               <h2 className="m-0 text-sm font-semibold">
-                {person.displayName}
+                {decodeDisplayText(person.displayName)}
               </h2>
               <p className="text-xs text-blue-600">
-                {[person.profession, person.specialty]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {decodeDisplayText(
+                  [person.profession, person.specialty]
+                    .filter(Boolean)
+                    .join(" · "),
+                )}
               </p>
-              <p className="text-xs text-slate-500">{person.bio}</p>
+              <p className="text-xs text-slate-500">
+                {decodeDisplayText(person.bio)}
+              </p>
             </article>
           ))}
       </div>

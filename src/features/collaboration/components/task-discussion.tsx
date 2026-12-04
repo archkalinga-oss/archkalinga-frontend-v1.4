@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { displayDateTime } from "@/shared/lib/display-format";
 import { userMessage } from "@/shared/lib/user-message";
 
@@ -133,27 +134,31 @@ function TaskDiscussionSession({ projectId, taskId }: TaskDiscussionProps) {
                 aria-hidden="true"
                 className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600"
               >
-                {(comment.authorUserId === userId
-                  ? (profile?.displayName ?? "You")
-                  : (state.authors[comment.authorUserId] ?? "Member")
-                )
-                  .split(" ")
-                  .map((part) => part[0])
-                  .slice(0, 2)
-                  .join("")
-                  .toUpperCase()}
+                {decodeDisplayText(
+                  (comment.authorUserId === userId
+                    ? (profile?.displayName ?? "You")
+                    : (state.authors[comment.authorUserId] ?? "Member")
+                  )
+                    .split(" ")
+                    .map((part) => part[0])
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase(),
+                )}
               </span>
               <span className="text-xs font-semibold text-slate-700">
-                {comment.authorUserId === userId
-                  ? "You"
-                  : (state.authors[comment.authorUserId] ?? "Project member")}
+                {decodeDisplayText(
+                  comment.authorUserId === userId
+                    ? "You"
+                    : (state.authors[comment.authorUserId] ?? "Project member"),
+                )}
               </span>
               {comment.parentCommentId && (
                 <span className="text-xs text-slate-500">Reply</span>
               )}
             </div>
             <p className="m-0 whitespace-pre-wrap text-xs text-slate-600">
-              {comment.body}
+              {normalizeText(comment.body)}
             </p>
             <div className="mt-2 flex items-center justify-between">
               <time className="text-[10px] text-slate-400">

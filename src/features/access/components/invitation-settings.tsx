@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { SelectField } from "@/shared/ui/select-field";
@@ -34,7 +36,8 @@ export function InvitationSettings({
       >
         <h2 className="m-0 text-base">Invite a member</h2>
         <p className="text-xs text-slate-500">
-          The recipient must accept before joining {detail.name}.
+          The recipient must accept before joining{" "}
+          {decodeDisplayText(detail.name)}.
           {scope.kind === "project" &&
             " They must join this project’s workspace first. Invite new teammates from Workspace settings before sending their project invitation."}
         </p>
@@ -77,7 +80,9 @@ export function InvitationSettings({
             it.
             <details className="mt-2 text-xs text-slate-600">
               <summary className="cursor-pointer">Invitation reference</summary>
-              <p className="mt-1 break-all">{state.createdInvitation}</p>
+              <p className="mt-1 break-all">
+                {decodeDisplayText(state.createdInvitation)}
+              </p>
             </details>
           </div>
         )}

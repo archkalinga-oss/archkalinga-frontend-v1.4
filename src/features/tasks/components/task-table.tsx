@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { displayDate } from "@/shared/lib/display-format";
 import { Button } from "@/shared/ui/button";
 import {
@@ -61,7 +63,9 @@ export function TaskTable({
                         type="button"
                         variant="unstyled"
                         className="icon-button [padding:7px] border-0 [background:transparent]"
-                        aria-label={`${collapsed.has(task.id) ? "Expand" : "Collapse"} ${task.title}`}
+                        aria-label={decodeDisplayText(
+                          `${collapsed.has(task.id) ? "Expand" : "Collapse"} ${task.title}`,
+                        )}
                         aria-expanded={!collapsed.has(task.id)}
                         onClick={() =>
                           setCollapsed((old) => {
@@ -85,7 +89,7 @@ export function TaskTable({
                       className="task-title font-semibold flex items-center [gap:10px] [&:hover]:[color:var(--blue)]"
                       href={`/projects/${projectId}/tasks/${task.id}`}
                     >
-                      {task.title}
+                      {decodeDisplayText(task.title)}
                     </Link>
                   </div>
                 </TableCell>

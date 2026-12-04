@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { TaskDocuments } from "@/features/documents/components/task-documents";
 import type { RootState } from "@/store/store";
 import Link from "next/link";
@@ -68,13 +70,15 @@ export function TaskResourcesSection({
                       className="block text-sm font-medium text-emerald-800 hover:underline"
                       href={`/projects/${projectId}/tasks/${taskId}/checklists/${item.id}?section=task-resources`}
                     >
-                      {item.title} <span className="sr-only">deliverables</span>{" "}
-                      →
+                      {decodeDisplayText(item.title)}{" "}
+                      <span className="sr-only">deliverables</span> →
                     </Link>
                     {deliverables.length > 0 && (
                       <ul className="mt-1 grid gap-1 text-xs text-slate-600">
                         {deliverables.map(({ document, definition }) => (
-                          <li key={document.id}>{definition.name}</li>
+                          <li key={document.id}>
+                            {decodeDisplayText(definition.name)}
+                          </li>
                         ))}
                       </ul>
                     )}

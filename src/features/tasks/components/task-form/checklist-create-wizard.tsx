@@ -1,4 +1,5 @@
 "use client";
+import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -46,7 +47,7 @@ export function ChecklistCreateWizard({
             className={index <= step ? "is-reached" : ""}
           >
             <span>{index + 1}</span>
-            {label}
+            {normalizeText(label)}
           </li>
         ))}
       </ol>
@@ -55,16 +56,16 @@ export function ChecklistCreateWizard({
           Step {step + 1} of 3
         </p>
         <h2 ref={heading} tabIndex={-1}>
-          {steps[step]}
+          {decodeDisplayText(steps[step])}
         </h2>
         <p className="muted text-[var(--muted)]">
-          {
+          {decodeDisplayText(
             [
               "Describe one clear, measurable piece of work.",
               "Set an optional duration and earliest start.",
               "Define the outputs your team will provide. Files are attached later.",
-            ][step]
-          }
+            ][step],
+          )}
         </p>
       </header>
       <div className="checklist-wizard-body min-h-60 pt-3 pr-0 pb-3 pl-0">
@@ -117,7 +118,9 @@ export function ChecklistCreateWizard({
                   <Button
                     type="button"
                     variant="ghost"
-                    aria-label={`Remove deliverable ${index + 1}`}
+                    aria-label={decodeDisplayText(
+                      `Remove deliverable ${index + 1}`,
+                    )}
                     onClick={() =>
                       patch({
                         deliverables: draft.deliverables.filter(
@@ -187,7 +190,7 @@ export function ChecklistCreateWizard({
           </div>
         )}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{normalizeText(error)}</p>}
       <div className="form-actions wizard-footer flex justify-end gap-2 mt-5 border-t border-t-[#e4e7ec] pt-4 sticky bottom-0 bg-[#fff] bg-none z-2 pb-3">
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel

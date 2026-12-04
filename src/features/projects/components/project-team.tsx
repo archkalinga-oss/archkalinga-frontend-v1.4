@@ -1,4 +1,6 @@
 "use client";
+import { decodeDisplayText } from "@/shared/lib/normalize-text";
+
 import { successMessage, userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -130,12 +132,14 @@ export function ProjectTeam({ projectId }: { projectId: string }) {
           <TableBody>
             {state.members.map((member) => (
               <TableRow key={member.membership.id}>
-                <TableCell>{member.displayName}</TableCell>
-                <TableCell>{member.email}</TableCell>
+                <TableCell>{decodeDisplayText(member.displayName)}</TableCell>
+                <TableCell>{decodeDisplayText(member.email)}</TableCell>
                 <TableCell>
-                  {state.current?.roles.find(
-                    (r) => r.id === member.membership.roleId,
-                  )?.name ?? "Project role"}
+                  {decodeDisplayText(
+                    state.current?.roles.find(
+                      (r) => r.id === member.membership.roleId,
+                    )?.name ?? "Project role",
+                  )}
                 </TableCell>
                 <TableCell>
                   <span className="badge [font-size:10px] inline-flex items-center [padding:4px_8px] [border-radius:5px] [background:#edf2f8] [color:#52637e] [white-space:nowrap] [&.DONE]:[background:#edf6ef] [&.DONE]:[color:#3d8d58] [&.IN_REVIEW]:[background:#fff5e1] [&.IN_REVIEW]:[color:#9b762d] [&.IN_PROGRESS]:[background:#edf2fe] [&.IN_PROGRESS]:[color:#466eaf]">
