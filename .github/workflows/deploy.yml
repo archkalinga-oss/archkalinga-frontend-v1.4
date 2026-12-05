@@ -1,0 +1,76 @@
+name: Frontend checks and deployment
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run architecture:check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build production image
+        run: docker build --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.archkalinga.com -t archkalinga-frontend:${{ github.sha }} .
+      - name: Smoke-test production image
+        run: |
+          docker run -d --name frontend-check -p 127.0.0.1:3014:3000 archkalinga-frontend:${{ github.sha }}
+          trap 'docker logs frontend-check; docker rm -f frontend-check' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:3014/login > /dev/null
+      - if: github.event_name != 'pull_request'
+        run: docker save archkalinga-frontend:${{ github.sha }} | gzip > frontend-image.tar.gz
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-image
+          path: frontend-image.tar.gz
+          retention-days: 2
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-image
+      - name: Configure dedicated deployment access
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' 'Host *' '  BatchMode yes' '  IdentitiesOnly yes' '  StrictHostKeyChecking yes' '  ConnectTimeout 15' '  ServerAliveInterval 30' > ~/.ssh/config
+          chmod 600 ~/.ssh/*
+      - name: Transfer and release
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          RELEASE: ${{ github.sha }}
+        run: |
+          test -n "$DEPLOY_HOST"
+          ssh "deploy@$DEPLOY_HOST" 'mkdir -p /opt/archkalinga-frontend/ops'
+          scp compose.yaml "deploy@$DEPLOY_HOST:/opt/archkalinga-frontend/"
+          scp ops/release.sh "deploy@$DEPLOY_HOST:/opt/archkalinga-frontend/ops/"
+          gzip -dc frontend-image.tar.gz | ssh "deploy@$DEPLOY_HOST" 'docker load'
+          ssh "deploy@$DEPLOY_HOST" "bash /opt/archkalinga-frontend/ops/release.sh archkalinga-frontend:$RELEASE"
+          curl --fail --retry 5 --retry-delay 3 https://www.archkalinga.com/login > /dev/null
