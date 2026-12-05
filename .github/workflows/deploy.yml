@@ -31,7 +31,7 @@ jobs:
         run: |
           docker run -d --name frontend-check -p 127.0.0.1:3014:3000 archkalinga-frontend:${{ github.sha }}
           trap 'docker logs frontend-check; docker rm -f frontend-check' EXIT
-          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:3014/login > /dev/null
+          curl --fail --retry 20 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:3014/login > /dev/null
       - if: github.event_name != 'pull_request'
         run: docker save archkalinga-frontend:${{ github.sha }} | gzip > frontend-image.tar.gz
       - if: github.event_name != 'pull_request'
