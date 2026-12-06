@@ -1,6 +1,7 @@
 import { apiData } from "@/shared/api/client";
 import type { operations } from "@/shared/api/schema";
 import { createAppThunk } from "@/store/createAppThunk";
+import type { ScheduleState } from "../interfaces/schedule-state";
 export const loadSchedule = createAppThunk(
   "scheduling/loadSchedule",
   async (
@@ -9,15 +10,33 @@ export const loadSchedule = createAppThunk(
       offset = 0,
       runId,
     }: { projectId: string; offset?: number; runId?: string },
-    { extra, signal },
+    { extra, signal, getState },
   ) => {
+    const current = (getState() as { scheduling: ScheduleState }).scheduling;
+    const pinnedRun = offset ? current.projection?.runId : runId;
     const result = apiData(
       await extra.client.GET("/projects/{projectId}/schedule/gantt", {
-        params: { path: { projectId }, query: { offset, limit: 100, runId } },
+        params: {
+          path: { projectId },
+          query: { offset, limit: 100, runId: pinnedRun },
+        },
         signal,
       }),
     );
     return "algorithmVersion" in result ? result : null;
+  },
+  {
+    condition: ({ projectId, offset = 0, runId }, { getState }) => {
+      if (!offset) return true;
+      const state = (getState() as { scheduling: ScheduleState }).scheduling;
+      return (
+        !state.loading &&
+        state.projectId === projectId &&
+        !!state.projection?.hasMore &&
+        state.projection.nextOffset === offset &&
+        (!runId || runId === state.projection.runId)
+      );
+    },
   },
 );
 type Input =

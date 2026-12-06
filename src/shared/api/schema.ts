@@ -2796,7 +2796,7 @@ export interface components {
         taskId: string;
         runId: string;
       };
-      current: {
+      current: null | {
         checklist: {
           progress?: {
             /** @enum {string} */

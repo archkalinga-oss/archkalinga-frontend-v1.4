@@ -78,7 +78,7 @@ test("wizard source definitions cannot be edited, removed or reordered", () => {
   );
 });
 
-test("workflow success refreshes cached ancestors and project facts without calculating a schedule", async (t) => {
+test("ten overlapping workflow writes share two full refreshes, including successor warnings", async (t) => {
   const { loadProject } =
     await import("@/features/projects/thunks/project-thunks");
   const { loadTask, commandChecklist } = await import("../thunks/task-thunks");
@@ -90,8 +90,24 @@ test("workflow success refreshes cached ancestors and project facts without calc
   store.dispatch(loadProject.pending("project-read", "project"));
   store.dispatch(loadProject.fulfilled(project, "project-read", "project"));
   const paths: string[] = [];
-  const detail = (id: string) => ({ id, title: id, checklist: [] });
-  for (const id of ["root", "child", "leaf"]) {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  t.after(() => release());
+  let complete = false;
+  const detail = (id: string) => ({
+    id,
+    title: id,
+    checklist: [],
+    parentTaskId: id === "leaf" ? "child" : id === "child" ? "root" : null,
+  });
+  for (const id of [
+    "root",
+    "child",
+    "leaf",
+    ...Array.from({ length: 73 }, (_, i) => `unrelated-${i}`),
+  ]) {
     const arg = { projectId: "project", taskId: id };
     store.dispatch(loadTask.pending(id, arg));
     store.dispatch(loadTask.fulfilled(detail(id) as never, id, arg));
@@ -99,43 +115,121 @@ test("workflow success refreshes cached ancestors and project facts without calc
   t.mock.method(globalThis, "fetch", async (request: Request) => {
     const path = new URL(request.url).pathname;
     paths.push(`${request.method} ${path}`);
+    const capturedComplete = complete;
+    await gate;
     if (path === "/projects/project") return Response.json(project);
     if (path === "/projects/project/tasks")
       return Response.json({ items: [], total: 3, projectPercent: 50 });
-    return Response.json(detail(path.split("/").at(-1)!));
+    return Response.json({
+      ...detail(path.split("/").at(-1)!),
+      advisories: capturedComplete ? [] : ["UNFINISHED_PREDECESSOR"],
+      checklist: [
+        {
+          id: `check-${path.split("/").at(-1)}`,
+          taskId: path.split("/").at(-1),
+          advisories: capturedComplete ? [] : ["UNFINISHED_PREDECESSOR"],
+        },
+      ],
+    });
   });
-  store.dispatch(
-    commandChecklist.pending("command", {
-      projectId: "project",
-      taskId: "leaf",
-      itemId: "item",
-      body: {
-        action: "ACCEPT",
-        expectedRevision: 1,
-        idempotencyKey: "test-key",
-      },
-    }),
-  );
-  store.dispatch(
-    commandChecklist.fulfilled(
-      { current: {}, receipt: {} } as never,
-      "command",
-      {
+  for (let index = 0; index < 10; index++) {
+    store.dispatch(
+      commandChecklist.pending(`command-${index}`, {
         projectId: "project",
         taskId: "leaf",
         itemId: "item",
         body: {
           action: "ACCEPT",
           expectedRevision: 1,
-          idempotencyKey: "test-key",
+          idempotencyKey: `test-key-${index}`,
         },
-      },
-    ),
+      }),
+    );
+    store.dispatch(
+      commandChecklist.fulfilled(
+        { current: {}, receipt: {} } as never,
+        `command-${index}`,
+        {
+          projectId: "project",
+          taskId: "leaf",
+          itemId: "item",
+          body: {
+            action: "ACCEPT",
+            expectedRevision: 1,
+            idempotencyKey: `test-key-${index}`,
+          },
+        },
+      ),
+    );
+  }
+  for (let tick = 0; tick < 200 && paths.length < 78; tick++)
+    await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(
+    paths.filter((path) => /^GET \/projects\/project\/tasks\//.test(path))
+      .length,
+    76,
   );
-  for (let tick = 0; tick < 10 && paths.length < 5; tick++)
+  complete = true;
+  release();
+  for (
+    let tick = 0;
+    tick < 200 &&
+    (paths.length < 156 ||
+      store.getState().tasks.detailLoading["unrelated-72"]);
+    tick++
+  )
     await new Promise((resolve) => setImmediate(resolve));
   for (const id of ["root", "child", "leaf"])
     assert.ok(paths.includes(`GET /projects/project/tasks/${id}`));
+  assert.equal(
+    paths.filter((path) => /^GET \/projects\/project\/tasks\//.test(path))
+      .length,
+    152,
+  );
+  assert.equal(paths.length, 156);
+  assert.deepEqual(
+    store.getState().tasks.entities["unrelated-72"].advisories,
+    [],
+  );
+  complete = false;
+  assert.deepEqual(
+    store.getState().tasks.checklists["check-unrelated-72"].advisories,
+    [],
+  );
+  const reopened = {
+    projectId: "project",
+    taskId: "leaf",
+    itemId: "item",
+    body: {
+      action: "REOPEN" as const,
+      expectedRevision: 2,
+      idempotencyKey: "reopen",
+      note: "QA reopen",
+    },
+  };
+  store.dispatch(commandChecklist.pending("reopen", reopened));
+  store.dispatch(
+    commandChecklist.fulfilled(
+      { current: {}, receipt: {} } as never,
+      "reopen",
+      reopened,
+    ),
+  );
+  for (
+    let tick = 0;
+    tick < 200 &&
+    (paths.length < 234 ||
+      store.getState().tasks.detailLoading["unrelated-72"]);
+    tick++
+  )
+    await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(store.getState().tasks.entities["unrelated-72"].advisories, [
+    "UNFINISHED_PREDECESSOR",
+  ]);
+  assert.deepEqual(
+    store.getState().tasks.checklists["check-unrelated-72"].advisories,
+    ["UNFINISHED_PREDECESSOR"],
+  );
   assert.ok(paths.includes("GET /projects/project"));
   assert.ok(paths.includes("GET /projects/project/tasks"));
   assert.equal(

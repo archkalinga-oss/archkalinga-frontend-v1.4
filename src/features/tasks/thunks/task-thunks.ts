@@ -5,6 +5,8 @@ import {
   validateTaskBundleFiles,
 } from "../api/task-bundle-api";
 import type { ChecklistCommand } from "../interfaces/task-types";
+import type { TaskState } from "../interfaces/task-state";
+import { trackQuery, queryIsPending } from "../utils/inflight-query";
 // Preserve outcome classes through Redux's serialized Error boundary.
 function submissionData<T>(result: {
   data?: T;
@@ -36,27 +38,50 @@ export const loadProjectTasks = createAppThunk(
     }: { projectId: string; offset?: number; search?: string },
     { extra, signal },
   ) => {
-    const items: import("../interfaces/task-types").TaskTreeItem[] = [];
-    for (let cursor = offset; cursor <= 10000; cursor += 100) {
-      const page = apiData(
-        await extra.client.GET("/projects/{projectId}/views/{kind}", {
-          params: {
-            path: { projectId, kind: "tree" },
-            query: { offset: cursor, limit: 100, search },
-          },
-          signal,
-        }),
-      );
-      if ("cardKind" in page) throw new Error("Expected task hierarchy");
-      items.push(...page.items);
-      if (page.items.length < 100)
-        return {
-          items: [...new Map(items.map((item) => [item.id, item])).values()],
-        };
-    }
-    throw new Error(
-      "Task hierarchy exceeds the supported window. Narrow the project scope.",
+    const finish = trackQuery(
+      extra,
+      `tree:${JSON.stringify([projectId, offset, search])}`,
+      signal,
     );
+    try {
+      const items: import("../interfaces/task-types").TaskTreeItem[] = [];
+      for (let cursor = offset; cursor <= 10000; cursor += 100) {
+        const page = apiData(
+          await extra.client.GET("/projects/{projectId}/views/{kind}", {
+            params: {
+              path: { projectId, kind: "tree" },
+              query: { offset: cursor, limit: 100, search },
+            },
+            signal,
+          }),
+        );
+        if ("cardKind" in page) throw new Error("Expected task hierarchy");
+        items.push(...page.items);
+        if (page.items.length < 100)
+          return {
+            items: [...new Map(items.map((item) => [item.id, item])).values()],
+          };
+      }
+      throw new Error(
+        "Task hierarchy exceeds the supported window. Narrow the project scope.",
+      );
+    } finally {
+      finish();
+    }
+  },
+  {
+    condition: (
+      { projectId, offset = 0, search = "" },
+      { getState, extra },
+    ) => {
+      const query = (getState() as { tasks?: TaskState }).tasks?.tree;
+      return !queryIsPending(
+        extra,
+        "tree",
+        JSON.stringify([projectId, offset, search]),
+        query,
+      );
+    },
   },
 );
 export const loadChecklistBoard = createAppThunk(
@@ -65,34 +90,54 @@ export const loadChecklistBoard = createAppThunk(
     { projectId, offset = 0 }: { projectId: string; offset?: number },
     { extra, signal },
   ) => {
-    const items: import("../interfaces/task-types").ChecklistBoardItem[] = [];
-    let cursor = offset;
-    while (cursor <= 10000) {
-      const page = apiData(
-        await extra.client.GET("/projects/{projectId}/views/{kind}", {
-          params: {
-            path: { projectId, kind: "board" },
-            query: { offset: cursor, limit: 100 },
-          },
-          signal,
-        }),
-      );
-      if (!("cardKind" in page)) throw new Error("Expected checklist board");
-      items.push(...page.items);
-      if (!page.hasMore)
-        return {
-          ...page,
-          items: [...new Map(items.map((item) => [item.id, item])).values()],
-          hasMore: false,
-          nextOffset: null,
-        };
-      if (page.nextOffset === null || page.nextOffset <= cursor)
-        throw new Error("Invalid board pagination");
-      cursor = page.nextOffset;
-    }
-    throw new Error(
-      "Checklist board exceeds the supported window. Narrow the project scope.",
+    const finish = trackQuery(
+      extra,
+      `board:${JSON.stringify([projectId, offset])}`,
+      signal,
     );
+    try {
+      const items: import("../interfaces/task-types").ChecklistBoardItem[] = [];
+      let cursor = offset;
+      while (cursor <= 10000) {
+        const page = apiData(
+          await extra.client.GET("/projects/{projectId}/views/{kind}", {
+            params: {
+              path: { projectId, kind: "board" },
+              query: { offset: cursor, limit: 100 },
+            },
+            signal,
+          }),
+        );
+        if (!("cardKind" in page)) throw new Error("Expected checklist board");
+        items.push(...page.items);
+        if (!page.hasMore)
+          return {
+            ...page,
+            items: [...new Map(items.map((item) => [item.id, item])).values()],
+            hasMore: false,
+            nextOffset: null,
+          };
+        if (page.nextOffset === null || page.nextOffset <= cursor)
+          throw new Error("Invalid board pagination");
+        cursor = page.nextOffset;
+      }
+      throw new Error(
+        "Checklist board exceeds the supported window. Narrow the project scope.",
+      );
+    } finally {
+      finish();
+    }
+  },
+  {
+    condition: ({ projectId, offset = 0 }, { getState, extra }) => {
+      const query = (getState() as { tasks?: TaskState }).tasks?.board;
+      return !queryIsPending(
+        extra,
+        "board",
+        JSON.stringify([projectId, offset]),
+        query,
+      );
+    },
   },
 );
 export const loadTaskChoices = createAppThunk(
@@ -117,13 +162,20 @@ export const loadTask = createAppThunk(
   async (
     { projectId, taskId }: { projectId: string; taskId: string },
     { extra, signal },
-  ) =>
-    apiData(
-      await extra.client.GET("/projects/{projectId}/tasks/{taskId}", {
-        params: { path: { projectId, taskId } },
-        signal,
-      }),
-    ),
+  ) => {
+    try {
+      return apiData(
+        await extra.client.GET("/projects/{projectId}/tasks/{taskId}", {
+          params: { path: { projectId, taskId } },
+          signal,
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ApiError && [401, 403, 404].includes(error.status))
+        error.code = "ACCESS_LOST";
+      throw error;
+    }
+  },
 );
 export const commandChecklist = createAppThunk(
   "tasks/commandChecklist",
@@ -141,7 +193,7 @@ export const commandChecklist = createAppThunk(
     },
     { extra },
   ) => {
-    const result = apiData(
+    const result = submissionData(
       await extra.client.POST(
         "/projects/{projectId}/checklist/{itemId}/commands",
         { params: { path: { projectId, itemId } }, body },

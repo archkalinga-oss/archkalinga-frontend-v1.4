@@ -107,45 +107,66 @@ export function ScheduleProperties({
   duration,
   startConstraint,
   schedule,
+  taskDuration = false,
+  derived = false,
 }: {
   duration?: string | null;
   startConstraint?: string | null;
   schedule: TaskDetailSummary | undefined;
+  taskDuration?: boolean;
+  derived?: boolean;
 }) {
   return (
-    <dl className="work-schedule-properties grid gap-3 text-sm">
-      {[
-        ["Duration", displayDuration(duration)],
-        [
-          "Start constraint",
-          startConstraint ? displayDate(startConstraint) : "None",
-        ],
-        [
-          "Planned start",
-          schedule === undefined
-            ? "Loading…"
-            : schedule.schedule === undefined
-              ? "Unavailable"
-              : schedule.schedule?.status === "READY"
-                ? displayDate(schedule.schedule.earlyStartDate)
-                : "Not scheduled in this run",
-        ],
-        [
-          "Planned finish",
-          schedule === undefined
-            ? "Loading…"
-            : schedule.schedule === undefined
-              ? "Unavailable"
-              : schedule.schedule?.status === "READY"
-                ? displayDate(schedule.schedule.earlyFinishDate)
-                : "Not scheduled in this run",
-        ],
-      ].map(([label, value]) => (
-        <div key={label} className="flex justify-between gap-3">
-          <dt className="text-slate-500">{normalizeText(label)}</dt>
-          <dd className="text-right">{decodeDisplayText(value)}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="grid gap-3">
+      <dl className="work-schedule-properties grid gap-3 text-sm">
+        {[
+          [
+            taskDuration ? "Stored task duration" : "Duration",
+            displayDuration(duration),
+          ],
+          [
+            "Start constraint",
+            startConstraint ? displayDate(startConstraint) : "None",
+          ],
+          [
+            "Planned start",
+            schedule === undefined
+              ? "Loading…"
+              : schedule.schedule === undefined
+                ? "Unavailable"
+                : schedule.schedule?.status === "READY"
+                  ? displayDate(schedule.schedule.earlyStartDate)
+                  : "Not scheduled in this run",
+          ],
+          [
+            "Planned finish",
+            schedule === undefined
+              ? "Loading…"
+              : schedule.schedule === undefined
+                ? "Unavailable"
+                : schedule.schedule?.status === "READY"
+                  ? displayDate(schedule.schedule.earlyFinishDate)
+                  : "Not scheduled in this run",
+          ],
+        ].map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt className="text-slate-500">{normalizeText(label)}</dt>
+            <dd className="text-right">{decodeDisplayText(value)}</dd>
+          </div>
+        ))}
+      </dl>
+      {taskDuration && derived && (
+        <p className="text-xs leading-relaxed text-slate-500">
+          Planned dates span the scheduled checklist and child-task work. The
+          stored task duration is not added to that span.
+        </p>
+      )}
+      {duration == null && (
+        <p className="text-xs leading-relaxed text-slate-500">
+          An unset duration uses 1 working day when scheduled as an activity. It
+          does not mean zero days; zero-day work is not supported.
+        </p>
+      )}
+    </div>
   );
 }

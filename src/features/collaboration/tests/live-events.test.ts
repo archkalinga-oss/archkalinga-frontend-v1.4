@@ -81,3 +81,97 @@ test("one user stream refreshes the latest route and still clears revoked views 
     await pending;
   }
 });
+
+test("event bursts invalidate immediately and coalesce pending reads onto the latest route", async (t) => {
+  const seen: string[] = [];
+  const actions: string[] = [];
+  let controller!: ReadableStreamDefaultController<Uint8Array>;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const stream = new ReadableStream<Uint8Array>({
+    start(value) {
+      controller = value;
+    },
+  });
+  t.mock.method(globalThis, "fetch", async (request: Request) => {
+    seen.push(request.url);
+    if (request.url.endsWith("/notifications/events"))
+      return new Response(stream);
+    await gate;
+    return Response.json({
+      items: [],
+      hasMore: false,
+      nextOffset: null,
+      total: 0,
+    });
+  });
+  const store = configureStore({
+    reducer: (state = 0, action) => {
+      actions.push(action.type);
+      return state;
+    },
+    middleware: (getDefault) =>
+      getDefault({
+        thunk: { extraArgument: createTransport("https://live.test") },
+      }),
+  });
+  let context: LiveContext = { projectId: "first", taskId: "one" };
+  const pending = store.dispatch(
+    listenForLiveEvents({ readContext: () => context }),
+  );
+  const waitFor = async (condition: () => boolean) => {
+    for (let i = 0; i < 100 && !condition(); i++) await setImmediate();
+    assert.equal(condition(), true);
+  };
+  const event = () =>
+    controller.enqueue(
+      new TextEncoder().encode(
+        `data: ${JSON.stringify({ version: 1, eventId: crypto.randomUUID(), kind: "RECONCILE", scope: "AUTHORIZED_VIEWS_AND_INBOX", clearUnauthorizedViews: true, refetchOnReconnect: true })}\n\n`,
+      ),
+    );
+  try {
+    await waitFor(() =>
+      seen.some((url) => url.endsWith("/notifications/events")),
+    );
+    event();
+    await waitFor(() =>
+      seen.some((url) => url.endsWith("/projects/first/tasks/one")),
+    );
+    context = { projectId: "intermediate", taskId: "two" };
+    event();
+    context = { projectId: "latest", taskId: "three" };
+    event();
+    await waitFor(
+      () =>
+        actions.filter((type) => type === "session/clearAuthorizedViews")
+          .length === 3,
+    );
+    assert.equal(
+      seen.some((url) => url.includes("/projects/intermediate")),
+      false,
+    );
+    assert.equal(
+      seen.some((url) => url.includes("/projects/latest")),
+      false,
+    );
+    release();
+    await waitFor(() =>
+      seen.some((url) => url.endsWith("/projects/latest/tasks/three")),
+    );
+    assert.equal(
+      seen.filter((url) => url.endsWith("/projects/latest/tasks/three")).length,
+      1,
+    );
+    assert.equal(
+      seen.some((url) => url.includes("/projects/intermediate")),
+      false,
+    );
+  } finally {
+    release();
+    pending.abort();
+    controller.close();
+    await pending;
+  }
+});

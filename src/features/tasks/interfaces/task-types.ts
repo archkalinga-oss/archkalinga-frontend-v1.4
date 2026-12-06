@@ -24,6 +24,7 @@ export type ChecklistCommand =
 export type TaskEdit =
   operations["WorkController_edit"]["requestBody"]["content"]["application/json"];
 export type QueryState = {
+  requestKey?: string;
   ids: string[];
   requestId?: string;
   loading: boolean;

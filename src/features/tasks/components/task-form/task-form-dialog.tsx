@@ -1,6 +1,10 @@
 "use client";
 import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
 import { useState } from "react";
+import { useAppSelector, useAppDispatch } from "@/store/hooks";
+import { Feedback } from "@/shared/components/feedback";
+import { loadTask } from "../../thunks/task-thunks";
+import { taskEditAccess } from "../../utils/task-edit-access";
 import {
   RequestTaskLinkFields,
   type RequestTaskLink,
@@ -33,6 +37,7 @@ export type TaskFormDialogProps = {
   taskId?: string;
   branchFrom?: TaskBundleInput["branchFrom"];
   initialTitle?: string;
+  initialStep?: number;
   requestLink?: RequestTaskLink;
   onClose: () => void;
   onCreated?: (id: string) => void;
@@ -78,6 +83,7 @@ function TaskFormSession({
   taskId,
   branchFrom,
   initialTitle = "",
+  initialStep,
   requestLink,
   onClose,
   onCreated,
@@ -106,6 +112,7 @@ function TaskFormSession({
     taskId,
     branchFrom,
     initialTitle,
+    initialStep,
     requestLink: link,
     onClose,
     onCreated,
@@ -122,11 +129,53 @@ function TaskFormSession({
     saveDependencyDraft,
   } = draft;
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const dispatch = useAppDispatch();
   const keepEditingButton = useRef<HTMLButtonElement>(null);
+  const access = useAppSelector((state) =>
+    taskId ? taskEditAccess(state.tasks, taskId) : "allowed",
+  );
+  const accessError = useAppSelector((state) =>
+    taskId ? state.tasks.detailErrors[taskId] : undefined,
+  );
   useEffect(() => {
     stepHeading.current?.focus();
   }, [step, checklistDraft, dependencyDraft]);
   const steps = taskFormStepLabels;
+  if (access !== "allowed")
+    return (
+      <TaskFormSurface
+        inline={inline}
+        title="Edit task"
+        onOpenChange={(open) => {
+          if (!open) close();
+        }}
+      >
+        {access === "unverified" ? (
+          <Feedback
+            message={accessError}
+            fallback="Task access could not be verified. Your draft is retained while permissions are rechecked."
+            onRetry={() => {
+              if (taskId) void dispatch(loadTask({ projectId, taskId }));
+            }}
+          />
+        ) : (
+          <p role={access === "denied" ? "alert" : "status"}>
+            {accessError
+              ? userMessage(accessError, "Task access could not be verified.")
+              : access === "checking"
+                ? "Checking current task permissions…"
+                : "This task is no longer available to edit."}
+          </p>
+        )}
+        <Button
+          variant="secondary"
+          disabled={command.state === "pending"}
+          onClick={close}
+        >
+          Close
+        </Button>
+      </TaskFormSurface>
+    );
   return (
     <TaskFormSurface
       inline={inline}
@@ -160,6 +209,7 @@ function TaskFormSession({
           projectId={projectId}
           onCancel={() => setDependencyDraft(null)}
           onSave={saveDependencyDraft}
+          onDraftChange={setDependencyDraft}
         />
       ) : checklistDraft ? (
         <ChecklistCreateWizard
@@ -170,6 +220,7 @@ function TaskFormSession({
           )}
           onCancel={() => setChecklistDraft(null)}
           onSave={saveChecklistDraft}
+          onDraftChange={setChecklistDraft}
         />
       ) : (
         <form
@@ -285,7 +336,7 @@ function TaskFormSession({
           />
           {error && <p role="alert">{normalizeText(error)}</p>}
           {command.message && (
-            <p role="alert">{normalizeText(command.message)}</p>
+            <p role="alert">{userMessage(command.message, command.message)}</p>
           )}
           {command.state === "uncertain" && (
             <Button type="button" onClick={command.retryOriginal}>

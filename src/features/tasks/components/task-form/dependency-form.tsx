@@ -21,16 +21,22 @@ export function DependencyForm({
   projectId,
   onCancel,
   onSave,
+  onDraftChange,
 }: {
   initial: DependencyDraft;
   items: TaskBundleInput["checklists"];
   projectId: string;
   onCancel: () => void;
   onSave: (value: DependencyDraft) => void;
+  onDraftChange?: (value: DependencyDraft) => void;
 }) {
-  const [draft, setDraft] = useState<DependencyDraft>(() =>
+  const [draft, setLocalDraft] = useState<DependencyDraft>(() =>
     structuredClone(initial),
   );
+  function setDraft(next: DependencyDraft) {
+    setLocalDraft(next);
+    onDraftChange?.(next);
+  }
   const [error, setError] = useState("");
   return (
     <form

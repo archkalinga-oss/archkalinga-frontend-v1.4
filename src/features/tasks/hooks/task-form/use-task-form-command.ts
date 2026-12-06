@@ -2,6 +2,7 @@
 import { clearAuthorizedViews } from "@/store/events";
 import { useAppDispatch } from "@/store/hooks";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type {
   TaskBundleInput,
   TaskBundleUpload,
@@ -43,6 +44,7 @@ export function useTaskFormCommand({
   onCreated?: (id: string) => void;
 }) {
   const dispatch = useAppDispatch();
+  const router = useRouter();
   const [submission, setSubmission] = useState(initialState);
   const submittedRequestRef = useRef<TaskFormRequest>(undefined);
   const isSubmittingRef = useRef(false);
@@ -82,6 +84,16 @@ export function useTaskFormCommand({
               files,
             }),
           ).unwrap();
+      if (!result.current) {
+        // A successful handoff may remove the editor's own task access.
+        // The receipt confirms the save; never retry or hydrate stale details.
+        if (isMountedRef.current) {
+          onClose();
+          router.replace(`/projects/${projectId}/tasks`);
+        }
+        dispatch(clearAuthorizedViews());
+        return;
+      }
       if (!isMountedRef.current) return;
       onClose();
       onCreated?.(result.receipt.taskId);

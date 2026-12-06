@@ -19,14 +19,16 @@ export function ChecklistCreateWizard({
   existing,
   onCancel,
   onSave,
+  onDraftChange,
 }: {
   initial: Item;
   existing: boolean;
   onCancel: () => void;
   onSave: (item: Item) => void;
+  onDraftChange?: (item: Item) => void;
 }) {
   const { draft, patch, step, setStep, error, setError, submit } =
-    useChecklistCreationForm(initial, onSave);
+    useChecklistCreationForm(initial, onSave, onDraftChange);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();

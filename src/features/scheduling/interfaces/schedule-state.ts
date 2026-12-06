@@ -1,5 +1,7 @@
 import type { components } from "@/shared/api/schema";
 export type ScheduleState = {
+  projectId?: string;
+  loaded: boolean;
   selectedRun?: components["schemas"]["SchedulingController_run"];
   selectedRunRequest?: string;
   inspected?: components["schemas"]["SchedulingController_item"];

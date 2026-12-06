@@ -28,6 +28,7 @@ export function ScheduleDependencies({ projectId }: { projectId: string }) {
   const [kind, setKind] = useState<"task" | "checklist">("task");
   const [predecessor, setPredecessor] = useState("");
   const [successor, setSuccessor] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [relationship, setRelationship] = useState<{
     type: DependencyRelationship;
     lagDays: number;
@@ -99,6 +100,8 @@ export function ScheduleDependencies({ projectId }: { projectId: string }) {
         className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (submitting || state.saving) return;
+          setSubmitting(true);
           try {
             await dispatch(
               addScheduleDependency({
@@ -125,83 +128,91 @@ export function ScheduleDependencies({ projectId }: { projectId: string }) {
             setSuccessor("");
           } catch {
             /* Retain the rejected dependency draft. */
+          } finally {
+            setSubmitting(false);
           }
         }}
       >
         <h2 className="m-0 text-base">Add dependency</h2>
-        <label className="grid gap-2 text-xs">
-          Dependency scope
-          <SelectField
-            value={kind}
-            onValueChange={(next) => {
-              setKind(next as typeof kind);
-              setPredecessor("");
-              setSuccessor("");
-            }}
-            aria-label="Dependency type"
-            options={[
-              { value: "task", label: "Tasks" },
-              { value: "checklist", label: "Checklist items" },
-            ]}
-          />
-        </label>
-        {kind === "task" ? (
-          <>
-            <TaskSelect
-              projectId={projectId}
-              label="Predecessor task"
-              value={predecessor}
-              onChange={setPredecessor}
-            />
-            <TaskSelect
-              projectId={projectId}
-              label="Successor task"
-              value={successor}
-              onChange={setSuccessor}
-            />
-          </>
-        ) : (
-          <>
-            {[
-              ["Predecessor checklist", predecessor, setPredecessor],
-              ["Successor checklist", successor, setSuccessor],
-            ].map(([label, value, setValue]) => (
-              <label key={String(label)} className="grid gap-2 text-xs">
-                {normalizeText(String(label))}
-                <SelectField
-                  required
-                  value={String(value)}
-                  onValueChange={(next) =>
-                    (setValue as (value: string) => void)(next)
-                  }
-                  aria-label="Checklist"
-                  options={[
-                    { value: "", label: "Choose checklist" },
-                    ...tasks.board.ids.map((id) => ({
-                      value: id,
-                      label: title(id),
-                    })),
-                  ]}
-                />
-              </label>
-            ))}
-          </>
-        )}
-        <DependencyRelationshipFields
-          value={relationship}
-          onChange={(patch) => setRelationship({ ...relationship, ...patch })}
-        />
-        <Button
-          type="submit"
-          disabled={
-            state.saving ||
-            !predecessor ||
-            !successor ||
-            predecessor === successor
-          }
+        <fieldset
+          disabled={submitting || state.saving}
+          className="grid min-w-0 gap-4"
         >
-          Save dependency
-        </Button>
+          <label className="grid gap-2 text-xs">
+            Dependency scope
+            <SelectField
+              value={kind}
+              onValueChange={(next) => {
+                setKind(next as typeof kind);
+                setPredecessor("");
+                setSuccessor("");
+              }}
+              aria-label="Dependency type"
+              options={[
+                { value: "task", label: "Tasks" },
+                { value: "checklist", label: "Checklist items" },
+              ]}
+            />
+          </label>
+          {kind === "task" ? (
+            <>
+              <TaskSelect
+                projectId={projectId}
+                label="Predecessor task"
+                value={predecessor}
+                onChange={setPredecessor}
+              />
+              <TaskSelect
+                projectId={projectId}
+                label="Successor task"
+                value={successor}
+                onChange={setSuccessor}
+              />
+            </>
+          ) : (
+            <>
+              {[
+                ["Predecessor checklist", predecessor, setPredecessor],
+                ["Successor checklist", successor, setSuccessor],
+              ].map(([label, value, setValue]) => (
+                <label key={String(label)} className="grid gap-2 text-xs">
+                  {normalizeText(String(label))}
+                  <SelectField
+                    required
+                    value={String(value)}
+                    onValueChange={(next) =>
+                      (setValue as (value: string) => void)(next)
+                    }
+                    aria-label="Checklist"
+                    options={[
+                      { value: "", label: "Choose checklist" },
+                      ...tasks.board.ids.map((id) => ({
+                        value: id,
+                        label: title(id),
+                      })),
+                    ]}
+                  />
+                </label>
+              ))}
+            </>
+          )}
+          <DependencyRelationshipFields
+            value={relationship}
+            onChange={(patch) => setRelationship({ ...relationship, ...patch })}
+          />
+          <Button
+            type="submit"
+            disabled={
+              submitting ||
+              state.saving ||
+              !predecessor ||
+              !successor ||
+              predecessor === successor
+            }
+          >
+            Save dependency
+          </Button>
+        </fieldset>
       </form>
     </div>
   );

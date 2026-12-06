@@ -8,14 +8,18 @@ type ChecklistDraft = TaskBundleInput["checklists"][number];
 export function useChecklistCreationForm(
   initial: ChecklistDraft,
   onSave: (item: ChecklistDraft) => void,
+  onDraftChange?: (item: ChecklistDraft) => void,
 ) {
   const [draft, setDraft] = useState<ChecklistDraft>(() =>
     structuredClone(initial),
   );
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
-  const patch = (value: Partial<ChecklistDraft>) =>
-    setDraft({ ...draft, ...value });
+  const patch = (value: Partial<ChecklistDraft>) => {
+    const next = { ...draft, ...value };
+    setDraft(next);
+    onDraftChange?.(next);
+  };
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

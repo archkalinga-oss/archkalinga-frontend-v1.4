@@ -16,6 +16,7 @@ export function TaskChecklistSection({
   task,
   projectId,
   taskId,
+  loading = false,
 }: {
   items: ChecklistItem[];
   completed: number;
@@ -24,7 +25,15 @@ export function TaskChecklistSection({
   task: TaskSummary;
   projectId: string;
   taskId: string;
+  loading?: boolean;
 }) {
+  if (loading)
+    return (
+      <section className="work-section" aria-busy="true">
+        <h2>Checklist</h2>
+        <p role="status">Loading checklist items…</p>
+      </section>
+    );
   return (
     <section className="work-section">
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -118,8 +127,13 @@ export function TaskChecklistSection({
       </div>
       {!items.length && (
         <p className="rounded-lg bg-slate-50 p-5 text-sm text-slate-500">
-          No checklist items yet. Use Add to break this task into reviewable
-          work.
+          {task.children?.length
+            ? "This task has no checklist items of its own. Its progress comes from child tasks; complete and review their checklist work."
+            : "No checklist work is defined. Without checklist or child-task work, this task stays To do at 0% and cannot be submitted or reviewed on its own."}
+          {!task.children?.length &&
+            (task.capabilities?.canManage
+              ? " Use Add work → Checklist item to define reviewable work."
+              : " Ask the task manager to define reviewable checklist work.")}
         </p>
       )}
     </section>

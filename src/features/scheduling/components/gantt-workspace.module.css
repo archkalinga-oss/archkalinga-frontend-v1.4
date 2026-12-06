@@ -28,8 +28,8 @@
 .controls {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 8px;
 }
 .controls [data-slot="select-trigger"] {
@@ -141,8 +141,10 @@
   overflow: hidden;
   background: white;
 }
-.chart > div {
+.chart > div,
+.chart :global(.wx-theme) {
   height: 100%;
+  min-height: 0;
 }
 .chart :global(.wx-willow-theme) {
   --wx-color-primary: #527d60;
