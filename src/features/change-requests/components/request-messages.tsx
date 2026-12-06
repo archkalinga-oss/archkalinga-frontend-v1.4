@@ -1,4 +1,5 @@
 "use client";
+import { useRequestParticipantName } from "../hooks/use-request-participant-name";
 import { decodeDisplayText } from "@/shared/lib/normalize-text";
 
 import { useRequestDraftSession } from "../hooks/use-request-draft-session";
@@ -33,6 +34,7 @@ function RequestMessagesSession({
   requestId,
 }: RequestMessagesProps) {
   const dispatch = useAppDispatch();
+  const person = useRequestParticipantName();
   const retryKey = useRetryKey();
   const state = useAppSelector((s) => s.requests);
   const userId = useAppSelector((s) => s.identity.profile?.id);
@@ -54,7 +56,11 @@ function RequestMessagesSession({
   }, [dispatch, projectId, requestId, state.version]);
   return (
     <section className="mt-6 grid gap-4">
-      <h2 className="m-0 text-base">Conversation & files</h2>
+      <h2 className="m-0 text-base font-semibold">Discussion & files</h2>
+      <p className="m-0 text-sm text-slate-500">
+        Discuss the proposal here. Workflow decisions are recorded separately in
+        History.
+      </p>
       {state.messages
         .filter((message) => !message.deletedAt)
         .map((message) => (
@@ -62,10 +68,18 @@ function RequestMessagesSession({
             key={message.id}
             className="rounded-lg border border-slate-200 p-4"
           >
+            <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <strong className="text-sm text-slate-800">
+                {decodeDisplayText(person(message.authorUserId))}
+              </strong>
+              <time
+                className="text-xs text-slate-500"
+                dateTime={message.createdAt}
+              >
+                {new Date(message.createdAt).toLocaleString()}
+              </time>
+            </header>
             <RichContent value={message.body ?? ""} />
-            <time className="text-[10px] text-slate-400">
-              {new Date(message.createdAt).toLocaleString()}
-            </time>
             {message.attachments.map((attachment) => (
               <div
                 key={attachment.id}
@@ -73,7 +87,10 @@ function RequestMessagesSession({
               >
                 <span className="text-xs">
                   {decodeDisplayText(attachment.fileName)} ·{" "}
-                  {attachment.byteSize} bytes
+                  {new Intl.NumberFormat(undefined, {
+                    maximumFractionDigits: 1,
+                  }).format(attachment.byteSize / 1024)}{" "}
+                  KB
                 </span>
                 <Button
                   variant="secondary"

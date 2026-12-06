@@ -2,7 +2,6 @@
 import { userMessage } from "@/shared/lib/user-message";
 
 import { Button } from "@/shared/ui/button";
-import { PageHeading } from "@/shared/components/page-heading";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -41,19 +40,16 @@ export function RequestDetailPage({
       >
         ← Back to task change requests
       </Link>
-      <PageHeading
-        title="Change request"
-        description="Responsibility, solutions, required work and conversation."
-      >
+      <div className="mb-5 flex justify-end">
         <Button
-          variant="secondary"
+          variant="ghost"
           onClick={() =>
             void dispatch(loadChangeRequest({ projectId, requestId }))
           }
         >
           Refresh request
         </Button>
-      </PageHeading>
+      </div>
       {state.error && (
         <p
           role="alert"

@@ -64,7 +64,7 @@ export function RequestHistory({
       </p>
       {events.map((event) => (
         <article
-          className="rounded-lg border border-slate-200 p-3 text-sm"
+          className="relative ml-2 border-l-2 border-emerald-200 py-2 pl-5 text-sm before:absolute before:-left-[5px] before:top-4 before:h-2 before:w-2 before:rounded-full before:bg-emerald-700"
           key={event.id}
         >
           <strong>

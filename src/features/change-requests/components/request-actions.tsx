@@ -13,7 +13,6 @@ import {
 } from "../utils/request-workflow";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
-import { SelectField } from "@/shared/ui/select-field";
 import { Textarea } from "@/shared/ui/textarea";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -29,7 +28,20 @@ export function RequestActions({
 }) {
   const dispatch = useAppDispatch();
   const saving = useAppSelector((s) => s.requests.saving);
-  const choices = permittedRequestActions(request);
+  const priority = [
+    "ACCEPT",
+    "PASS_DOWN",
+    "PROPOSE_RESOLUTION",
+    "TRANSFER",
+    "REQUIRE_WORK",
+    "ESCALATE",
+    "RETURN",
+    "REOPEN",
+    "CLOSE",
+  ];
+  const choices = permittedRequestActions(request).sort(
+    (a, b) => priority.indexOf(a) - priority.indexOf(b),
+  );
   const { command: draft, setCommand, intent } = useRequestDraftSession();
   const { action, reason } = draft;
   const selected = choices.includes(action as RequestCommand["action"])
@@ -56,7 +68,11 @@ export function RequestActions({
     }));
   const [refreshing, setRefreshing] = useState(false);
   return (
-    <section aria-label="Request actions" className="grid gap-3">
+    <section
+      aria-label="Request actions"
+      className="mt-5 grid gap-3 border-t border-slate-200 pt-5"
+    >
+      <h3 className="m-0 text-base font-semibold">Your next step</h3>
       {notice && (
         <div
           role="alert"
@@ -89,7 +105,7 @@ export function RequestActions({
         </p>
       ) : (
         <form
-          className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4"
+          className="grid gap-4"
           onSubmit={async (e) => {
             e.preventDefault();
             if (!selected || !reason.trim() || review || saving) return;
@@ -144,34 +160,48 @@ export function RequestActions({
           }}
         >
           <p className="m-0 text-sm text-slate-600">
-            A solution returns one reportee at a time. Only the original
-            requester accepts the final solution. These actions do not complete
-            task work.
+            Choose a decision and explain why. A solution returns one reportee
+            at a time. Only the original requester accepts the final solution.
+            These actions do not complete task work.
           </p>
-          <label className="grid gap-2 text-sm">
-            Action
-            <SelectField
-              aria-label="Action"
-              value={selected}
-              onValueChange={(value) =>
-                setAction(value as RequestCommand["action"])
-              }
-              options={choices.map((value) => ({
-                value,
-                label: requestActionLabels[value],
-              }))}
-            />
-          </label>
+          <fieldset className="grid gap-2" disabled={saving}>
+            <legend className="mb-2 text-xs font-medium text-slate-500">
+              Available actions
+            </legend>
+            {choices.map((value) => (
+              <label
+                key={value}
+                className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm ${selected === value ? "border-emerald-700 bg-emerald-50 text-emerald-950" : "border-slate-200 bg-white text-slate-700"}`}
+              >
+                <input
+                  className="mt-1 h-4 w-4 shrink-0 accent-emerald-800"
+                  style={{ width: 16, minHeight: 16, padding: 0 }}
+                  type="radio"
+                  name={`request-action-${request.id}`}
+                  value={value}
+                  checked={selected === value}
+                  onChange={() => setAction(value)}
+                />
+                {requestActionLabels[value]}
+              </label>
+            ))}
+          </fieldset>
           <label className="grid gap-2 text-sm">
             Explanation
             <Textarea
               required
               maxLength={10000}
+              disabled={saving}
+              placeholder="Explain your decision for the next participant…"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
           </label>
-          <Button type="submit" disabled={saving || review || !reason.trim()}>
+          <Button
+            type="submit"
+            variant={selected === "CLOSE" ? "danger" : "primary"}
+            disabled={saving || review || !reason.trim()}
+          >
             {decodeDisplayText(
               saving ? "Saving action…" : requestActionLabels[selected],
             )}
