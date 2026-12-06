@@ -16,6 +16,7 @@ import { TaskFormStep } from "@/features/tasks/enums/task-form-step";
 import { RichContentField } from "@/shared/components/rich-content";
 import { Input } from "@/shared/ui/input";
 import { Controller } from "react-hook-form";
+import { useMemo } from "react";
 
 import type { TaskFormStepsProps } from "../../interfaces/task-form-steps";
 export function TaskFormSteps({
@@ -29,10 +30,13 @@ export function TaskFormSteps({
   snapshot,
   setStep,
 }: TaskFormStepsProps) {
-  const sourceIds = useAppSelector((s) =>
-    Object.values(s.tasks.checklists)
-      .filter(isBranchedSource)
-      .map((item) => item.id),
+  const checklistEntities = useAppSelector((s) => s.tasks.checklists);
+  const sourceIds = useMemo(
+    () =>
+      Object.values(checklistEntities)
+        .filter(isBranchedSource)
+        .map((item) => item.id),
+    [checklistEntities],
   );
   const {
     task,
@@ -126,7 +130,9 @@ export function TaskFormSteps({
           onChange={(patch) => setTask({ ...task, ...patch })}
         />
         <p className="muted text-[var(--muted)]">
-          You can continue without setting a schedule.
+          You can continue without setting a schedule. For tasks with checklist
+          or child work, planned dates come from that work’s schedule; changing
+          this task’s duration does not change those dates.
         </p>
       </fieldset>
       <fieldset

@@ -2,7 +2,7 @@
 import type { ChecklistCommand } from "@/features/tasks/interfaces/task-types";
 import { commandChecklist } from "@/features/tasks/thunks/task-thunks";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type {
   ChecklistActionDraft,
@@ -16,7 +16,16 @@ export function useChecklistActions({
   onCompleted,
 }: ChecklistActionsProps) {
   const dispatch = useAppDispatch();
-  const saving = useAppSelector((s) => s.tasks.saving);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const sharedSaving = useAppSelector((s) => s.tasks.saving);
+  const [pending, setPending] = useState(false);
+  const saving = sharedSaving || pending;
   const currentProject = useAppSelector((s) => s.projects.current);
   const statuses = currentProject?.statuses ?? [];
   const [localDraft, setLocalDraft] = useState<ChecklistActionDraft>({
@@ -29,6 +38,7 @@ export function useChecklistActions({
   });
   const currentDraft = { ...localDraft, ...draft };
   const { actionRevision, action, note, target } = currentDraft;
+  const uncertain = !!currentDraft.retry?.uncertain;
   function patchDraft(patch: Partial<ChecklistActionDraft>) {
     setLocalDraft((previous) => ({ ...previous, ...patch }));
     onDraftChange?.(patch);
@@ -47,7 +57,7 @@ export function useChecklistActions({
     if (
       !action ||
       busy.current ||
-      !canSubmit ||
+      (!canSubmit && !uncertain) ||
       saving ||
       (["REJECT", "REOPEN"].includes(action) && !note.trim())
     )
@@ -64,12 +74,22 @@ export function useChecklistActions({
   async function execute(body: ChecklistCommand) {
     if (busy.current || saving) return;
     busy.current = true;
+    setPending(true);
+    if (currentDraft.retry?.uncertain)
+      body = JSON.parse(currentDraft.retry.json);
     const json = JSON.stringify(body);
     const retry =
       currentDraft.retry?.json === json
         ? currentDraft.retry
         : { json, key: crypto.randomUUID() };
-    patchDraft({ retry });
+    // Once sent, a remounted form must resolve this intent before creating another.
+    patchDraft({
+      retry: { ...retry, uncertain: true },
+      action: body.action,
+      actionRevision: body.expectedRevision,
+      note: body.note ?? "",
+      target: body.targetStatusId ?? "",
+    });
     body.idempotencyKey = retry.key;
     try {
       await dispatch(
@@ -80,16 +100,32 @@ export function useChecklistActions({
           body,
         }),
       ).unwrap();
+      // A refresh or route change may have replaced this action form meanwhile.
+      if (!mounted.current) return;
       patchDraft({ action: undefined, note: "", target: "", retry: undefined });
       onCompleted?.();
-    } catch {
-      /* Keep intent for an unchanged-key retry. */
+    } catch (failure) {
+      if (mounted.current) {
+        const code =
+          typeof failure === "object" && failure && "code" in failure
+            ? String(failure.code)
+            : "";
+        patchDraft({
+          retry: {
+            ...retry,
+            uncertain:
+              !code || code === "UNCERTAIN" || code.startsWith("HTTP_5"),
+          },
+        });
+      }
     } finally {
       busy.current = false;
+      if (mounted.current) setPending(false);
     }
   }
   return {
     saving,
+    uncertain,
     statuses,
     action,
     note,

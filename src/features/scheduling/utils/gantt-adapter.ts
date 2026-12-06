@@ -2,6 +2,18 @@ import { decodeDisplayText } from "@/shared/lib/normalize-text";
 import type { TaskSummary } from "@/features/tasks/interfaces/task-types";
 import type { ScheduleState } from "../interfaces/schedule-state";
 type ScheduleProjection = NonNullable<ScheduleState["projection"]>;
+/** Exceptions keep individual toggles while the default also applies to later pages. */
+export function collapsedScheduleIds(
+  items: Pick<ScheduleProjection["items"][number], "id">[],
+  collapsedByDefault: boolean,
+  exceptions: ReadonlySet<string>,
+) {
+  return new Set(
+    items
+      .filter((item) => collapsedByDefault !== exceptions.has(item.id))
+      .map((item) => item.id),
+  );
+}
 /** Date-only backend values use local calendar days, without UTC conversion. */
 export function parseLocalDate(value: string) {
   const [year, month, day] = value.split("-").map(Number);

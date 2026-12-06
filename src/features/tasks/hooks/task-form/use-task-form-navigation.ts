@@ -7,7 +7,7 @@ export function useTaskFormNavigation(
 ) {
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (dirty || commandState === "uncertain") {
+      if (dirty || commandState === "pending" || commandState === "uncertain") {
         event.preventDefault();
         event.returnValue = "";
       }
@@ -17,10 +17,13 @@ export function useTaskFormNavigation(
         event.target instanceof Element
           ? event.target.closest("a[href]")
           : null;
-      if (anchor && commandState === "uncertain") {
+      if (
+        anchor &&
+        (commandState === "pending" || commandState === "uncertain")
+      ) {
         event.preventDefault();
         event.stopPropagation();
-        setConfirmClose(true);
+        if (commandState === "uncertain") setConfirmClose(true);
         return;
       }
       if (
@@ -35,7 +38,7 @@ export function useTaskFormNavigation(
     const changeScope = (event: Event) => {
       if (commandState === "pending" || commandState === "uncertain") {
         event.preventDefault();
-        setConfirmClose(true);
+        if (commandState === "uncertain") setConfirmClose(true);
         return;
       }
       if (

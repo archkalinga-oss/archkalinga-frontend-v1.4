@@ -1,5 +1,6 @@
 "use client";
 import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+import { userMessage } from "@/shared/lib/user-message";
 
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -171,7 +172,7 @@ function AccountEntrySession({
         )}
         {state.error && (
           <p role="alert" className="auth-error">
-            {normalizeText(state.error)}
+            {userMessage(state.error, state.error)}
           </p>
         )}
         {state.notice && !(isCompleted && mode === "verify") && (

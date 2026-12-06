@@ -32,6 +32,7 @@ type Options = {
   projectId: string;
   branchFrom?: TaskBundleInput["branchFrom"];
   initialTitle?: string;
+  initialStep?: number;
   requestLink?: {
     relatedChangeRequestId: string;
     requiredForResolution: boolean;
@@ -45,6 +46,7 @@ export function useTaskForm({
   taskId,
   branchFrom,
   initialTitle = "",
+  initialStep = TaskFormStep.Details,
   requestLink,
   onClose,
   onCreated,
@@ -66,7 +68,7 @@ export function useTaskForm({
     initialSnapshot ? createTaskDraftFromSnapshot(initialSnapshot) : undefined,
   );
   const draft = useTaskDraft(initialDraft);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(taskId ? initialStep : TaskFormStep.Details);
   const [error, setError] = useState("");
   const [confirmClose, setConfirmClose] = useState(false);
   const submission = useTaskFormCommand({
@@ -160,7 +162,7 @@ export function useTaskForm({
         })
       : draft.hasCollectionChanges || !!draft.files.length);
   function close() {
-    if (isSaving) return;
+    if (isSaving || commandState === "pending") return;
     if (hasChanges || commandState === "uncertain") setConfirmClose(true);
     else onClose();
   }
@@ -193,6 +195,7 @@ export function useTaskForm({
       state: commandState,
       isSubmissionBlocked:
         isSaving ||
+        commandState === "pending" ||
         commandState === "uncertain" ||
         conflicted ||
         (!!taskId && !snapshot),

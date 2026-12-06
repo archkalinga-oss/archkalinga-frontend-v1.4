@@ -31,6 +31,8 @@ import type { RootState } from "./store";
 /** Refresh cached project/ancestor facts after writes; never start a calculation for a workflow action. */
 export function createProjectionRefresh() {
   const listener = createListenerMiddleware();
+  const pendingProjects = new Set<string>();
+  let refreshing = false;
   listener.startListening({
     matcher: isAnyOf(
       commandChecklist.fulfilled,
@@ -52,22 +54,36 @@ export function createProjectionRefresh() {
       const projectId = (action.meta as { arg: { projectId: string } }).arg
         .projectId;
       if (state.projects.current?.id !== projectId) return;
+      pendingProjects.add(projectId);
+      if (refreshing) return;
+      refreshing = true;
       const dispatch = api.dispatch as ThunkDispatch<
         RootState,
         Transport,
         UnknownAction
       >;
-      // Detailed tasks include source records; refresh every cached detail because
-      // a leaf change can affect all ancestors and independent critical paths.
-      const requests: Promise<unknown>[] = [
-        dispatch(loadProject(projectId)),
-        dispatch(loadProjectSummary(projectId)),
-      ];
-      for (const taskId of Object.keys(state.tasks.taskChecklistIds))
-        requests.push(dispatch(loadTask({ projectId, taskId })));
-      if (state.tasks.tree.total !== undefined)
-        requests.push(dispatch(loadProjectTasks({ projectId })));
-      await Promise.allSettled(requests);
+      try {
+        while (pendingProjects.size) {
+          const projectId = pendingProjects.values().next().value!;
+          pendingProjects.delete(projectId);
+          const state = api.getState() as RootState;
+          if (state.projects.current?.id !== projectId) continue;
+          // Preserve successor warnings as well as ancestor progress. Complete/reopen
+          // can change unrelated cached advisories without recalculating schedule dates.
+          // Bursts share one in-flight batch and one subsequent current-state read.
+          const requests: Promise<unknown>[] = [
+            dispatch(loadProject(projectId)),
+            dispatch(loadProjectSummary(projectId)),
+          ];
+          for (const taskId of Object.keys(state.tasks.taskChecklistIds))
+            requests.push(dispatch(loadTask({ projectId, taskId })));
+          if (state.tasks.tree.total !== undefined)
+            requests.push(dispatch(loadProjectTasks({ projectId })));
+          await Promise.allSettled(requests);
+        }
+      } finally {
+        refreshing = false;
+      }
     },
   });
   return listener;

@@ -59,6 +59,7 @@ export const initialTaskState: TaskState = {
   detailRequests: {},
   detailLoading: {},
   detailErrors: {},
+  detailDenied: {},
   saving: false,
   version: 0,
 };
@@ -165,6 +166,11 @@ const taskSlice = createSlice({
         mindmapExpandedByProject: state.mindmapExpandedByProject,
       }));
     builder.addCase(loadProjectTasks.pending, (state, action) => {
+      state.tree.requestKey = JSON.stringify([
+        action.meta.arg.projectId,
+        action.meta.arg.offset ?? 0,
+        action.meta.arg.search ?? "",
+      ]);
       state.tree.requestId = action.meta.requestId;
       state.tree.loading = true;
       state.tree.error = undefined;
@@ -226,6 +232,10 @@ const taskSlice = createSlice({
       query.error = action.error.message;
     });
     builder.addCase(loadChecklistBoard.pending, (state, action) => {
+      state.board.requestKey = JSON.stringify([
+        action.meta.arg.projectId,
+        action.meta.arg.offset ?? 0,
+      ]);
       state.board.requestId = action.meta.requestId;
       state.board.loading = true;
       state.board.error = undefined;
@@ -258,6 +268,7 @@ const taskSlice = createSlice({
       state.detailRequests[action.meta.arg.taskId] = action.meta.requestId;
       state.detailLoading[action.meta.arg.taskId] = true;
       state.detailErrors[action.meta.arg.taskId] = undefined;
+      state.detailDenied[action.meta.arg.taskId] = undefined;
     });
     builder.addCase(loadTask.fulfilled, (state, action) => {
       if (
@@ -274,6 +285,15 @@ const taskSlice = createSlice({
         return;
       state.detailLoading[action.meta.arg.taskId] = false;
       state.detailErrors[action.meta.arg.taskId] = action.error.message;
+      state.detailDenied[action.meta.arg.taskId] =
+        action.error.code === "ACCESS_LOST";
+      if (state.detailDenied[action.meta.arg.taskId]) {
+        const taskId = action.meta.arg.taskId;
+        for (const id of state.taskChecklistIds[taskId] ?? [])
+          delete state.checklists[id];
+        delete state.taskChecklistIds[taskId];
+        delete state.entities[taskId];
+      }
     });
     builder.addCase(loadAssignmentMembers.fulfilled, (state, action) => {
       if (state.memberRequest === action.meta.requestId)
@@ -294,7 +314,7 @@ const taskSlice = createSlice({
     });
     builder.addCase(createTaskPackage.fulfilled, (state, action) => {
       if (state.mutationRequest !== action.meta.requestId) return;
-      saveDetail(state, action.payload.current);
+      if (action.payload.current) saveDetail(state, action.payload.current);
       state.saving = false;
       state.version++;
       state.notice = "Task package created";
@@ -311,7 +331,7 @@ const taskSlice = createSlice({
     });
     builder.addCase(saveTaskForm.fulfilled, (state, action) => {
       if (state.mutationRequest !== action.meta.requestId) return;
-      saveDetail(state, action.payload.current);
+      if (action.payload.current) saveDetail(state, action.payload.current);
       state.saving = false;
       state.version++;
       state.notice = "Task saved";

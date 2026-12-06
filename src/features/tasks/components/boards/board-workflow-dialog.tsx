@@ -62,7 +62,8 @@ export function BoardWorkflowDialog({
     >
       {workflow && (
         <div className="grid gap-4">
-          {state.detailLoading[workflow.item.taskId] ? (
+          {state.detailLoading[workflow.item.taskId] ||
+          (!item && !state.detailRequests[workflow.item.taskId]) ? (
             <p role="status">Checking current workflow permissions…</p>
           ) : state.detailErrors[workflow.item.taskId] ? (
             <Feedback

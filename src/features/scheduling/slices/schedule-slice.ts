@@ -31,6 +31,7 @@ import {
 } from "../thunks/schedule-thunks";
 
 const initialState: ScheduleState = {
+  loaded: false,
   loading: false,
   saving: false,
   version: 0,
@@ -95,6 +96,11 @@ const slice = createSlice({
         state.error = action.error.message;
     });
     builder.addCase(loadSchedule.pending, (state, action) => {
+      if (state.projectId !== action.meta.arg.projectId) {
+        state.projection = undefined;
+        state.loaded = false;
+      }
+      state.projectId = action.meta.arg.projectId;
       state.loading = true;
       state.requestId = action.meta.requestId;
       state.error = undefined;
@@ -102,10 +108,22 @@ const slice = createSlice({
     builder.addCase(loadSchedule.fulfilled, (state, action) => {
       if (state.requestId !== action.meta.requestId) return;
       state.loading = false;
+      state.loaded = true;
+      if (
+        action.meta.arg.runId &&
+        action.payload &&
+        action.payload.runId !== action.meta.arg.runId
+      ) {
+        state.error =
+          "The requested schedule run could not be verified. Refresh the schedule.";
+        return;
+      }
       if (
         action.meta.arg.offset &&
         (!action.payload ||
           !state.projection ||
+          state.projectId !== action.meta.arg.projectId ||
+          state.projection.nextOffset !== action.meta.arg.offset ||
           state.projection.runId !== action.payload.runId)
       ) {
         state.error =

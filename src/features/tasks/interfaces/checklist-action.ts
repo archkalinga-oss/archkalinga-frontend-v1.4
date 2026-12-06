@@ -6,7 +6,7 @@ export type ChecklistActionDraft = {
   actionRevision: number;
   note: string;
   target: string;
-  retry?: { json: string; key: string };
+  retry?: { json: string; key: string; uncertain?: boolean };
 };
 
 export type ChecklistActionsProps = {

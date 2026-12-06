@@ -33,63 +33,83 @@ export const listenForLiveEvents = createAppThunk(
     function reconcile() {
       if (signal.aborted || ended) return;
       again = true;
+      // Revoke stale access immediately, even while an earlier refresh is pending.
+      dispatch(clearAuthorizedViews());
       if (reconciling) return;
       reconciling = true;
-      try {
-        while (again && !signal.aborted) {
-          again = false;
-          const context = readContext();
-          dispatch(clearAuthorizedViews());
-          void dispatch(loadNotifications(undefined));
-          void dispatch(loadWorkspaces());
-          if (context.workspaceId)
-            void dispatch(loadWorkspaceProjects(context.workspaceId));
-          if (context.projectId) {
-            void dispatch(loadProject(context.projectId));
-            void dispatch(loadProjectTasks({ projectId: context.projectId }));
-            if (context.view === "board")
-              void dispatch(
-                loadChecklistBoard({ projectId: context.projectId }),
+      void (async () => {
+        try {
+          while (again && !signal.aborted && !ended) {
+            again = false;
+            const context = readContext();
+            const reads: PromiseLike<unknown>[] = [];
+            reads.push(dispatch(loadNotifications(undefined)));
+            reads.push(dispatch(loadWorkspaces()));
+            if (context.workspaceId)
+              reads.push(dispatch(loadWorkspaceProjects(context.workspaceId)));
+            if (context.projectId) {
+              reads.push(dispatch(loadProject(context.projectId)));
+              reads.push(
+                dispatch(loadProjectTasks({ projectId: context.projectId })),
               );
-            if (context.view === "gantt")
-              void dispatch(
-                loadSchedule({
-                  projectId: context.projectId,
-                  runId: context.runId,
-                }),
-              );
-            if (context.taskId) {
-              void dispatch(
-                loadTask({
-                  projectId: context.projectId,
-                  taskId: context.taskId,
-                }),
-              );
-              void dispatch(
-                loadTaskDocuments({
-                  projectId: context.projectId,
-                  taskId: context.taskId,
-                }),
-              );
-              void dispatch(
-                loadTaskComments({
-                  projectId: context.projectId,
-                  taskId: context.taskId,
-                }),
-              );
+              if (context.view === "board")
+                reads.push(
+                  dispatch(
+                    loadChecklistBoard({ projectId: context.projectId }),
+                  ),
+                );
+              if (context.view === "gantt")
+                reads.push(
+                  dispatch(
+                    loadSchedule({
+                      projectId: context.projectId,
+                      runId: context.runId,
+                    }),
+                  ),
+                );
+              if (context.taskId) {
+                reads.push(
+                  dispatch(
+                    loadTask({
+                      projectId: context.projectId,
+                      taskId: context.taskId,
+                    }),
+                  ),
+                );
+                reads.push(
+                  dispatch(
+                    loadTaskDocuments({
+                      projectId: context.projectId,
+                      taskId: context.taskId,
+                    }),
+                  ),
+                );
+                reads.push(
+                  dispatch(
+                    loadTaskComments({
+                      projectId: context.projectId,
+                      taskId: context.taskId,
+                    }),
+                  ),
+                );
+              }
+              if (context.requestId)
+                reads.push(
+                  dispatch(
+                    loadChangeRequest({
+                      projectId: context.projectId,
+                      requestId: context.requestId,
+                    }),
+                  ),
+                );
             }
-            if (context.requestId)
-              void dispatch(
-                loadChangeRequest({
-                  projectId: context.projectId,
-                  requestId: context.requestId,
-                }),
-              );
+            // Coalesce event bursts into one subsequent read of the latest route.
+            await Promise.allSettled(reads);
           }
+        } finally {
+          reconciling = false;
         }
-      } finally {
-        reconciling = false;
-      }
+      })();
     }
     while (!signal.aborted && !ended) {
       dispatch(liveStatusChanged("connecting"));

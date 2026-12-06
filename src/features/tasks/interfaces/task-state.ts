@@ -29,6 +29,7 @@ export type TaskState = {
   detailRequests: Record<string, string>;
   detailLoading: Record<string, boolean>;
   detailErrors: Record<string, string | undefined>;
+  detailDenied: Record<string, boolean | undefined>;
   mutationRequest?: string;
   saving: boolean;
   error?: string;

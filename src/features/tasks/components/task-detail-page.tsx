@@ -19,6 +19,8 @@ import {
   TaskBreadcrumbs,
 } from "./task-detail/detail-ui";
 import { TaskFormDialog } from "./task-form/task-form-dialog";
+import { TaskFormStep } from "../enums/task-form-step";
+import { taskEditAccess } from "../utils/task-edit-access";
 
 import { TaskChangeRequests } from "@/features/change-requests/components/task-change-requests";
 import { TaskChecklistSection } from "@/features/tasks/components/task-detail/task-checklist-section";
@@ -53,21 +55,44 @@ export function TaskDetailPage({
   const documents = useAppSelector((s) => s.documents.list);
   const [tab, setTab, requestedSection] = useDetailTab();
   const [editing, setEditing] = useState(false);
+  const [editStep, setEditStep] = useState<number>(TaskFormStep.Details);
   const [showCompleted, setShowCompleted] = useState(true);
   const [activity, setActivity] = useState(requestedSection === "discussion");
   const summary = useTaskDetailSummary(projectId, taskId);
+  const editAccess = taskEditAccess(state, taskId);
+  if (editing && editAccess === "denied") {
+    // A completed denial ends the draft session; pending rechecks do not.
+    setEditing(false);
+    setEditStep(TaskFormStep.Details);
+  }
   useEffect(() => {
     const request = dispatch(loadTask({ projectId, taskId }));
     return () => request.abort();
   }, [dispatch, projectId, taskId, state.version]);
-  function startEditing() {
+  function startEditing(step: number = TaskFormStep.Details) {
+    setEditStep(step);
     setEditing(true);
   }
   const items = useAppSelector((state) => selectTaskChecklists(state, taskId));
   const completed = items.filter(
     (item) => (item.progress?.stage ?? item.effectiveStage) === "DONE",
   ).length;
-  if (!task)
+  // Keep the resource-keyed draft owner mounted through authorization refreshes.
+  // The form itself gates its protected fields on fresh task permissions.
+  if (editing)
+    return (
+      <TaskFormDialog
+        inline
+        projectId={projectId}
+        taskId={taskId}
+        initialStep={editStep}
+        onClose={() => {
+          setEditing(false);
+          setEditStep(TaskFormStep.Details);
+        }}
+      />
+    );
+  if (!task || state.detailDenied[taskId])
     return (
       <>
         <TaskBreadcrumbs projectId={projectId} taskId={taskId} />
@@ -83,15 +108,6 @@ export function TaskDetailPage({
             : "Loading task…"}
         </p>
       </>
-    );
-  if (editing && task.capabilities?.canManage)
-    return (
-      <TaskFormDialog
-        inline
-        projectId={projectId}
-        taskId={taskId}
-        onClose={() => setEditing(false)}
-      />
     );
   return (
     <div className={`work-detail ${activity ? "work-detail--activity" : ""}`}>
@@ -161,7 +177,7 @@ export function TaskDetailPage({
             <TaskManagement
               task={task}
               projectId={projectId}
-              onEditTask={() => setEditing(true)}
+              onEditTask={() => startEditing(TaskFormStep.Checklists)}
             />
           )}
         </div>
@@ -256,6 +272,10 @@ export function TaskDetailPage({
                 </div>
               </section>
               <TaskChecklistSection
+                loading={
+                  !!state.detailLoading[taskId] ||
+                  !state.taskChecklistIds[taskId]
+                }
                 items={items}
                 completed={completed}
                 showCompleted={showCompleted}
@@ -273,13 +293,15 @@ export function TaskDetailPage({
                     <Button
                       variant="ghost"
                       aria-label="Edit task schedule"
-                      onClick={() => setEditing(true)}
+                      onClick={() => startEditing(TaskFormStep.Schedule)}
                     >
                       Edit
                     </Button>
                   )}
                 </div>
                 <ScheduleProperties
+                  taskDuration
+                  derived={items.length > 0 || !!task.children?.length}
                   duration={task?.durationDays}
                   startConstraint={task?.earliestStartDate}
                   schedule={summary}
@@ -330,7 +352,10 @@ export function TaskDetailPage({
             projectId={projectId}
             taskId={taskId}
             task={task}
-            setEditing={setEditing}
+            setEditing={(value) => {
+              if (value) startEditing(TaskFormStep.Assignments);
+              else setEditing(false);
+            }}
           />
         )}
       </section>

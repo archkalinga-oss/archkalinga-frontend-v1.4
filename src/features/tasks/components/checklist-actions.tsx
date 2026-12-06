@@ -29,6 +29,7 @@ export function ChecklistActions({
     value === "SUBMIT" && resubmitting ? "Resubmit for review" : labels[value];
   const {
     saving,
+    uncertain,
     statuses,
     action,
     note,
@@ -238,6 +239,7 @@ export function ChecklistActions({
               <label>
                 {action === "MOVE" ? "Move to column" : "Return work to"}
                 <SelectField
+                  disabled={saving || uncertain}
                   required
                   value={target}
                   onValueChange={(next) => setTarget(next)}
@@ -288,6 +290,7 @@ export function ChecklistActions({
                       ? "Reason for reopening"
                       : "Note (optional)"}
             <Textarea
+              disabled={saving || uncertain}
               required={action === "REJECT" || action === "REOPEN"}
               maxLength={10000}
               value={note}
@@ -299,11 +302,17 @@ export function ChecklistActions({
               This action is no longer available for this checklist.
             </p>
           )}
+          {uncertain && (
+            <p role="alert">
+              The save outcome is unconfirmed. Retry the original action before
+              changing this request.
+            </p>
+          )}
           <div className="actions flex [gap:8px] flex-wrap [margin-top:15px]">
             <Button
               variant="secondary"
               type="button"
-              disabled={saving}
+              disabled={saving || uncertain}
               onClick={() =>
                 initialTransition && onCancel
                   ? onCancel()
@@ -317,15 +326,17 @@ export function ChecklistActions({
               className="primary [background:var(--navy)] [color:white] [border-color:var(--navy)]"
               disabled={
                 saving ||
-                !canSubmit ||
+                (!canSubmit && !uncertain) ||
                 (["REJECT", "REOPEN"].includes(action) && !note.trim())
               }
             >
-              {action === "SUBMIT"
-                ? missingDeliverables > 0
-                  ? "Submit with missing files"
-                  : actionLabel("SUBMIT")
-                : actionLabel(action)}
+              {uncertain
+                ? "Retry original action"
+                : action === "SUBMIT"
+                  ? missingDeliverables > 0
+                    ? "Submit with missing files"
+                    : actionLabel("SUBMIT")
+                  : actionLabel(action)}
             </Button>
           </div>
         </form>

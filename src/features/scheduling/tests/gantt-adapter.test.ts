@@ -3,11 +3,58 @@ import test from "node:test";
 import type { ScheduleState } from "../interfaces/schedule-state";
 import {
   parseLocalDate,
+  collapsedScheduleIds,
   toGanttLinks,
   toGanttTasks,
   toScheduleRows,
 } from "../utils/gantt-adapter";
 type Projection = NonNullable<ScheduleState["projection"]>;
+
+test("Collapse all survives pagination while individual expansion and search remain usable", () => {
+  const firstPage = [
+    { id: "a", kind: "task", currentTitle: "First task" },
+    {
+      id: "a1",
+      kind: "checklist",
+      parentTaskId: "a",
+      currentTitle: "First check",
+    },
+  ] as Projection["items"];
+  const laterPage = [
+    ...firstPage,
+    { id: "b", kind: "task", currentTitle: "Later task" },
+    {
+      id: "b1",
+      kind: "checklist",
+      parentTaskId: "b",
+      currentTitle: "Final check",
+    },
+  ] as Projection["items"];
+  const ids = (
+    items: Projection["items"],
+    exceptions = new Set<string>(),
+    query = "",
+  ) =>
+    toScheduleRows(
+      items,
+      {},
+      collapsedScheduleIds(items, true, exceptions),
+      query,
+    ).map(({ item }) => item.id);
+  assert.deepEqual(ids(firstPage), ["a"]);
+  assert.deepEqual(ids(laterPage), ["a", "b"]);
+  assert.deepEqual(ids(laterPage, new Set(["a"])), ["a", "a1", "b"]);
+  assert.deepEqual(ids(laterPage, new Set(), "Final check"), ["b", "b1"]);
+  assert.deepEqual(ids(laterPage), ["a", "b"]);
+  assert.equal(
+    toScheduleRows(
+      laterPage,
+      {},
+      collapsedScheduleIds(laterPage, false, new Set()),
+    ).length,
+    4,
+  );
+});
 
 test("Gantt tasks preserve calendar days and prefer current task names", () => {
   const items = [

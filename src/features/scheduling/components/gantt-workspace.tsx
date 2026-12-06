@@ -34,6 +34,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { loadSchedule } from "../thunks/schedule-thunks";
 import {
   parseLocalDate,
+  collapsedScheduleIds,
   toGanttLinks,
   toGanttTasks,
   toScheduleRows,
@@ -68,7 +69,10 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
     if (navigationDate)
       api.current?.exec("scroll-chart", { date: navigationDate });
   }, [navigationDate, scale]);
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [collapsedByDefault, setCollapsedByDefault] = useState(false);
+  const [collapseExceptions, setCollapseExceptions] = useState<Set<string>>(
+    new Set(),
+  );
   const [focusedId, setFocusedId] = useState<string>();
   const chartPanel = useRef<HTMLDivElement>(null);
   const treePanel = useRef<HTMLDivElement>(null);
@@ -95,6 +99,10 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
   const items = useMemo(
     () => state.projection?.items ?? [],
     [state.projection?.items],
+  );
+  const collapsed = useMemo(
+    () => collapsedScheduleIds(items, collapsedByDefault, collapseExceptions),
+    [items, collapsedByDefault, collapseExceptions],
   );
   const rows = useMemo(
     () => toScheduleRows(items, entities, collapsed, query),
@@ -213,6 +221,24 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
               { value: "month", label: "Months" },
             ]}
           />
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setCollapsedByDefault(false);
+              setCollapseExceptions(new Set());
+            }}
+          >
+            Expand all
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setCollapsedByDefault(true);
+              setCollapseExceptions(new Set());
+            }}
+          >
+            Collapse all
+          </Button>
           <Popover>
             <PopoverTrigger
               aria-label={decodeDisplayText(
@@ -230,7 +256,7 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                 Filter timeline
               </PopoverTitle>
               <label className={styles.field}>
-                Search scheduled work
+                Search loaded scheduled work
                 <input
                   type="search"
                   placeholder="Search tasks and checklists…"
@@ -281,20 +307,6 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                 Show work dates
               </label>
               <div className={styles.actions}>
-                <Button
-                  variant="secondary"
-                  onClick={() => setCollapsed(new Set())}
-                >
-                  Expand all
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    setCollapsed(new Set(items.map((item) => item.id)))
-                  }
-                >
-                  Collapse all
-                </Button>
                 <Button
                   variant="secondary"
                   disabled={!start}
@@ -356,17 +368,20 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
       {state.projection?.hasMore && (
         <p role="status" className={styles.partial}>
           Partial schedule shown. Load more scheduled work below to see
-          additional items and dependencies.
+          additional items and dependencies. Search covers loaded work only.
         </p>
       )}
       {state.loading && <p role="status">Loading schedule…</p>}
       {!!items.length && !visibleItems.length && (
         <p role="status" className={styles.noResults}>
-          No scheduled work matches “{decodeDisplayText(query)}”. Clear the
-          search to see the full schedule.
+          {state.projection?.hasMore
+            ? `No loaded scheduled work matches “${decodeDisplayText(query)}”. Load more scheduled work to search additional pages, or clear the search to see loaded work.`
+            : `No scheduled work matches “${decodeDisplayText(query)}”. Clear the search to see the full loaded schedule.`}
         </p>
       )}
-      {!items.length && state.error ? null : !items.length && !state.loading ? (
+      {!items.length && state.error ? null : !items.length &&
+        !state.loading &&
+        state.loaded ? (
         <div className="empty-state [border:1px_dashed_#dce2eb] [border-radius:10px] [background:#ffffff80] text-center [padding:65px_24px] [color:var(--muted)] [grid-column:1/-1] [&_svg]:[margin:auto] [&_svg]:[color:#8fa2bd] [&_h2]:[color:var(--ink)]">
           <h2>Your timeline is taking shape</h2>
           <p>Scheduled tasks will appear here when a timeline is available.</p>
@@ -406,7 +421,7 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
                       aria-expanded={!collapsed.has(item.id) || !!query.trim()}
                       onClick={() => {
                         setQuery("");
-                        setCollapsed((current) => {
+                        setCollapseExceptions((current) => {
                           const next = new Set(current);
                           if (next.has(item.id)) next.delete(item.id);
                           else next.add(item.id);
@@ -466,6 +481,17 @@ export default function GanttWorkspace({ projectId }: { projectId: string }) {
             className={`gantt ${styles.chart}`}
             aria-label="Read-only project schedule"
             aria-busy={state.loading}
+            onScrollCapture={(event) => {
+              // Native wheel/scrollbar movement does not emit scroll-chart commands.
+              const target = event.target;
+              if (
+                target instanceof HTMLElement &&
+                target.classList.contains("wx-chart") &&
+                treePanel.current &&
+                Math.abs(treePanel.current.scrollTop - target.scrollTop) > 1
+              )
+                treePanel.current.scrollTop = target.scrollTop;
+            }}
             onPointerDown={(event) => {
               if (
                 event.button !== 0 ||
