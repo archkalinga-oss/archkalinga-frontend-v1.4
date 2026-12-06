@@ -1,5 +1,11 @@
 "use client";
-import { decodeDisplayText, normalizeText } from "@/shared/lib/normalize-text";
+import { RequestStatusBadge } from "./request-status-badge";
+import { useRequestParticipantName } from "../hooks/use-request-participant-name";
+import {
+  decodeDisplayText,
+  formatLabel,
+  normalizeText,
+} from "@/shared/lib/normalize-text";
 import { userMessage } from "@/shared/lib/user-message";
 import { Button } from "@/shared/ui/button";
 
@@ -32,6 +38,7 @@ function TaskChangeRequestsSession({
   taskId?: string;
 }) {
   const dispatch = useAppDispatch();
+  const person = useRequestParticipantName();
   const state = useAppSelector((s) => s.requests);
   const requests = state.list.items.filter(
     (request) => !taskId || request.taskId === taskId,
@@ -69,12 +76,13 @@ function TaskChangeRequestsSession({
   }, [dispatch, projectId, filters, state.version]);
   return (
     <>
-      <p className="text-sm text-slate-600">
-        Raise a task change with its responsible reportee. Follow the same
-        request as it moves up the reportee chain and its solution returns for
-        confirmation.
-      </p>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      {taskId && (
+        <p className="text-sm text-slate-600">
+          Propose a change to this task and follow its review through to a
+          decision.
+        </p>
+      )}
+      <div className="mb-5 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <label className="grid gap-2 text-sm">
           Search title or reason
           <Input
@@ -173,32 +181,70 @@ function TaskChangeRequestsSession({
       )}
       {isFormOpen && <ChangeRequestForm draft={draft} />}
       {state.loading && <p>Loading requests…</p>}
-      {requests.map((request) => (
-        <article
-          className="definition-row [border-bottom:1px_solid_#edf0f4] [padding:18px_0] [&:last-child]:border-0 [&_h3]:[margin:0_0_12px]"
-          key={request.id}
-        >
-          <div className="checklist-heading flex justify-between [gap:15px]">
-            <h3>{decodeDisplayText(request.title)}</h3>
-            <span className="badge [font-size:10px] inline-flex items-center [padding:4px_8px] [border-radius:5px] [background:#edf2f8] [color:#52637e] [white-space:nowrap] [&.DONE]:[background:#edf6ef] [&.DONE]:[color:#3d8d58] [&.IN_REVIEW]:[background:#fff5e1] [&.IN_REVIEW]:[color:#9b762d] [&.IN_PROGRESS]:[background:#edf2fe] [&.IN_PROGRESS]:[color:#466eaf]">
-              {decodeDisplayText(requestStatusLabels[request.status])}
-            </span>
+      {requests.length > 0 && (
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="hidden grid-cols-[minmax(0,1fr)_180px_160px] gap-5 border-b border-slate-200 bg-slate-50 px-5 py-3 text-xs font-semibold text-slate-500 lg:grid">
+            <span>Request / originating task</span>
+            <span>Responsibility</span>
+            <span>Last updated</span>
           </div>
-          <p className="muted [color:var(--muted)]">
-            {normalizeText(request.reason)}
-          </p>
-          <Link
-            className="text-sm font-medium text-emerald-800 underline"
-            href={`/projects/${projectId}/change-requests/${request.id}`}
-          >
-            Review request and conversation →
-          </Link>
-        </article>
-      ))}
+          {requests.map((request) => (
+            <article
+              className="grid gap-3 border-b border-slate-100 p-5 last:border-0 lg:grid-cols-[minmax(0,1fr)_180px_160px] lg:gap-5"
+              key={request.id}
+            >
+              <div className="min-w-0">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <RequestStatusBadge status={request.status} />
+                  <span className="text-xs text-slate-500">
+                    {formatLabel(request.priority)} priority
+                  </span>
+                </div>
+                <h3 className="m-0 text-base font-semibold">
+                  <Link
+                    className="text-slate-900 hover:text-emerald-800 hover:underline"
+                    href={`/projects/${projectId}/change-requests/${request.id}`}
+                  >
+                    {decodeDisplayText(request.title)}
+                  </Link>
+                </h3>
+                <p className="mb-1 mt-1 text-xs text-slate-500">
+                  {decodeDisplayText(
+                    taskEntities[request.taskId]?.title ?? "Originating task",
+                  )}
+                </p>
+                <p className="m-0 line-clamp-2 text-sm text-slate-600">
+                  {normalizeText(request.reason)}
+                </p>
+              </div>
+              <p className="m-0 text-sm text-slate-700">
+                <span className="mr-2 text-xs text-slate-500 lg:hidden">
+                  Responsible
+                </span>
+                {decodeDisplayText(person(request.currentResponsibleUserId))}
+              </p>
+              <time
+                className="text-xs text-slate-500"
+                dateTime={request.updatedAt}
+              >
+                {new Date(request.updatedAt).toLocaleString()}
+              </time>
+            </article>
+          ))}
+        </div>
+      )}
       {!requests.length && !state.loading && !state.error && (
         <div className="empty-state [border:1px_dashed_#dce2eb] [border-radius:10px] [background:#ffffff80] text-center [padding:65px_24px] [color:var(--muted)] [grid-column:1/-1] [&_svg]:[margin:auto] [&_svg]:[color:#8fa2bd] [&_h2]:[color:var(--ink)]">
-          <h2>No change requests</h2>
-          <p>Keep proposals and decisions connected to this task.</p>
+          <h2>
+            {search || status || taskFilter
+              ? "No matching requests"
+              : "No change requests yet"}
+          </h2>
+          <p>
+            {search || status || taskFilter
+              ? "Try another search or adjust the filters."
+              : "Proposals and decisions will appear here, connected to their originating task."}
+          </p>
         </div>
       )}
       {state.list.hasMore && (
