@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-18",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 320,
+      "height": 740
+    }
+  ],
+  "verified": [
+    "No horizontal page overflow at all tested widths",
+    "Single-row desktop toolbar",
+    "Responsive stats and unwrapped scheduled finish at 320px",
+    "Filter empty state and clear filters",
+    "Week scale and Today navigation",
+    "Show dates, critical highlighting, expand and collapse",
+    "Schedule explanation loads from a work name",
+    "Escape dismisses popovers",
+    "Settings fits available viewport and scrolls when needed",
+    "Navbar remains at top after desktop and mobile scroll",
+    "Mobile navigation opens over sticky navbar"
+  ],
+  "browserErrors": []
+}
